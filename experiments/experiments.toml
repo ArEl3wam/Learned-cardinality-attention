@@ -1,0 +1,213 @@
+# Every experiment the team runs is defined here, by name.
+# Run one with:   uv run python -m lca.run <name> --seeds 1 2 3 [--cuda]
+# Results land in results/<name>/seed<N>.json.
+#
+# An experiment inherits [defaults], then its `extends` parent, then its own keys.
+# phase / owner / question only describe the task plan (see docs/EXPERIMENTS.md); training ignores them.
+# Owners: A = Ahmed (GPU), B and C = teammates. Change them freely.
+#
+# Rule for fair comparisons: an attention experiment and its MSCN partner differ ONLY in `model`.
+# Never change a config once someone has results for it: add a new experiment instead.
+
+[defaults]
+model = "mscn"
+queries = 100000      # training queries (90% train, last 10% validation), as in the paper
+epochs = 100
+batch = 1024
+hid = 256
+lr = 0.001
+clip = 0.0            # gradient-norm clipping, 0 = off
+warmup = 0            # epochs of linear learning-rate warm-up
+shuffle = false       # the original train.py never shuffles
+loss = "qerror"       # qerror | logmse | tail
+tail_frac = 0.1       # only for loss = "tail"
+tail_weight = 1.0     # only for loss = "tail"
+no_bitmaps = false    # ablation: zero the sample bitmaps
+mc_samples = 0        # >0: MC-dropout uncertainty with this many passes at test time
+
+# ---------- shared bases (not run on their own) ----------
+[experiments.stable]
+abstract = true
+clip = 1.0
+warmup = 5
+shuffle = true
+
+[experiments.attn-base]
+abstract = true
+extends = "stable"
+model = "attn"
+layers = 1
+heads = 4
+dropout = 0.1
+scope = "all"
+
+[experiments.mscn-base]
+abstract = true
+extends = "stable"
+model = "mscn"
+
+# ---------- Phase 1: core comparison ----------
+[experiments.mscn]
+phase = "1"
+owner = "B"
+question = "Baseline: MSCN exactly as in the paper"
+
+[experiments.attn]
+phase = "1"
+owner = "A"
+question = "Attention with the paper's original training"
+model = "attn"
+layers = 1
+heads = 4
+dropout = 0.1
+
+[experiments.mscn-stable]
+phase = "1"
+owner = "B"
+extends = "mscn-base"
+question = "MSCN with stabilized training (clip, warm-up, shuffle)"
+
+[experiments.attn-stable]
+phase = "1"
+owner = "A"
+extends = "attn-base"
+question = "MAIN RESULT: attention vs mscn-stable, identical training"
+
+# ---------- Phase 2: training budget ----------
+[experiments.mscn-stable-e200]
+phase = "2"
+owner = "B"
+extends = "mscn-base"
+epochs = 200
+question = "Does MSCN gain from 200 epochs?"
+
+[experiments.attn-stable-e200]
+phase = "2"
+owner = "A"
+extends = "attn-base"
+epochs = 200
+question = "Was attention undertrained at 100 epochs?"
+
+# ---------- Phase 3: attention design ----------
+[experiments.attn-L2]
+phase = "3"
+owner = "A"
+extends = "attn-base"
+layers = 2
+question = "2 encoder layers"
+
+[experiments.attn-L4]
+phase = "3"
+owner = "A"
+extends = "attn-base"
+layers = 4
+question = "4 encoder layers (ALECE uses 4)"
+
+[experiments.attn-h1]
+phase = "3"
+owner = "C"
+extends = "attn-base"
+heads = 1
+question = "1 head instead of 4"
+
+[experiments.attn-drop0]
+phase = "3"
+owner = "C"
+extends = "attn-base"
+dropout = 0.0
+question = "No dropout"
+
+[experiments.attn-predonly]
+phase = "3"
+owner = "C"
+extends = "attn-base"
+scope = "predicates"
+question = "Attention only among predicates: is cross-set attention what helps?"
+
+# ---------- Phase 4: ablations (both models) ----------
+[experiments.mscn-nobitmaps]
+phase = "4"
+owner = "B"
+extends = "mscn-base"
+no_bitmaps = true
+question = "MSCN without sample bitmaps"
+
+[experiments.attn-nobitmaps]
+phase = "4"
+owner = "A"
+extends = "attn-base"
+no_bitmaps = true
+question = "Attention without sample bitmaps"
+
+[experiments.mscn-q25k]
+phase = "4"
+owner = "B"
+extends = "mscn-base"
+queries = 25000
+question = "MSCN with 25k training queries"
+
+[experiments.attn-q25k]
+phase = "4"
+owner = "C"
+extends = "attn-base"
+queries = 25000
+question = "Attention with 25k training queries"
+
+[experiments.mscn-q50k]
+phase = "4"
+owner = "B"
+extends = "mscn-base"
+queries = 50000
+question = "MSCN with 50k training queries"
+
+[experiments.attn-q50k]
+phase = "4"
+owner = "C"
+extends = "attn-base"
+queries = 50000
+question = "Attention with 50k training queries"
+
+# ---------- Side idea 1: train for the tail ----------
+[experiments.mscn-tail]
+phase = "S1"
+owner = "B"
+extends = "mscn-base"
+loss = "tail"
+question = "Tail-aware loss: does it cut the 95th/99th percentile?"
+
+[experiments.attn-tail]
+phase = "S1"
+owner = "C"
+extends = "attn-base"
+loss = "tail"
+question = "Tail-aware loss with attention"
+
+[experiments.mscn-logmse]
+phase = "S1"
+owner = "B"
+extends = "mscn-base"
+loss = "logmse"
+question = "Plain log-space MSE instead of q-error loss"
+
+[experiments.attn-logmse]
+phase = "S1"
+owner = "C"
+extends = "attn-base"
+loss = "logmse"
+question = "Log-space MSE with attention"
+
+# ---------- Side idea 2: knowing when the model is wrong ----------
+[experiments.mscn-mc]
+phase = "S2"
+owner = "B"
+extends = "mscn-base"
+dropout = 0.1
+mc_samples = 30
+question = "MSCN + dropout: does MC-dropout uncertainty predict large errors?"
+
+[experiments.attn-mc]
+phase = "S2"
+owner = "C"
+extends = "attn-base"
+mc_samples = 30
+question = "Same uncertainty analysis for attention"
