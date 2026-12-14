@@ -10,7 +10,7 @@ Side ideas: a tail-aware training loss, and MC-dropout uncertainty to flag bad e
 ## Setup (Windows or Linux, uv, Python 3.12)
 
 ```bash
-git clone https://github.com/ArEl3wam/learned-cardinality-attention
+git clone https://github.com/ArEl3wam/Learned-cardinality-attention
 cd learned-cardinality-attention
 uv sync                      # creates .venv with torch + numpy
 ```
