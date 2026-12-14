@@ -4,5 +4,6 @@ __pycache__/
 logs/
 results/_test*/
 results/trial-*/
+*.pt
 .ipynb_checkpoints/
 .DS_Store

@@ -6,11 +6,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_FILE = os.path.join(ROOT, "experiments", "experiments.toml")
 
 # Keys passed to the model constructor (everything else is training or evaluation).
-MODEL_KEYS = ("layers", "heads", "dropout", "scope")
+MODEL_KEYS = ("layers", "heads", "dropout", "scope", "norm_first", "pool", "output_act")
 # Keys that only describe the experiment for the task plan; ignored by training.
 META_KEYS = ("extends", "phase", "owner", "question", "abstract")
-TRAIN_KEYS = ("model", "queries", "epochs", "batch", "hid", "lr", "clip", "warmup", "shuffle",
-              "loss", "tail_frac", "tail_weight", "no_bitmaps", "mc_samples")
+TRAIN_KEYS = ("model", "queries", "epochs", "batch", "hid", "lr", "lr_schedule", "clip", "warmup",
+              "shuffle", "best_val", "save_ckpt", "loss", "tail_frac", "tail_weight", "no_bitmaps",
+              "mc_samples")
 
 
 def _read():

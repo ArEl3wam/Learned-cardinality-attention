@@ -4,10 +4,17 @@ All queries run against **IMDb** (the database of the Join Order Benchmark, Leis
 
 | Set | File | Queries | Joins | Where it comes from | What it tests |
 |---|---|---|---|---|---|
-| Training | `data/train.csv` | 100,000: first 90% train, last 10% **validation** | 0 to 2 | MSCN's random query generator | (what the model learns from) |
+| Training | `data/train.csv` | 100,000: first 90% train, last 10% **validation** (val stays fixed to the last 10k for `q25k`/`q50k`) | 0 to 2 | MSCN's random query generator | (what the model learns from) |
 | **synthetic** | `workloads/synthetic.*` | 5,000 | 0 to 2 | same generator as training | unseen queries from the training distribution (the easy case) |
 | **scale** | `workloads/scale.*` | 500: 115 / 115 / 107 / 88 / 75 for 0 to 4 joins | 0 to 4 | same generator, more joins allowed | **generalizing to more joins than in training**: our main test |
 | **JOB-light** | `workloads/job-light.*` | 70: 3 / 32 / 23 / 12 for 1 to 4 joins | 1 to 4 | hand-written, from the Join Order Benchmark | realistic queries; small, so noisy across seeds |
+
+**Important structural note (sigmoid ceiling on 3–4 join queries).** The training set's maximum true cardinality is **460,456,073** (0–2 joins). Because MSCN's final `sigmoid` clamps predictions to `[min_val, max_val]` of training, any `sigmoid`-headed model faces an unavoidable lower bound on queries whose true cardinality exceeds the training maximum:
+- `synthetic`: **0 / 5,000** queries exceed train max (max 433.6M).
+- `scale`: **47 / 500** queries (9.4%, all 3–4 joins) exceed train max, up to **464.2B** (**1,008×** train max).
+- `JOB-light`: **5 / 70** queries (7.1%, all 3–4 joins) exceed train max, up to **9.54B** (**20.7×** train max).
+
+Keep `sigmoid` by default for direct comparability with MSCN, note this ceiling in error analysis, and compare against `attn-unbounded` (`output_act = "none"`, `loss = "logmse"`) in Phase S1.
 
 Each workload has a `.csv` (tables # joins # predicates # true cardinality), a `.bitmaps` file (for each table in the query, which of 1,000 sampled rows pass its predicates) and a `.sql` file with the readable SQL.
 

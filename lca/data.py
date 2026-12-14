@@ -87,19 +87,35 @@ def load_and_encode_train_data(num_queries, num_materialized_samples):
     predicates_enc, joins_enc = encode_data(predicates, joins, column_min_max_vals, column2vec, op2vec, join2vec)
     label_norm, min_val, max_val = normalize_labels(label)
 
-    # Split in training and validation samples
-    num_train = int(num_queries * 0.9)
-    num_test = num_queries - num_train
+    # Split in training and validation samples.
+    # Keep the validation split fixed to the last 10,000 queries for real runs (>= 10k queries
+    # on the 100k dataset) so query-budget ablations (q25k, q50k, 100k) validate on identical queries.
+    total = len(label_norm)
+    if num_queries >= 10000 and total == 100000:
+        val_start = 90000
+        num_train = min(int(num_queries * 0.9), val_start)
+        samples_train = samples_enc[:num_train]
+        predicates_train = predicates_enc[:num_train]
+        joins_train = joins_enc[:num_train]
+        labels_train = label_norm[:num_train]
 
-    samples_train = samples_enc[:num_train]
-    predicates_train = predicates_enc[:num_train]
-    joins_train = joins_enc[:num_train]
-    labels_train = label_norm[:num_train]
+        samples_test = samples_enc[val_start:]
+        predicates_test = predicates_enc[val_start:]
+        joins_test = joins_enc[val_start:]
+        labels_test = label_norm[val_start:]
+    else:
+        num_train = int(num_queries * 0.9)
+        num_test = num_queries - num_train
 
-    samples_test = samples_enc[num_train:num_train + num_test]
-    predicates_test = predicates_enc[num_train:num_train + num_test]
-    joins_test = joins_enc[num_train:num_train + num_test]
-    labels_test = label_norm[num_train:num_train + num_test]
+        samples_train = samples_enc[:num_train]
+        predicates_train = predicates_enc[:num_train]
+        joins_train = joins_enc[:num_train]
+        labels_train = label_norm[:num_train]
+
+        samples_test = samples_enc[num_train:num_train + num_test]
+        predicates_test = predicates_enc[num_train:num_train + num_test]
+        joins_test = joins_enc[num_train:num_train + num_test]
+        labels_test = label_norm[num_train:num_train + num_test]
 
     print("Number of training samples: {}".format(len(labels_train)))
     print("Number of validation samples: {}".format(len(labels_test)))

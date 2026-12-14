@@ -4,10 +4,17 @@ import numpy as np
 
 def qerrors(pred_norm, true_card, min_val, max_val):
     """q-error per query. Predictions are rounded like the original train.py (at least 1 row)."""
-    pred = np.exp(np.asarray(pred_norm, dtype=np.float64) * (max_val - min_val) + min_val)
+    pred_log = np.asarray(pred_norm, dtype=np.float64) * (max_val - min_val) + min_val
+    pred = np.exp(np.clip(pred_log, -50.0, 50.0))
     pred = np.maximum(np.round(pred), 1.0)
     true = np.asarray(true_card, dtype=np.float64)
     return np.maximum(pred / true, true / pred)
+
+
+def geo_mean(q):
+    """Geometric mean of q-error = exp(mean(log(q))), smooth and robust for model selection."""
+    q = np.asarray(q, dtype=np.float64)
+    return float(np.exp(np.mean(np.log(np.maximum(q, 1.0)))))
 
 
 def stats(q):
@@ -19,9 +26,28 @@ def stats(q):
             "max": float(np.max(q)), "mean": float(np.mean(q))}
 
 
+def _average_ranks(x):
+    """Assign 0-based average ranks so tied values receive identical ranks."""
+    x = np.asarray(x, dtype=np.float64)
+    order = np.argsort(x, kind="mergesort")
+    sorted_x = x[order]
+    n = len(x)
+    ranks = np.empty(n, dtype=np.float64)
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and sorted_x[j + 1] == sorted_x[i]:
+            j += 1
+        ranks[order[i:j + 1]] = 0.5 * (i + j)
+        i = j + 1
+    return ranks
+
+
 def spearman(a, b):
-    ra = np.argsort(np.argsort(a)).astype(np.float64)
-    rb = np.argsort(np.argsort(b)).astype(np.float64)
+    ra = _average_ranks(a)
+    rb = _average_ranks(b)
+    if np.std(ra) == 0.0 or np.std(rb) == 0.0:
+        return 0.0
     return float(np.corrcoef(ra, rb)[0, 1])
 
 

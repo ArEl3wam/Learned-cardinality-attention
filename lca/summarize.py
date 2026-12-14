@@ -90,6 +90,9 @@ def main():
             md.append("| {} | {} |".format(name, " | ".join(cells)))
 
     pairs = [(n, n.replace("attn", "mscn", 1)) for n in runs if n.startswith("attn") and n.replace("attn", "mscn", 1) in runs]
+    for extra in (("attn-stable", "mscn-matched"), ("attn-stable", "mscn")):
+        if extra[0] in runs and extra[1] in runs and extra not in pairs:
+            pairs.append(extra)
     if pairs:
         md += ["", "## Head to head: attention vs its MSCN partner (95th percentile, mean over seeds)", "",
                "Ratio < 1 means attention is better.", "",

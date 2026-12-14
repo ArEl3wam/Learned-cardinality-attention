@@ -6,20 +6,25 @@
 # phase / owner / question only describe the task plan (see docs/EXPERIMENTS.md); training ignores them.
 # Owners: A = Ahmed (local GPU), B and C = teammates (local GPU or Colab). Split by GPU time; change freely.
 #
-# Rule for fair comparisons: an attention experiment and its MSCN partner differ ONLY in `model`.
+# Rule for fair comparisons: an attention experiment and its MSCN partner share the exact same
+# training recipe and dropout (mscn-base vs attn-base), and `mscn-matched` additionally matches
+# `attn-stable`'s parameter count (~1.19M) to separate attention from extra capacity.
 # Never change a config once someone has results for it: add a new experiment instead.
 
 [defaults]
 model = "mscn"
-queries = 100000      # training queries (90% train, last 10% validation), as in the paper
+queries = 100000      # training queries (fixed 10k val split for >=10k), as in the paper
 epochs = 100
 batch = 1024
 hid = 256
 lr = 0.001
+lr_schedule = "none"  # none | cosine (decays to 0.01*lr after warmup)
 clip = 0.0            # gradient-norm clipping, 0 = off
 warmup = 0            # epochs of linear learning-rate warm-up
 shuffle = false       # the original train.py never shuffles
-loss = "qerror"       # qerror | logmse | tail
+best_val = false      # true: restore best validation checkpoint (geo-mean q-error)
+save_ckpt = false     # true: save results/<exp>/seed<N>.pt locally (git-ignored) for attention maps
+loss = "qerror"       # qerror | logmse | tail (log-q-error CVaR)
 tail_frac = 0.1       # only for loss = "tail"
 tail_weight = 1.0     # only for loss = "tail"
 no_bitmaps = false    # ablation: zero the sample bitmaps
@@ -30,6 +35,8 @@ mc_samples = 0        # >0: MC-dropout uncertainty with this many passes at test
 abstract = true
 clip = 1.0
 warmup = 5
+lr_schedule = "cosine"
+best_val = true
 shuffle = true
 
 [experiments.attn-base]
@@ -40,17 +47,21 @@ layers = 1
 heads = 4
 dropout = 0.1
 scope = "all"
+norm_first = true
+pool = "mean"
+save_ckpt = true
 
 [experiments.mscn-base]
 abstract = true
 extends = "stable"
 model = "mscn"
+dropout = 0.1
 
 # ---------- Phase 1: core comparison ----------
 [experiments.mscn]
 phase = "1"
 owner = "A"
-question = "Baseline: MSCN exactly as in the paper"
+question = "Baseline: MSCN exactly as in the paper (658k params)"
 
 [experiments.attn]
 phase = "1"
@@ -60,18 +71,26 @@ model = "attn"
 layers = 1
 heads = 4
 dropout = 0.1
+norm_first = true
 
 [experiments.mscn-stable]
 phase = "1"
 owner = "A"
 extends = "mscn-base"
-question = "MSCN with stabilized training (clip, warm-up, shuffle)"
+question = "MSCN (658k params) with stabilized training + dropout=0.1"
+
+[experiments.mscn-matched]
+phase = "1"
+owner = "A"
+extends = "mscn-base"
+hid = 368
+question = "CAPACITY CONTROL: wider MSCN (~1.19M params) matching attn-stable params, dropout & training"
 
 [experiments.attn-stable]
 phase = "1"
 owner = "A"
 extends = "attn-base"
-question = "MAIN RESULT: attention vs mscn-stable, identical training"
+question = "MAIN RESULT: attention (~1.19M params) vs mscn-matched, mscn-stable, and mscn"
 
 # ---------- Phase 2: training budget ----------
 [experiments.mscn-stable-e200]
@@ -91,31 +110,17 @@ question = "Was attention undertrained at 100 epochs?"
 # ---------- Phase 3: attention design ----------
 [experiments.attn-L2]
 phase = "3"
-owner = "A"
+owner = "B"
 extends = "attn-base"
 layers = 2
-question = "2 encoder layers"
+question = "2 Pre-LN encoder layers"
 
 [experiments.attn-L4]
 phase = "3"
 owner = "B"
 extends = "attn-base"
 layers = 4
-question = "4 encoder layers (ALECE uses 4)"
-
-[experiments.attn-h1]
-phase = "3"
-owner = "B"
-extends = "attn-base"
-heads = 1
-question = "1 head instead of 4"
-
-[experiments.attn-drop0]
-phase = "3"
-owner = "B"
-extends = "attn-base"
-dropout = 0.0
-question = "No dropout"
+question = "4 Pre-LN encoder layers (ALECE uses 4)"
 
 [experiments.attn-predonly]
 phase = "3"
@@ -123,6 +128,13 @@ owner = "B"
 extends = "attn-base"
 scope = "predicates"
 question = "Attention only among predicates: is cross-set attention what helps?"
+
+[experiments.attn-pool]
+phase = "3"
+owner = "B"
+extends = "attn-base"
+pool = "attn"
+question = "Learned attention pooling (PMA) per set instead of masked mean pooling"
 
 # ---------- Phase 4: ablations (both models) ----------
 [experiments.mscn-nobitmaps]
@@ -144,43 +156,43 @@ phase = "4"
 owner = "C"
 extends = "mscn-base"
 queries = 25000
-question = "MSCN with 25k training queries"
+question = "MSCN with 25k training queries (fixed 10k val)"
 
 [experiments.attn-q25k]
 phase = "4"
 owner = "C"
 extends = "attn-base"
 queries = 25000
-question = "Attention with 25k training queries"
+question = "Attention with 25k training queries (fixed 10k val)"
 
 [experiments.mscn-q50k]
 phase = "4"
 owner = "C"
 extends = "mscn-base"
 queries = 50000
-question = "MSCN with 50k training queries"
+question = "MSCN with 50k training queries (fixed 10k val)"
 
 [experiments.attn-q50k]
 phase = "4"
 owner = "C"
 extends = "attn-base"
 queries = 50000
-question = "Attention with 50k training queries"
+question = "Attention with 50k training queries (fixed 10k val)"
 
-# ---------- Side idea 1: train for the tail ----------
+# ---------- Side idea 1: loss & output ceiling ----------
 [experiments.mscn-tail]
 phase = "S1"
 owner = "C"
 extends = "mscn-base"
 loss = "tail"
-question = "Tail-aware loss: does it cut the 95th/99th percentile?"
+question = "Log-q-error CVaR tail loss on MSCN: does it cut the 95th/99th percentile?"
 
 [experiments.attn-tail]
 phase = "S1"
 owner = "C"
 extends = "attn-base"
 loss = "tail"
-question = "Tail-aware loss with attention"
+question = "Log-q-error CVaR tail loss with attention"
 
 [experiments.mscn-logmse]
 phase = "S1"
@@ -196,14 +208,21 @@ extends = "attn-base"
 loss = "logmse"
 question = "Log-space MSE with attention"
 
-# ---------- Side idea 2: knowing when the model is wrong ----------
+[experiments.attn-unbounded]
+phase = "S1"
+owner = "C"
+extends = "attn-base"
+loss = "logmse"
+output_act = "none"
+question = "Remove sigmoid ceiling (47 scale / 5 job-light queries exceed train max cardinality)"
+
+# ---------- Side idea 2 (optional/stretch): uncertainty ----------
 [experiments.mscn-mc]
 phase = "S2"
 owner = "C"
 extends = "mscn-base"
-dropout = 0.1
 mc_samples = 30
-question = "MSCN + dropout: does MC-dropout uncertainty predict large errors?"
+question = "MSCN + symmetric dropout: does MC-dropout uncertainty predict large errors?"
 
 [experiments.attn-mc]
 phase = "S2"

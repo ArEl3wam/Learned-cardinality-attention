@@ -1,8 +1,8 @@
 # Learned cardinality estimation with attention
 
-Course project (Neural Networks). We take **MSCN** (Kipf et al., "Learned Cardinalities: Estimating Correlated Joins with Deep Learning", CIDR 2019) and replace its per-set **mean pooling** with **self-attention across the tables, joins and predicates of a query**. The question: does letting the query's elements interact reduce the tail of the q-error, especially on queries with more joins than seen in training?
+Course project (Neural Networks). We take **MSCN** (Kipf et al., "Learned Cardinalities: Estimating Correlated Joins with Deep Learning", CIDR 2019) and add **cross-element self-attention across the tables, joins and predicates of a query** before per-set pooling (and also test replacing per-set mean pooling with learned attention pooling in `attn-pool`). The question: does letting the query's elements interact reduce the tail of the q-error compared with width-matched and parameter-matched MSCN baselines, especially on queries with more joins than seen in training?
 
-Side ideas: a tail-aware training loss, and MC-dropout uncertainty to flag bad estimates.
+Side ideas: a log-q-error CVaR tail-aware training loss + removing the `sigmoid` output ceiling (Phase S1), and optional MC-dropout uncertainty (Phase S2).
 
 - Experiment plan and who runs what: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)
 - What the data and test workloads are: [docs/WORKLOADS.md](docs/WORKLOADS.md)
@@ -48,7 +48,7 @@ Each run trains once and evaluates on the training set, the validation set and a
 ## Team rules
 
 1. **One experiment = one name in `experiments.toml`.** Never change the config of an experiment that already has results. Add a new entry instead.
-2. **Fair comparisons:** an attention experiment and its MSCN partner differ only in `model` (for example `attn-stable` vs `mscn-stable`).
+2. **Fair comparisons:** an attention experiment and its MSCN partner share identical training and dropout (`attn-stable` vs `mscn-stable`), plus `mscn-matched` matches `attn-stable`'s parameter count (~1.19M).
 3. **Only commit your own result files.** Work on your own branch (`runs/<your-letter>`), commit `results/<experiment>/seed*.json`, and open a pull request to `main` at least once a day. `SUMMARY.md` is generated locally and not committed, so there are no merge conflicts.
 4. **Seeds 1, 2, 3** for every experiment. Report mean ± standard deviation.
 5. Trying something new? `--set key=value --as trial-<name>` for a throwaway run (ignored by git). If it is worth keeping, add it to `experiments.toml` and run it properly.

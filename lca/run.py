@@ -10,6 +10,7 @@ Results go to results/<experiment>/seed<N>.json. A finished run is skipped unles
 """
 import argparse
 import json
+import math
 import os
 import platform
 import random
@@ -24,7 +25,7 @@ from torch.utils.data import DataLoader
 
 from lca.config import load_experiment, list_experiments, MODEL_KEYS
 from lca.data import get_train_datasets, load_data, make_dataset
-from lca.evaluate import qerrors, stats, mc_dropout_report
+from lca.evaluate import qerrors, geo_mean, stats, mc_dropout_report
 from lca.losses import make_loss
 from lca.models import build_model
 from lca.util import encode_samples, encode_data, normalize_labels
@@ -56,6 +57,19 @@ def predict(model, loader, dev, cfg, n_tables, dropout_on=False):
             s, p, j, _, sm, pm, jm = to_dev(b, dev)
             out.append(model(mask_bitmaps(s, cfg, n_tables), p, j, sm, pm, jm).view(-1).cpu())
     return torch.cat(out).numpy()
+
+
+def epoch_lr(epoch, epochs, base_lr, warmup, schedule):
+    if warmup and epoch < warmup:
+        return base_lr * (epoch + 1) / warmup
+    if schedule == "cosine":
+        decay_steps = max(1, epochs - 1 - warmup)
+        progress = min(1.0, (epoch - warmup) / decay_steps)
+        min_lr = base_lr * 0.01
+        return min_lr + 0.5 * (base_lr - min_lr) * (1.0 + math.cos(math.pi * progress))
+    if schedule != "none":
+        raise ValueError("Unknown lr_schedule '{}'. Known: none, cosine".format(schedule))
+    return base_lr
 
 
 def git_commit():
@@ -96,13 +110,23 @@ def run_one(name, cfg, seed, use_cuda, force):
 
     gen = torch.Generator().manual_seed(seed)
     train_loader = DataLoader(train_ds, batch_size=cfg["batch"], shuffle=cfg["shuffle"], generator=gen)
+    val_loader = DataLoader(val_ds, batch_size=cfg["batch"])
+
+    def cards(labels_norm):
+        return np.round(np.exp(np.asarray(labels_norm, dtype=np.float64) * (max_val - min_val) + min_val))
+
+    val_cards = cards(labels_val)
+    best_val_score = float("inf")
+    best_epoch = cfg["epochs"] - 1
+    best_state = None
+    val_curve = []
 
     t0 = time.time()
     losses = []
     for epoch in range(cfg["epochs"]):
-        if cfg["warmup"]:
-            for g in opt.param_groups:
-                g["lr"] = cfg["lr"] * min(1.0, (epoch + 1) / cfg["warmup"])
+        lr = epoch_lr(epoch, cfg["epochs"], cfg["lr"], cfg["warmup"], cfg["lr_schedule"])
+        for g in opt.param_groups:
+            g["lr"] = lr
         model.train()
         total = 0.0
         for b in train_loader:
@@ -115,19 +139,35 @@ def run_one(name, cfg, seed, use_cuda, force):
             opt.step()
             total += loss.item()
         losses.append(round(total / len(train_loader), 5))
-        print("Epoch {:3d}  loss {:.4f}  ({:.0f}s)".format(epoch, losses[-1], time.time() - t0), flush=True)
+        if cfg["best_val"]:
+            val_q = qerrors(predict(model, val_loader, dev, cfg, n_tables), val_cards, min_val, max_val)
+            val_score = geo_mean(val_q)
+            val_curve.append(round(val_score, 5))
+            if val_score < best_val_score:
+                best_val_score = val_score
+                best_epoch = epoch
+                best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            print("Epoch {:3d}  loss {:.4f}  val_gmean {:.4f}  lr {:.2e}  ({:.0f}s)".format(
+                epoch, losses[-1], val_score, lr, time.time() - t0), flush=True)
+        else:
+            print("Epoch {:3d}  loss {:.4f}  ({:.0f}s)".format(epoch, losses[-1], time.time() - t0), flush=True)
     train_sec = time.time() - t0
 
-    def cards(labels_norm):
-        return np.round(np.exp(np.asarray(labels_norm, dtype=np.float64) * (max_val - min_val) + min_val))
+    if best_state is not None:
+        model.load_state_dict(best_state)
+        print("Restored best validation checkpoint from epoch {} (val_gmean {:.4f})".format(
+            best_epoch, best_val_score), flush=True)
 
     res = {
         "experiment": name, "seed": seed, "config": cfg, "params": n_params,
         "train_seconds": round(train_sec, 1), "device": str(dev),
         "gpu": torch.cuda.get_device_name(0) if dev.type == "cuda" else None,
         "torch": torch.__version__, "python": platform.python_version(), "commit": git_commit(),
-        "finished": time.strftime("%Y-%m-%d %H:%M:%S"), "loss": losses, "workloads": {},
+        "finished": time.strftime("%Y-%m-%d %H:%M:%S"), "loss": losses,
+        "best_epoch": best_epoch, "workloads": {},
     }
+    if val_curve:
+        res["val_geo_qerror"] = val_curve
 
     for split, ds, labels in (("train", train_ds, labels_train), ("validation", val_ds, labels_val)):
         loader = DataLoader(ds, batch_size=cfg["batch"])
@@ -164,6 +204,14 @@ def run_one(name, cfg, seed, use_cuda, force):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(res, f)
+    if cfg["save_ckpt"]:
+        ckpt_path = os.path.join(RESULTS, name, "seed{}.pt".format(seed))
+        torch.save({
+            "model_state": {k: v.detach().cpu() for k, v in model.state_dict().items()},
+            "config": cfg, "feats": feats, "min_val": float(min_val), "max_val": float(max_val),
+            "seed": seed, "best_epoch": best_epoch,
+        }, ckpt_path)
+        print("Saved checkpoint {}".format(ckpt_path), flush=True)
     print("Saved {} (training {:.1f} min)".format(path, train_sec / 60), flush=True)
 
 
