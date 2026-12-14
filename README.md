@@ -33,6 +33,10 @@ uv run python -m lca.sweep --owner B --dry-run               # show what would r
 uv run python -m lca.summarize                               # build results/SUMMARY.md from all JSON files
 ```
 
+**On Colab:** open [notebooks/colab.ipynb](notebooks/colab.ipynb), set your letter and run it top to bottom. It clones the repo, checks the GPU, writes results to Google Drive so a disconnect loses nothing, and pushes them to your branch.
+
+**Results somewhere else:** set the environment variable `LCA_RESULTS` to a folder and `run`, `sweep` and `summarize` all use it.
+
 Quick smoke test (about 30 seconds, saved under `results/_test-*`, which git ignores):
 
 ```bash
@@ -55,6 +59,7 @@ Each run trains once and evaluates on the training set, the validation set and a
 lca/
   run.py          train + evaluate one experiment, write the JSON
   sweep.py        run many experiments filtered by owner/phase
+notebooks/colab.ipynb   the same workflow on Colab, results kept on Google Drive
   summarize.py    all JSON files -> results/SUMMARY.md and summary.csv
   config.py       reads experiments/experiments.toml
   models/mscn.py        the MSCN baseline (same architecture as the original SetConv)

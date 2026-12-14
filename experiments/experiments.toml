@@ -4,7 +4,7 @@
 #
 # An experiment inherits [defaults], then its `extends` parent, then its own keys.
 # phase / owner / question only describe the task plan (see docs/EXPERIMENTS.md); training ignores them.
-# Owners: A = Ahmed (GPU), B and C = teammates. Change them freely.
+# Owners: A = Ahmed (local GPU), B and C = teammates (local GPU or Colab). Split by GPU time; change freely.
 #
 # Rule for fair comparisons: an attention experiment and its MSCN partner differ ONLY in `model`.
 # Never change a config once someone has results for it: add a new experiment instead.
@@ -49,7 +49,7 @@ model = "mscn"
 # ---------- Phase 1: core comparison ----------
 [experiments.mscn]
 phase = "1"
-owner = "B"
+owner = "A"
 question = "Baseline: MSCN exactly as in the paper"
 
 [experiments.attn]
@@ -63,7 +63,7 @@ dropout = 0.1
 
 [experiments.mscn-stable]
 phase = "1"
-owner = "B"
+owner = "A"
 extends = "mscn-base"
 question = "MSCN with stabilized training (clip, warm-up, shuffle)"
 
@@ -76,7 +76,7 @@ question = "MAIN RESULT: attention vs mscn-stable, identical training"
 # ---------- Phase 2: training budget ----------
 [experiments.mscn-stable-e200]
 phase = "2"
-owner = "B"
+owner = "A"
 extends = "mscn-base"
 epochs = 200
 question = "Does MSCN gain from 200 epochs?"
@@ -98,28 +98,28 @@ question = "2 encoder layers"
 
 [experiments.attn-L4]
 phase = "3"
-owner = "A"
+owner = "B"
 extends = "attn-base"
 layers = 4
 question = "4 encoder layers (ALECE uses 4)"
 
 [experiments.attn-h1]
 phase = "3"
-owner = "C"
+owner = "B"
 extends = "attn-base"
 heads = 1
 question = "1 head instead of 4"
 
 [experiments.attn-drop0]
 phase = "3"
-owner = "C"
+owner = "B"
 extends = "attn-base"
 dropout = 0.0
 question = "No dropout"
 
 [experiments.attn-predonly]
 phase = "3"
-owner = "C"
+owner = "B"
 extends = "attn-base"
 scope = "predicates"
 question = "Attention only among predicates: is cross-set attention what helps?"
@@ -127,21 +127,21 @@ question = "Attention only among predicates: is cross-set attention what helps?"
 # ---------- Phase 4: ablations (both models) ----------
 [experiments.mscn-nobitmaps]
 phase = "4"
-owner = "B"
+owner = "C"
 extends = "mscn-base"
 no_bitmaps = true
 question = "MSCN without sample bitmaps"
 
 [experiments.attn-nobitmaps]
 phase = "4"
-owner = "A"
+owner = "C"
 extends = "attn-base"
 no_bitmaps = true
 question = "Attention without sample bitmaps"
 
 [experiments.mscn-q25k]
 phase = "4"
-owner = "B"
+owner = "C"
 extends = "mscn-base"
 queries = 25000
 question = "MSCN with 25k training queries"
@@ -155,7 +155,7 @@ question = "Attention with 25k training queries"
 
 [experiments.mscn-q50k]
 phase = "4"
-owner = "B"
+owner = "C"
 extends = "mscn-base"
 queries = 50000
 question = "MSCN with 50k training queries"
@@ -170,7 +170,7 @@ question = "Attention with 50k training queries"
 # ---------- Side idea 1: train for the tail ----------
 [experiments.mscn-tail]
 phase = "S1"
-owner = "B"
+owner = "C"
 extends = "mscn-base"
 loss = "tail"
 question = "Tail-aware loss: does it cut the 95th/99th percentile?"
@@ -184,7 +184,7 @@ question = "Tail-aware loss with attention"
 
 [experiments.mscn-logmse]
 phase = "S1"
-owner = "B"
+owner = "C"
 extends = "mscn-base"
 loss = "logmse"
 question = "Plain log-space MSE instead of q-error loss"
@@ -199,7 +199,7 @@ question = "Log-space MSE with attention"
 # ---------- Side idea 2: knowing when the model is wrong ----------
 [experiments.mscn-mc]
 phase = "S2"
-owner = "B"
+owner = "C"
 extends = "mscn-base"
 dropout = 0.1
 mc_samples = 30

@@ -6,13 +6,17 @@
 
 ## Who is who
 
-| Letter | Person | Compute | Runs mainly |
+| Letter | Person | Compute | Runs |
 |---|---|---|---|
-| A | Ahmed | GPU | attention, core and design |
-| B | teammate 1 | any CPU is enough | all MSCN runs (about 8 to 10 min each on 4 CPU cores) |
-| C | teammate 2 | needs a GPU (for example free Colab T4) | attention variants and side ideas |
+| A | Ahmed | local GPU (Windows) | phase 1 core, phase 2 budget, `attn-L2` |
+| B | teammate 1 | local GPU or Colab | phase 3 attention design |
+| C | teammate 2 | local GPU or Colab | phase 4 ablations, both side ideas |
 
-Attention takes about 60 min per run on a 4-core CPU, so A and C need a GPU. If C has no GPU, swap: C takes B's MSCN list and side-idea analysis, and A and B share the attention list. Change `owner` in `experiments/experiments.toml` to match.
+Everyone runs attention, so everyone needs a GPU: a local NVIDIA card or a free Colab T4. The split is balanced by **GPU time**: one attention run counts as about 1 unit, MSCN about 0.2, 200 epochs double, 4 layers about 2.5, MC dropout about 1.2. That gives roughly 18 to 21 units per person with 3 seeds. If one person is much faster or slower, move experiments by changing `owner` in `experiments/experiments.toml`.
+
+**Local GPU** (Windows PowerShell or Linux): `uv sync`, check `torch.cuda.is_available()`, then `uv run python -m lca.sweep --owner <letter> --cuda`. Results go to `results/` in your clone.
+
+**Colab:** open [notebooks/colab.ipynb](../notebooks/colab.ipynb) in Colab (File, Open notebook, GitHub tab, or upload it), set your letter in the first cell and run top to bottom. Results go to Google Drive (`MyDrive/lca-results`), so a disconnect loses at most the run in progress; rerun the cells and finished runs are skipped. The last cell pushes your results to branch `runs/<letter>`. Free Colab gives a few hours per session and a daily GPU quota, so start long sessions early and expect to reconnect.
 
 ## Experiments
 
@@ -20,32 +24,35 @@ Run `uv run python -m lca.run --list` for the live list. "stable" training = gra
 
 | Phase | Experiment | Owner | Question |
 |---|---|---|---|
-| 1 Core | `mscn` | B | Baseline exactly as in the paper |
+| 1 Core | `mscn` | A | Baseline exactly as in the paper |
 | 1 | `attn` | A | Attention with the paper's training |
-| 1 | `mscn-stable` | B | MSCN with stable training |
+| 1 | `mscn-stable` | A | MSCN with stable training |
 | 1 | `attn-stable` | A | **Main result**: attention vs `mscn-stable`, identical training |
-| 2 Budget | `mscn-stable-e200` | B | Does MSCN gain from 200 epochs? |
+| 2 Budget | `mscn-stable-e200` | A | Does MSCN gain from 200 epochs? |
 | 2 | `attn-stable-e200` | A | Was attention undertrained at 100 epochs? |
-| 3 Design | `attn-L2`, `attn-L4` | A | 2 or 4 encoder layers |
-| 3 | `attn-h1` | C | 1 head instead of 4 |
-| 3 | `attn-drop0` | C | No dropout |
-| 3 | `attn-predonly` | C | Attention only among predicates: is cross-set attention what helps? |
-| 4 Ablation | `mscn-nobitmaps` / `attn-nobitmaps` | B / A | Without sample bitmaps |
-| 4 | `mscn-q25k`, `mscn-q50k` / `attn-q25k`, `attn-q50k` | B / C | Less training data |
-| S1 Tail loss | `mscn-tail` / `attn-tail` | B / C | Training on mean + worst 10% of q-errors: does the tail drop, at what cost to the median? |
-| S1 | `mscn-logmse` / `attn-logmse` | B / C | Plain log-space MSE instead of q-error loss |
-| S2 Uncertainty | `mscn-mc` / `attn-mc` | B / C | Does MC-dropout uncertainty predict large errors? Tail when abstaining on the 5/10/20% most uncertain queries |
+| 3 Design | `attn-L2` | A | 2 encoder layers |
+| 3 | `attn-L4` | B | 4 encoder layers (ALECE uses 4) |
+| 3 | `attn-h1` | B | 1 head instead of 4 |
+| 3 | `attn-drop0` | B | No dropout |
+| 3 | `attn-predonly` | B | Attention only among predicates: is cross-set attention what helps? |
+| 4 Ablation | `mscn-nobitmaps` / `attn-nobitmaps` | C | Without sample bitmaps |
+| 4 | `mscn-q25k`, `mscn-q50k` / `attn-q25k`, `attn-q50k` | C | Less training data |
+| S1 Tail loss | `mscn-tail` / `attn-tail` | C | Training on mean + worst 10% of q-errors: does the tail drop, at what cost to the median? |
+| S1 | `mscn-logmse` / `attn-logmse` | C | Plain log-space MSE instead of q-error loss |
+| S2 Uncertainty | `mscn-mc` / `attn-mc` | C | Does MC-dropout uncertainty predict large errors? Tail when abstaining on the 5/10/20% most uncertain queries |
 
-Run counts with 3 seeds: **A** 7 attention experiments (21 runs, the 200-epoch one counts double), **B** 9 MSCN experiments (27 runs, about 4 to 5 hours of CPU), **C** 8 attention experiments (24 runs).
+Run counts with 3 seeds: **A** 7 experiments (21 runs, `mscn` seed 1 already done), **B** 4 attention experiments (12 runs, heavier models), **C** 12 experiments (36 runs, half of them quick MSCN runs).
 
 ## Four-day schedule
 
-| Day | A (GPU) | B (CPU) | C (GPU / Colab) |
+| Day | A (local GPU) | B (GPU or Colab) | C (GPU or Colab) |
 |---|---|---|---|
-| **Mon 14 Dec** | Setup, smoke test, time one attention run. `sweep --owner A --phase 1` | Setup, smoke test. `sweep --owner B --phase 1 2` | Setup (Colab notes below), smoke test. `sweep --owner C --phase 3` |
-| **Tue 15 Dec** | Push phase 1. `sweep --owner A --phase 2 3` | `sweep --owner B --phase 4 S1` | `sweep --owner C --phase 4` |
-| **Wed 16 Dec** | `sweep --owner A --phase 4`, then rerun anything missing | `sweep --owner B --phase S2`, start the analysis notebook from the JSON files | `sweep --owner C --phase S1 S2` |
-| **Thu 17 Dec** | Freeze results at noon. `lca.summarize`, figures, write-up, presentation | Figures: q-error by join count, loss curves | Uncertainty and tail-loss analysis write-up |
+| **Mon 14 Dec** | Setup, smoke test, note the time of one attention run. `sweep --owner A --phase 1` | Setup, smoke test. `sweep --owner B` (start with `attn-L4`, the slowest) | Setup, smoke test. `sweep --owner C --phase 4` |
+| **Tue 15 Dec** | Push phase 1. `sweep --owner A --phase 2 3` | Continue `sweep --owner B`, push daily | `sweep --owner C --phase S1` |
+| **Wed 16 Dec** | Rerun anything missing; take over leftovers from B or C | Finish; start the q-error-by-joins figure from the JSON files | `sweep --owner C --phase S2`; uncertainty and tail-loss analysis |
+| **Thu 17 Dec** | Freeze results at noon. `lca.summarize`, main tables, write-up, presentation | Figures: q-error by join count, loss curves | Side-idea write-up |
+
+The sweep runs seed 1 of every experiment before any seed 2, so if time runs out you still have a complete first comparison.
 
 **Checkpoint, end of Monday:** look at `attn-stable` vs `mscn-stable` (and `attn` vs `mscn`) with `lca.summarize`. If the original training turns out clearly better for attention too, switch the base of phases 3 and 4 by changing `extends = "stable"` in `[experiments.attn-base]` and `[experiments.mscn-base]`, but only before anyone has results for them.
 
@@ -60,19 +67,4 @@ Run counts with 3 seeds: **A** 7 attention experiments (21 runs, the 200-epoch o
 
 ## Pull requests
 
-Each person works on `runs/<letter>` and opens a PR to `main` daily with only `results/<experiment>/seed*.json` (and any new `experiments.toml` entry they own). Results never overlap, so these merge cleanly.
-
-## Running on Colab (C)
-
-The repository is private, so Colab needs a GitHub token with read access to it (GitHub, Settings, Developer settings, Fine-grained tokens). In a Colab cell with the T4 GPU runtime:
-
-```python
-import getpass, os
-token = getpass.getpass("GitHub token: ")
-!git clone https://{token}@github.com/ArEl3wam/learned-cardinality-attention
-%cd learned-cardinality-attention
-!pip install -q numpy        # Colab already has a CUDA build of torch
-!python -m lca.sweep --owner C --phase 3 --cuda
-```
-
-Colab sessions end after a few hours. Finished runs are kept as JSON files, so copy `results/` to Google Drive (or commit and push) before the session ends, and rerun the same command later to continue.
+Each person works on `runs/<letter>` and opens a PR to `main` daily with only `results/<experiment>/seed*.json` (and any new `experiments.toml` entry they own). Results never overlap, so these merge cleanly. Colab users push with the notebook's last cell. Teammates need to be added as collaborators on the GitHub repository first.

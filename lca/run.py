@@ -30,6 +30,9 @@ from lca.models import build_model
 from lca.util import encode_samples, encode_data, normalize_labels
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Where result JSON files go. Default: results/ in the repository. On Colab, point it at Google Drive
+# so finished runs survive a disconnect:  LCA_RESULTS=/content/drive/MyDrive/lca-results
+RESULTS = os.path.abspath(os.environ.get("LCA_RESULTS", os.path.join(ROOT, "results")))
 WORKLOADS = ["synthetic", "scale", "job-light"]
 N_SAMPLES = 1000  # materialized sample rows per table, fixed by the shipped bitmaps
 
@@ -66,9 +69,9 @@ def git_commit():
 
 
 def run_one(name, cfg, seed, use_cuda, force):
-    path = os.path.join(ROOT, "results", name, "seed{}.json".format(seed))
+    path = os.path.join(RESULTS, name, "seed{}.json".format(seed))
     if os.path.exists(path) and not force:
-        print("Skipping (already done): {}".format(os.path.relpath(path, ROOT)))
+        print("Skipping (already done): {}".format(path))
         return
     print("=== {} | seed {} ===".format(name, seed), flush=True)
     random.seed(seed)
@@ -161,7 +164,7 @@ def run_one(name, cfg, seed, use_cuda, force):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(res, f)
-    print("Saved {} (training {:.1f} min)".format(os.path.relpath(path, ROOT), train_sec / 60), flush=True)
+    print("Saved {} (training {:.1f} min)".format(path, train_sec / 60), flush=True)
 
 
 def main():

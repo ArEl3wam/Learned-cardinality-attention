@@ -10,7 +10,7 @@ import argparse
 import os
 
 from lca.config import _read, _resolve, load_experiment
-from lca.run import ROOT, run_one
+from lca.run import RESULTS, run_one
 
 
 def main():
@@ -41,7 +41,7 @@ def main():
     # so a partial run still gives a complete first comparison.
     jobs = [(n, s) for s in a.seeds for n in todo]
     pending = [(n, s) for n, s in jobs
-               if not os.path.exists(os.path.join(ROOT, "results", n, "seed{}.json".format(s)))]
+               if not os.path.exists(os.path.join(RESULTS, n, "seed{}.json".format(s)))]
     print("{} experiments x {} seeds = {} runs, {} still to do".format(len(todo), len(a.seeds), len(jobs), len(pending)))
     for n, s in pending:
         print("  ", n, "seed", s)
