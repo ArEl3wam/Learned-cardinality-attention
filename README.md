@@ -6,6 +6,7 @@ Side ideas: a log-q-error CVaR tail-aware training loss + removing the `sigmoid`
 
 - Experiment plan and who runs what: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)
 - What the data and test workloads are: [docs/WORKLOADS.md](docs/WORKLOADS.md)
+- Complete 75-run analysis, figures, attention heatmaps & error diagnosis: [docs/ANALYSIS.md](docs/ANALYSIS.md)
 
 ## Setup (Windows or Linux, uv, Python 3.12)
 
@@ -61,6 +62,7 @@ lca/
   sweep.py        run many experiments filtered by owner/phase
 notebooks/colab.ipynb   the same workflow on Colab, results kept on Google Drive
   summarize.py    all JSON files -> results/SUMMARY.md and summary.csv
+  analyze.py      all JSON files + .pt checkpoints -> figures/*.{png,pdf} and docs/ANALYSIS.md
   config.py       reads experiments/experiments.toml
   models/mscn.py        the MSCN baseline (same architecture as the original SetConv)
   models/attention.py   our attention model
