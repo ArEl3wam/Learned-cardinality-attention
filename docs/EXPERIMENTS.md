@@ -41,7 +41,7 @@ Run `uv run python -m lca.run --list` for the live list.
 | 4 | `mscn-q25k`, `mscn-q50k` / `attn-q25k`, `attn-q50k` | C | Less training data (validated on the same fixed 10k validation split) |
 | S1 Loss | `mscn-tail` / `attn-tail` | C | Log-q-error CVaR tail loss: does it cut the 95th/99th percentile? |
 | S1 | `mscn-logmse` / `attn-logmse` | C | Plain log-space MSE instead of q-error loss |
-| S1 | `attn-unbounded` | C | Remove `sigmoid` ceiling (`output_act="none"` + `logmse`) on 3–4 join queries exceeding train max |
+| S1 | `mscn-unbounded` / `attn-unbounded` | C | Remove `sigmoid` ceiling (`output_act="none"` + `logmse`) on 3–4 join queries exceeding train max |
 | S2 Stretch | `mscn-mc` / `attn-mc` | C | Optional (if time permits): MC-dropout uncertainty with symmetric per-set + output dropout |
 
 Priority order: finish **Phases 1–4 and S1** first; treat **S2** as stretch so we have time for thorough error analysis and attention-weight visualizations.

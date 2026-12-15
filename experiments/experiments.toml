@@ -208,6 +208,14 @@ extends = "attn-base"
 loss = "logmse"
 question = "Log-space MSE with attention"
 
+[experiments.mscn-unbounded]
+phase = "S1"
+owner = "C"
+extends = "mscn-base"
+loss = "logmse"
+output_act = "none"
+question = "Remove sigmoid ceiling on MSCN (symmetric partner to attn-unbounded)"
+
 [experiments.attn-unbounded]
 phase = "S1"
 owner = "C"
