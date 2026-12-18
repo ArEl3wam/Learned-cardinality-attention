@@ -1,17 +1,14 @@
-"""Experiment configs: experiments/experiments.toml, with [defaults] and `extends` inheritance."""
-import os
+"""Experiment configs loaded from experiments/experiments.toml."""
 import tomllib
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG_FILE = os.path.join(ROOT, "experiments", "experiments.toml")
+ROOT = Path(__file__).resolve().parent.parent
+RESULTS = ROOT / "results"
+CONFIG_FILE = ROOT / "experiments" / "experiments.toml"
 
-# Keys passed to the model constructor (everything else is training or evaluation).
-MODEL_KEYS = ("layers", "heads", "dropout", "scope", "norm_first", "pool", "output_act")
-# Keys that only describe the experiment for the task plan; ignored by training.
-META_KEYS = ("extends", "phase", "owner", "question", "abstract")
-TRAIN_KEYS = ("model", "queries", "epochs", "batch", "hid", "lr", "lr_schedule", "clip", "warmup",
-              "shuffle", "best_val", "save_ckpt", "loss", "tail_frac", "tail_weight", "no_bitmaps",
-              "mc_samples")
+WORKLOADS = ("synthetic", "scale", "job-light")
+N_SAMPLES = 1000
+META_KEYS = ("extends", "phase", "question", "abstract")
 
 
 def _read():
@@ -19,17 +16,12 @@ def _read():
         return tomllib.load(f)
 
 
-def _resolve(name, table, seen=()):
-    if name not in table:
-        raise SystemExit("Unknown experiment '{}'. Run with --list to see them.".format(name))
-    if name in seen:
-        raise SystemExit("Circular 'extends' at '{}'".format(name))
+def _resolve(name, table):
     entry = dict(table[name])
     parent = entry.get("extends")
-    base = _resolve(parent, table, seen + (name,)) if parent else {}
-    base.pop("abstract", None)  # being a base is not inherited
-    base.update(entry)
-    return base
+    base = _resolve(parent, table) if parent else {}
+    base.pop("abstract", None)
+    return {**base, **entry}
 
 
 def _parse_value(text):
@@ -46,28 +38,17 @@ def _parse_value(text):
 
 def load_experiment(name, overrides=()):
     data = _read()
-    cfg = dict(data["defaults"])
-    cfg.update(_resolve(name, data["experiments"]))
+    cfg = {**data["defaults"], **_resolve(name, data["experiments"])}
     for item in overrides:
-        if "=" not in item:
-            raise SystemExit("--set expects KEY=VALUE, got '{}'".format(item))
         k, v = item.split("=", 1)
         cfg[k.strip()] = _parse_value(v.strip())
-    unknown = set(cfg) - set(MODEL_KEYS) - set(META_KEYS) - set(TRAIN_KEYS)
-    if unknown:
-        raise SystemExit("Unknown config keys: {}".format(", ".join(sorted(unknown))))
-    for k in META_KEYS:
-        cfg.pop(k, None)
-    return cfg
+    return {k: v for k, v in cfg.items() if k not in META_KEYS}
 
 
 def list_experiments():
-    data = _read()
-    exps = data["experiments"]
-    print("{:22s} {:6s} {:6s} {}".format("experiment", "phase", "owner", "question"))
-    for name in exps:
-        if exps[name].get("abstract"):
-            continue
-        e = _resolve(name, exps)
-        print("{:22s} {:6s} {:6s} {}".format(name, str(e.get("phase", "")), str(e.get("owner", "")),
-                                             e.get("question", "")))
+    exps = _read()["experiments"]
+    print(f"{'experiment':22s} {'phase':6s} question")
+    for name, raw in exps.items():
+        if not raw.get("abstract"):
+            e = _resolve(name, exps)
+            print(f"{name:22s} {str(e.get('phase', '')):6s} {e.get('question', '')}")
