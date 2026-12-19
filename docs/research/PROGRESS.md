@@ -7,7 +7,7 @@ Tracks branch completion, verified Git ancestry, tests, and artifacts across all
 | `01-benchmark-corrections` | `lca_db_integration` | Completed | 52 passed | `docs/research/results/01-benchmark-corrections/` | `docs/research/01-benchmark-corrections.md` |
 | `02-controlled-baselines` | `01-benchmark-corrections` | Completed | 55 passed | `docs/research/results/02-controlled-baselines/` | `docs/research/02-controlled-baselines.md` |
 | `03-statistical-fanout` | `02-controlled-baselines` | Completed | 60 passed | `docs/research/results/03-statistical-fanout/` | `docs/research/03-statistical-fanout.md` |
-| `04-structural-features` | `02-controlled-baselines` | Pending | — | — | — |
+| `04-structural-features` | `02-controlled-baselines` | Completed | 58 passed | `docs/research/results/04-structural-features/` | `docs/research/04-structural-features.md` |
 | `05-adaptive-sampling` | `02-controlled-baselines` | Pending | — | — | — |
 | `06-relational-attention` | `02-controlled-baselines` | Pending | — | — | — |
 | `07-residual-learning` | `03-statistical-fanout` | Completed | 63 passed | `docs/research/results/07-residual-learning/` | `docs/research/07-residual-learning.md` |
