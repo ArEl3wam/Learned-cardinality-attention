@@ -9,3 +9,7 @@ results/summary.csv
 *.pt
 .ipynb_checkpoints/
 .DS_Store
+results/e2e-*/
+deliverables/helpers/Gemini_*.pptx
+deliverables/helpers/report/figures/
+NUL
