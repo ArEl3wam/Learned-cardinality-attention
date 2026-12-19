@@ -415,7 +415,7 @@ title(s, "Why We Chose This Over That")
 table(s, 0.9, 1.85, 11.5, [2.7, 2.6, 6.2],
       [["Chosen", "Over", "Evidence"],
        ["Attention across all 3 sets", "predicates only", "4-join scale p95: 760 vs 1,174"],
-       ["Mean pooling after attention", "learned pooling (PMA)", "PMA: +67% params, no gain on synthetic or scale"],
+       ["Mean pooling after attention", "learned pooling (PMA)", "PMA: +67% params, worse on synthetic and 3-4 joins"],
        ["1 encoder layer", "2 or 4 layers", "2 layers on par; 4 layers overfit (4-join p95 1,063)"],
        ["Matched-capacity baseline", "658k MSCN only", "removes \"it just has more parameters\""],
        ["Stable training for both", "paper's plain loop", "attn synthetic p95 10.35 to 7.02 with it"],
@@ -468,7 +468,7 @@ kicker(s, "04 · RESULTS › C · WHERE IT FAILS")
 title(s, "JOB-light: Severe Under-Prediction on 4-Join Queries")
 card(s, 0.9, 1.8, 3.9, 2.2, "THE WORST QUERY (q#58)",
      [("true 191,935 rows", {"font": MONO, "bold": True, "size": 13}),
-      ("attn-stable: 46", {"font": MONO, "size": 13, "color": ORANGE, "bold": True, "space": 6}),
+      ("attn-stable: 25 to 100", {"font": MONO, "size": 13, "color": ORANGE, "bold": True, "space": 6}),
       ("q-error 4,839", {"font": MONO, "size": 13, "color": ORANGE, "bold": True, "space": 2})], ORANGE)
 card(s, 5.0, 1.8, 7.4, 2.2, "WHAT WE FOUND",
      [("All 7 worst JOB-light queries are 4-join, and all are under-predictions.", {}),
@@ -539,7 +539,7 @@ card(s, 0.9, 1.85, 3.7, 4.7, "WHAT WORKED",
       ("In PostgreSQL: ~23% faster 4-join queries; fewer harmful plan changes than MSCN.", {"space": 6})], GREEN, bsize=14)
 card(s, 4.8, 1.85, 3.7, 4.7, "WHAT DID NOT",
      [("Worse on JOB-light: p95 349 vs 100.", {}),
-      ("Severe 4-join under-predictions (q#58: 46 vs 191,935).", {"space": 8}),
+      ("Severe 4-join under-predictions (q#58: 25 to 100 vs 191,935).", {"space": 8}),
       ("Every model under-predicts above the 460M training maximum.", {"space": 8}),
       ("Needs the stable recipe: plain training is worse than MSCN.", {"space": 6}),
       ("No measurable runtime edge over MSCN end to end.", {"space": 6})], ORANGE, bsize=14)
@@ -579,7 +579,7 @@ Good morning, Professor. I'm presenting our project on attention-based pooling f
 The one-sentence question is this: when a database predicts how many rows a query returns, does letting the tables, joins and predicates of that query "talk to each other" fix the large errors that the standard learned model, MSCN, still makes?""",
 
 2: """[0:20-0:40, about 20 seconds]
-Here is the plan for the next ten minutes. First the problem, then the baseline model and its weakness. Then our proposal, with the setup and why we made each design choice. Results take the most time, about three minutes. Then a short look at a test inside a real database, and a summary.
+Here is the plan for the next eleven minutes. First the problem, then the baseline model and its weakness. Then our proposal, with the setup and why we made each design choice. Results take the most time, about three minutes. Then a short look at a test inside a real database, and a summary.
 If we run short, the uncertainty slide is the one we can shorten.""",
 
 3: """[0:40-1:40, about 60 seconds]
@@ -616,7 +616,7 @@ The right-hand box matters most. A bigger Transformer could win just by having m
 8: """[5:20-6:20, about 60 seconds]
 Each row here is a decision backed by an experiment, not a default.
 Attention across all three sets beat attention among predicates only: on four joins, 760 against 1,174.
-We kept mean pooling after attention because learned pooling costs 67 percent more parameters and did not help on the synthetic or scale sets.
+We kept mean pooling after attention because learned pooling costs 67 percent more parameters and was worse on the synthetic set and on three and four joins of scale.
 One layer is enough: two layers are on par and four layers overfit the zero-to-two-join data.
 The matched-capacity baseline removes the "it just has more parameters" explanation.
 The stable training recipe was needed: without it the Transformer's synthetic error is 10.35, with it 7.02. We gave the same recipe to MSCN so the comparison is fair.
@@ -636,7 +636,7 @@ And the catch: on JOB-light the direction reverses in all three settings. For ex
 
 11: """[8:10-9:10, about 60 seconds]
 This is the failure we want to be upfront about. On JOB-light, all seven worst queries for our model are four-join queries, and every one is an under-prediction.
-The worst, query 58, has 191,935 true rows and we predict 46, a q-error of 4,839.
+The worst, query 58, has 191,935 true rows and we predict between 25 and 100 depending on the seed, a mean q-error of 4,839.
 The attention maps show the model locking onto one very selective predicate, 75 to 85 percent of the predicate attention, and ignoring the fan-out of the other joins. Training only had zero to two joins, where four or more selective predicates always meant a tiny result. And both models share a limit: the 47 scale queries above the training maximum of 460 million rows are under-predicted by everyone.
 The caveat on the right matters: this explanation fits the maps and the fixes that shrink the tail, but we did not isolate it with a dedicated experiment, and JOB-light has only 70 queries.""",
 
@@ -651,7 +651,7 @@ The table shows total runtime relative to native PostgreSQL, over 69 queries; on
 Three points. First, on the 4-join queries every learned system is about 23 percent faster, better than the oracle's 18. Second, attention causes fewer harmful plan changes than MSCN: it is much slower than native on 3 to 4 queries, MSCN on 5 to 9. Third, attention is not measurably faster than MSCN: the totals are within noise.
 Caveats: one seed, and the hints set join estimates only. When we inspected the slowdowns on q07 and q50, the estimates were accurate, and the oracle is also slower on q50, so those come from PostgreSQL's cost model, not from our estimates.""",
 
-14: """[10:10-10:50, about 40 seconds]
+14: """[10:40-11:20, about 40 seconds]
 To summarise. What worked: against a size-matched MSCN, attention lowers the 95th-percentile error by 18 and 28 percent on three- and four-join queries, gives up to three times lower error with 25,000 training queries, and keeps a useful uncertainty signal out of distribution.
 What did not: it is worse on JOB-light, with severe four-join under-predictions, and every model under-predicts above the training maximum. The stable training recipe is essential.
 Inside PostgreSQL, learned estimates make the 4-join queries about 23 percent faster, though attention is not measurably faster than MSCN.
