@@ -9,7 +9,7 @@ Tracks branch completion, verified Git ancestry, tests, and artifacts across all
 | `03-statistical-fanout` | `02-controlled-baselines` | Pending | — | — | — |
 | `04-structural-features` | `02-controlled-baselines` | Pending | — | — | — |
 | `05-adaptive-sampling` | `02-controlled-baselines` | Pending | — | — | — |
-| `06-relational-attention` | `02-controlled-baselines` | Pending | — | — | — |
+| `06-relational-attention` | `02-controlled-baselines` | Completed | 58 passed | `docs/research/results/06-relational-attention/` | `docs/research/06-relational-attention.md` |
 | `07-residual-learning` | `03-statistical-fanout` | Pending | — | — | — |
 | `08-combined-model` | `07-residual-learning` | Pending | — | — | — |
 | `09-final-evaluation` | `08-combined-model` | Pending | — | — | — |
