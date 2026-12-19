@@ -12,7 +12,7 @@ Tracks branch completion, verified Git ancestry, tests, and artifacts across all
 | `06-relational-attention` | `02-controlled-baselines` | Completed | 58 passed | `docs/research/results/06-relational-attention/` | `docs/research/06-relational-attention.md` |
 | `07-residual-learning` | `03-statistical-fanout` | Completed | 63 passed | `docs/research/results/07-residual-learning/` | `docs/research/07-residual-learning.md` |
 | `08-combined-model` | `07-residual-learning` | Completed | 78 passed | `docs/research/results/08-combined-model/` | `docs/research/08-combined-model.md` |
-| `09-final-evaluation` | `08-combined-model` | Pending | — | — | — |
+| `09-final-evaluation` | `08-combined-model` | Completed | 81 passed | `docs/research/results/09-final-evaluation/` | `docs/research/09-final-evaluation.md`, `docs/research/RESEARCH_SUMMARY.md` |
 
 ## Frozen Artifact Fingerprints
 
