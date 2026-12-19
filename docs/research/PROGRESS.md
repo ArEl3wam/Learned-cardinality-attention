@@ -1,0 +1,23 @@
+# Research Project Progress Log
+
+Tracks branch completion, verified Git ancestry, tests, and artifacts across all 9 research phases so work can be resumed cleanly across sessions.
+
+| Branch | Parent | Status | Tests | Summary Artifact | Doc |
+|---|---|---|---:|---|---|
+| `01-benchmark-corrections` | `lca_db_integration` | Completed | 52 passed | `docs/research/results/01-benchmark-corrections/` | `docs/research/01-benchmark-corrections.md` |
+| `02-controlled-baselines` | `01-benchmark-corrections` | Pending | — | — | — |
+| `03-statistical-fanout` | `02-controlled-baselines` | Pending | — | — | — |
+| `04-structural-features` | `02-controlled-baselines` | Pending | — | — | — |
+| `05-adaptive-sampling` | `02-controlled-baselines` | Pending | — | — | — |
+| `06-relational-attention` | `02-controlled-baselines` | Pending | — | — | — |
+| `07-residual-learning` | `03-statistical-fanout` | Pending | — | — | — |
+| `08-combined-model` | `07-residual-learning` | Pending | — | — | — |
+| `09-final-evaluation` | `08-combined-model` | Pending | — | — | — |
+
+## Frozen Artifact Fingerprints
+
+- **Materialized 1,000-row samples (`seed42`):** `21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668`
+- **`independent_dev` (250 pos):** `928990cb81c4cdd195fa0927aea243184c28405c8f9a3f413341fc1c0978ad0e`
+- **`independent_dev_zero` (25 zero):** `cc28f2f5bb97c19ead547f29f337c493f68c1b792cdb68bf05511f11cb23db2f`
+- **`independent_test` (1,000 pos, frozen):** `d759a46951a942fce37fa2694d1156a599cc331cefe61fb726e4d565f0600756`
+- **`independent_test_zero` (50 zero, frozen):** `24629deb4c17656ff8ac45ecbec87f9464ae718f0876c5ed29dc9dc6b91965c8`

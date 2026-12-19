@@ -11,5 +11,10 @@ results/summary.csv
 .DS_Store
 db_local/
 db_artifacts/datasets/
+db_artifacts/research_workloads/
+db_artifacts/research_models/
+db_artifacts/research_runs/
+db_artifacts/adaptive_samples/
+*.jsonl
 *.tgz
 .pytest_cache/

@@ -221,12 +221,44 @@ def ensure_readonly_role(conn: psycopg.Connection, cfg: PGConfig) -> None:
     conn.commit()
 
 
-def create_schema(cfg: PGConfig) -> None:
-    """Drop and recreate the 6 IMDb tables plus the read-only role."""
+def _existing_imdb_tables(conn: psycopg.Connection) -> list[str]:
+    """Return IMDb tables that already exist in schema `public`."""
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename = ANY(%s) ORDER BY tablename;",
+            (list(IMDB_TABLES),),
+        )
+        return [str(r[0]) for r in cur.fetchall()]
+
+
+def _non_empty_imdb_tables(conn: psycopg.Connection) -> list[str]:
+    """Return existing IMDb tables that already contain at least one row."""
+    non_empty: list[str] = []
+    existing = _existing_imdb_tables(conn)
+    with conn.cursor() as cur:
+        for table in existing:
+            cur.execute(pg_sql.SQL("SELECT EXISTS (SELECT 1 FROM {} LIMIT 1);").format(pg_sql.Identifier(table)))
+            if cur.fetchone()[0]:
+                non_empty.append(table)
+    return non_empty
+
+
+def create_schema(cfg: PGConfig, *, allow_destructive: bool = False) -> None:
+    """Create the 6 IMDb tables plus the read-only role.
+
+    Refuses to DROP existing tables unless `allow_destructive=True` is explicitly set.
+    """
     with connect_pg(cfg, readonly=False) as conn:
+        existing = _existing_imdb_tables(conn)
+        if existing and not allow_destructive:
+            raise RuntimeError(
+                f"Refusing to DROP existing IMDb table(s): {', '.join(existing)}. "
+                f"Destructive reinitialization requires explicit opt-in (`--allow-destructive` / `allow_destructive=True`)."
+            )
         with conn.cursor() as cur:
             for table in IMDB_TABLES:
-                cur.execute(f"DROP TABLE IF EXISTS {table} CASCADE;")
+                if allow_destructive:
+                    cur.execute(f"DROP TABLE IF EXISTS {table} CASCADE;")
                 cur.execute(TABLE_DDL[table])
         conn.commit()
         ensure_readonly_role(conn, cfg)
@@ -243,10 +275,24 @@ def _detect_csv_options(csv_path: Path) -> tuple[bool, str]:
     return has_header, "\\"
 
 
-def import_tables(cfg: PGConfig, csv_dir: Path = DEFAULT_IMDB_DIR) -> dict[str, int]:
-    """Stream-load the 6 CSV files into PostgreSQL using COPY FROM STDIN."""
+def import_tables(
+    cfg: PGConfig,
+    csv_dir: Path = DEFAULT_IMDB_DIR,
+    *,
+    allow_destructive: bool = False,
+) -> dict[str, int]:
+    """Stream-load the 6 CSV files into PostgreSQL using COPY FROM STDIN.
+
+    Refuses to TRUNCATE non-empty tables unless `allow_destructive=True` is explicitly set.
+    """
     counts: dict[str, int] = {}
     with connect_pg(cfg, readonly=False) as conn:
+        non_empty = _non_empty_imdb_tables(conn)
+        if non_empty and not allow_destructive:
+            raise RuntimeError(
+                f"Refusing to TRUNCATE non-empty IMDb table(s): {', '.join(non_empty)}. "
+                f"Destructive reload requires explicit opt-in (`--allow-destructive` / `allow_destructive=True`)."
+            )
         with conn.cursor() as cur:
             for table in IMDB_TABLES:
                 csv_path = csv_dir / f"{table}.csv"
@@ -264,7 +310,8 @@ def import_tables(cfg: PGConfig, csv_dir: Path = DEFAULT_IMDB_DIR) -> dict[str, 
                     flush=True,
                 )
                 t0 = time.time()
-                cur.execute(f"TRUNCATE TABLE {table};")
+                if allow_destructive:
+                    cur.execute(f"TRUNCATE TABLE {table};")
                 with open(csv_path, "rb") as f:
                     with cur.copy(copy_sql) as copy:
                         while True:
@@ -740,10 +787,20 @@ def main(argv: list[str] | None = None) -> None:
     p_dl.add_argument("--url", default=IMDB_URL)
     p_dl.add_argument("--force", action="store_true")
 
-    sub.add_parser("schema", help="Create the 6 IMDb tables and read-only role.")
+    p_sch = sub.add_parser("schema", help="Create the 6 IMDb tables and read-only role.")
+    p_sch.add_argument(
+        "--allow-destructive",
+        action="store_true",
+        help="Explicitly allow dropping existing IMDb tables.",
+    )
 
     p_imp = sub.add_parser("import", help="Import the 6 IMDb CSV files via COPY.")
     p_imp.add_argument("--csv-dir", type=Path, default=DEFAULT_IMDB_DIR)
+    p_imp.add_argument(
+        "--allow-destructive",
+        action="store_true",
+        help="Explicitly allow truncating non-empty IMDb tables.",
+    )
 
     sub.add_parser("indexes", help="Create primary keys and B-tree indexes.")
     sub.add_parser("analyze", help="Run ANALYZE on all 6 tables.")
@@ -758,6 +815,11 @@ def main(argv: list[str] | None = None) -> None:
     p_all.add_argument("--url", default=IMDB_URL)
     p_all.add_argument("--force-download", action="store_true")
     p_all.add_argument("--train-checks", type=int, default=30)
+    p_all.add_argument(
+        "--allow-destructive",
+        action="store_true",
+        help="Explicitly allow dropping/truncating an existing IMDb database.",
+    )
 
     p_lpg = sub.add_parser("local-pg", help="Manage optional local portable PostgreSQL 16 (no Docker).")
     p_lpg.add_argument("action", choices=("install", "start", "serve", "stop", "status"))
@@ -769,9 +831,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd == "download":
         download_and_extract_imdb(args.dest, url=args.url, force=args.force)
     elif args.cmd == "schema":
-        create_schema(cfg)
+        create_schema(cfg, allow_destructive=args.allow_destructive)
     elif args.cmd == "import":
-        import_tables(cfg, args.csv_dir)
+        import_tables(cfg, args.csv_dir, allow_destructive=args.allow_destructive)
     elif args.cmd == "indexes":
         create_indexes(cfg)
     elif args.cmd == "analyze":
@@ -785,8 +847,8 @@ def main(argv: list[str] | None = None) -> None:
         )
     elif args.cmd == "all":
         download_and_extract_imdb(args.dest, url=args.url, force=args.force_download)
-        create_schema(cfg)
-        import_tables(cfg, args.dest)
+        create_schema(cfg, allow_destructive=args.allow_destructive)
+        import_tables(cfg, args.dest, allow_destructive=args.allow_destructive)
         create_indexes(cfg)
         analyze_tables(cfg)
         verify_database(cfg, train_check_count=args.train_checks)

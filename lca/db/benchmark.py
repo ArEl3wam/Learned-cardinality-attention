@@ -49,6 +49,14 @@ from lca.db.predict import (
     estimate_pg_cardinality,
     execute_ground_truth,
 )
+from lca.research.canonicalize import (
+    canonicalize_parsed,
+    canonicalize_query,
+    load_all_existing_signatures,
+    load_train_val_signatures,
+)
+from lca.research.metrics import error_direction, signed_log_error
+from lca.research.workloads import execute_exact_cardinality
 
 ESTIMATORS = ("postgres", "mscn", "attn")
 ESTIMATOR_LABELS = {
@@ -94,18 +102,13 @@ def timing_summary(values: list[float]) -> dict:
 
 
 def _canonical_signature(tables: list[str], joins: list[str], preds: list[list[str]]) -> tuple:
-    j_norm = tuple(sorted(j for j in joins if j))
-    p_norm = tuple(sorted(tuple(p) for p in preds if len(p) == 3))
-    return (tuple(sorted(tables)), j_norm, p_norm)
+    """Semantically canonical query signature (handles aliases, ordering, duplicates,
+    redundant inequalities, equality absorption, integer intervals, and contradictions)."""
+    return canonicalize_query(tables, joins, preds).signature
 
 
 def _load_existing_signatures() -> set[tuple]:
-    sigs: set[tuple] = set()
-    for prefix in (ROOT / "data" / "train", *(ROOT / "workloads" / w for w in WORKLOADS)):
-        t, j, p, _ = _read_csv(prefix)
-        for qt, qj, qp in zip(t, j, p):
-            sigs.add(_canonical_signature(qt, qj, qp))
-    return sigs
+    return load_all_existing_signatures(include_old_unseen=False)
 
 
 def _load_col_ranges() -> dict[str, tuple[int, int]]:
@@ -247,34 +250,64 @@ def generate_unseen_workload(
             return sql + ";"
 
     generated: list[dict] = []
+    rejections: list[dict] = []
     seen_new: set[tuple] = set()
 
     def try_accept(sql: str, *, require_positive: bool | None = None, tag: str = "random") -> bool:
         pq = parse_sql(sql)
-        sig = _canonical_signature(list(pq.tables), pq.joins_for_encoding(), pq.predicates_for_encoding())
-        if sig in existing_sigs or sig in seen_new:
+        cq = canonicalize_parsed(pq)
+        sig = cq.signature
+        if cq.has_redundant_predicates and require_positive is True:
+            rejections.append({"sql": sql, "canonical_hash": cq.query_hash, "reason": "redundant_predicates", "tag": tag})
             return False
-        # Avoid ultra-heavy 4-join queries with huge estimated cardinality that might time out.
-        pg_est, _, _ = estimate_pg_cardinality(pg_conn, pq)
-        if pg_est > 150_000_000:
+        if cq.is_contradictory and require_positive is True:
+            rejections.append({"sql": sql, "canonical_hash": cq.query_hash, "reason": "contradictory", "tag": tag})
             return False
-        try:
-            with pg_conn.cursor() as cur:
-                cur.execute(f"SET statement_timeout = {int(timeout_ms)}")
-            actual, gt_ms = execute_ground_truth(pg_conn, pq)
-        except Exception:
-            pg_conn.rollback()
+        if sig in existing_sigs:
+            rejections.append({"sql": sql, "canonical_hash": cq.query_hash, "reason": "overlap_existing", "tag": tag})
             return False
+        if sig in seen_new:
+            rejections.append({"sql": sql, "canonical_hash": cq.query_hash, "reason": "duplicate_new", "tag": tag})
+            return False
+        # Obtain exact cardinality without PostgreSQL estimator-based selection bias;
+        # falls back to algebraically exact _grouped_star_count_sql for expensive star joins.
+        outcome = execute_exact_cardinality(
+            pg_conn,
+            pq,
+            direct_timeout_ms=min(int(timeout_ms), 5_000),
+            grouped_timeout_ms=max(int(timeout_ms), 60_000),
+        )
+        if outcome.actual is None:
+            rejections.append(
+                {
+                    "sql": sql,
+                    "canonical_hash": cq.query_hash,
+                    "reason": outcome.method,
+                    "error_type": outcome.error_type,
+                    "detail": outcome.error_message,
+                    "tag": tag,
+                }
+            )
+            return False
+        actual = int(outcome.actual)
+        gt_ms = outcome.exec_ms
         if require_positive is True and actual == 0:
+            rejections.append({"sql": sql, "canonical_hash": cq.query_hash, "reason": "zero_in_positive_target", "tag": tag})
             return False
         if require_positive is False and actual != 0:
+            rejections.append({"sql": sql, "canonical_hash": cq.query_hash, "reason": "positive_in_zero_target", "tag": tag})
             return False
         seen_new.add(sig)
         generated.append(
             {
+                "query_id": f"unseen_{len(generated) + 1:04d}",
                 "sql": sql,
+                "canonical_sql": cq.canonical_sql,
+                "canonical_hash": cq.query_hash,
                 "actual": actual,
-                "ground_truth_exec_ms": round(gt_ms, 3),
+                "ground_truth_method": outcome.method,
+                "ground_truth_exec_ms": gt_ms,
+                "direct_timed_out": outcome.direct_timed_out,
                 "num_joins": pq.num_joins,
                 "num_predicates": pq.num_predicates,
                 "tag": tag,
@@ -332,6 +365,9 @@ def generate_unseen_workload(
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "unseen_queries.sql").write_text("\n".join(q["sql"] for q in generated) + "\n", encoding="utf-8")
     (out_dir / "unseen_ground_truth.json").write_text(json.dumps(generated, indent=2), encoding="utf-8")
+    with open(out_dir / "unseen_rejections.jsonl", "w", encoding="utf-8") as f:
+        for rej in rejections:
+            f.write(json.dumps(rej) + "\n")
     return generated
 
 
@@ -343,8 +379,13 @@ def evaluate_workload(
     *,
     gt_timing_sample: int = 0,
     gt_timeout_ms: int = 30_000,
+    jsonl_path: Path | None = None,
+    train_sigs: dict[tuple, list[int]] | None = None,
+    val_sigs: dict[tuple, list[int]] | None = None,
 ) -> dict:
-    """Evaluate PostgreSQL, MSCN, and AttentionMSCN on one workload with full warm timings."""
+    """Evaluate PostgreSQL, MSCN, and AttentionMSCN on one workload with full warm timings and JSONL persistence."""
+    if train_sigs is None or val_sigs is None:
+        train_sigs, val_sigs = load_train_val_signatures()
     per_query = []
     timings = {
         "parse": [],
@@ -367,50 +408,89 @@ def evaluate_workload(
             gt_indices = set(range(len(queries)))
         else:
             rng = random.Random(123)
-            # Sample queries with reasonable cardinality to avoid multi-minute 464B-row scans.
-            candidates = [i for i, q in enumerate(queries) if q.get("actual", 0) <= 50_000_000]
+            candidates = list(range(len(queries)))
             gt_indices = set(rng.sample(candidates, min(gt_timing_sample, len(candidates))))
+
+    train_seed_map = {
+        "postgres": None,
+        "mscn": predictor.ckpt_meta.get("mscn", {}).get("seed"),
+        "attn": predictor.ckpt_meta.get("attn", {}).get("seed"),
+    }
 
     t_start = time.time()
     for idx, q in enumerate(queries):
         sql = q["sql"]
         actual = int(q["actual"])
         res = predictor.predict_one(sql, pg_conn=pg_conn, execute=False, inspect=False)
+        pq = parse_sql(sql)
+        cq = canonicalize_parsed(pq)
+        in_tr = cq.signature in train_sigs
+        in_va = cq.signature in val_sigs
 
         gt_ms = q.get("ground_truth_exec_ms")
+        gt_method = q.get("ground_truth_method", "benchmark_csv")
+        timed_out = bool(q.get("direct_timed_out", False))
         if gt_ms is None and idx in gt_indices:
-            try:
-                with pg_conn.cursor() as cur:
-                    cur.execute(f"SET statement_timeout = {int(gt_timeout_ms)}")
-                pq = parse_sql(sql)
-                _, gt_ms = execute_ground_truth(pg_conn, pq)
-            except Exception:
-                pg_conn.rollback()
-                gt_ms = None
+            outcome = execute_exact_cardinality(
+                pg_conn,
+                pq,
+                direct_timeout_ms=int(gt_timeout_ms),
+                grouped_timeout_ms=max(int(gt_timeout_ms) * 2, 30_000),
+            )
+            gt_method = outcome.method
+            timed_out = outcome.timed_out or outcome.direct_timed_out
+            if outcome.exec_ms is not None:
+                gt_ms = outcome.exec_ms
+            if outcome.timed_out:
                 gt_timeouts += 1
 
         qerrs = {}
         shifted_qerrs = {}
+        signed_logs = {}
+        directions = {}
         for est_name in ESTIMATORS:
             est_val = res.estimates[est_name]
             assert est_val is not None
             qe, sqe = compute_qerror(est_val, actual)
             qerrs[est_name] = qe
             shifted_qerrs[est_name] = sqe
+            signed_logs[est_name] = signed_log_error(est_val, actual)
+            directions[est_name] = error_direction(est_val, actual)
 
-        any_zero_sample = any(cnt == 0 for cnt in res.sample_matches.values())
+        empty_tables = [tbl for tbl, cnt in res.sample_matches.items() if cnt == 0]
+        any_zero_sample = len(empty_tables) > 0
         per_query.append(
             {
+                "query_id": q.get("query_id", f"{name}_{idx + 1:04d}"),
                 "index": idx,
+                "raw_sql": sql,
                 "sql": sql,
+                "canonical_query": cq.canonical_sql,
+                "canonical_hash": cq.query_hash,
+                "workload": name,
+                "train_seed": train_seed_map,
+                "sample_seed": predictor.sample_store.seed,
                 "num_joins": len(res.joins),
+                "num_tables": len(res.tables),
                 "num_predicates": len(res.predicates),
                 "any_zero_sample_match": any_zero_sample,
+                "any_empty_bitmap": any_zero_sample,
+                "empty_bitmap_tables": empty_tables,
+                "matching_samples": res.sample_matches,
                 "sample_matches": res.sample_matches,
                 "actual": actual,
+                "predictions": {k: round(float(res.estimates[k]), 4) for k in ESTIMATORS},
                 "estimates": {k: round(float(res.estimates[k]), 2) for k in ESTIMATORS},
                 "qerrors": {k: (round(float(v), 4) if v is not None else None) for k, v in qerrs.items()},
                 "shifted_qerrors": {k: round(float(v), 4) for k, v in shifted_qerrs.items()},
+                "signed_log_errors": {k: round(float(v), 6) for k, v in signed_logs.items()},
+                "error_directions": directions,
+                "timings_ms": {**res.timings_ms, "ground_truth_exec": gt_ms},
+                "ground_truth_method": gt_method,
+                "timed_out": timed_out,
+                "in_train_90k": in_tr,
+                "in_val_10k": in_va,
+                "in_train_or_val": in_tr or in_va,
             }
         )
 
@@ -422,8 +502,15 @@ def evaluate_workload(
         if gt_ms is not None:
             timings["ground_truth_exec"].append(float(gt_ms))
 
+    if jsonl_path is not None:
+        jsonl_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(jsonl_path, "w", encoding="utf-8") as f:
+            for rec in per_query:
+                f.write(json.dumps(rec) + "\n")
+
     # Split positive-cardinality and zero-cardinality queries cleanly.
     pos = [r for r in per_query if r["actual"] >= 1]
+    pos_clean = [r for r in pos if not r["in_train_or_val"]]
     zeros = [r for r in per_query if r["actual"] == 0]
 
     def agg_for(records: list[dict], use_shifted: bool = False) -> dict[str, dict]:
@@ -469,13 +556,20 @@ def evaluate_workload(
         "workload": name,
         "total_queries": len(per_query),
         "positive_queries": len(pos),
+        "leakage_free_positive_queries": len(pos_clean),
+        "overlap_train_or_val": len(pos) - len(pos_clean),
         "zero_cardinality_queries": len(zeros),
         "eval_wall_seconds": round(time.time() - t_start, 2),
         "overall": agg_for(pos),
+        "overall_leakage_filtered": agg_for(pos_clean),
         "by_joins": by_joins,
+        "by_joins_leakage_filtered": {
+            str(k): agg_for([r for r in pos_clean if r["num_joins"] == k]) for k in join_counts
+        },
         "by_predicates": by_predicates,
         "by_sample_match": by_zero_sample,
         "zero_cardinality": zero_report,
+        "per_query_jsonl": str(jsonl_path) if jsonl_path is not None else None,
         "gt_timing_attempted": len(gt_indices) if gt_indices else sum(1 for q in queries if q.get("ground_truth_exec_ms") is not None),
         "gt_timing_timeouts": gt_timeouts,
         "gt_timeout_ms": gt_timeout_ms,
@@ -829,6 +923,8 @@ def run_benchmark(
         flush=True,
     )
 
+    train_sigs, val_sigs = load_train_val_signatures()
+    jsonl_dir = out_dir / "per_query"
     workloads_out: dict[str, dict] = {}
     with connect_pg(cfg, readonly=True, timeout_ms=timeout_ms) as conn:
         with conn.cursor() as cur:
@@ -843,10 +939,18 @@ def run_benchmark(
             ]
             _, _, _, labels = _read_csv(ROOT / "workloads" / w)
             assert len(sqls) == len(labels)
-            q_list = [{"sql": s, "actual": int(y)} for s, y in zip(sqls, labels)]
+            q_list = [{"query_id": f"{w}_{i + 1:04d}", "sql": s, "actual": int(y)} for i, (s, y) in enumerate(zip(sqls, labels))]
             gt_n = len(q_list) if w == "job-light" else gt_sample_size
             workloads_out[w] = evaluate_workload(
-                w, q_list, predictor, conn, gt_timing_sample=gt_n, gt_timeout_ms=timeout_ms
+                w,
+                q_list,
+                predictor,
+                conn,
+                gt_timing_sample=gt_n,
+                gt_timeout_ms=timeout_ms,
+                jsonl_path=jsonl_dir / f"{w}.jsonl",
+                train_sigs=train_sigs,
+                val_sigs=val_sigs,
             )
 
         print("\n=== Generating and evaluating unseen SQL workload ===", flush=True)
@@ -858,7 +962,14 @@ def run_benchmark(
             out_dir=out_dir,
         )
         workloads_out["unseen"] = evaluate_workload(
-            "unseen", unseen_queries, predictor, conn, gt_timing_sample=0
+            "unseen",
+            unseen_queries,
+            predictor,
+            conn,
+            gt_timing_sample=0,
+            jsonl_path=jsonl_dir / "unseen.jsonl",
+            train_sigs=train_sigs,
+            val_sigs=val_sigs,
         )
 
     report = {

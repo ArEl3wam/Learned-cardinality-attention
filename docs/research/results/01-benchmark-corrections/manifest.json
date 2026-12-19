@@ -1,0 +1,101 @@
+{
+  "format_version": 1,
+  "created_utc": "2026-12-19T18:38:49.367600+00:00",
+  "branch_id": "01-benchmark-corrections",
+  "description": "Semantic overlap audit, original vs leakage-filtered evaluation, and frozen independent workloads verification.",
+  "git": {
+    "branch": "01-benchmark-corrections",
+    "commit": "4af1fbfe339cb446579d8fea5dcebba6c34e440a",
+    "short_commit": "4af1fbf"
+  },
+  "sample_seed": 42,
+  "sample_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+  "frozen_workload_fingerprints": {
+    "independent_dev": "928990cb81c4cdd195fa0927aea243184c28405c8f9a3f413341fc1c0978ad0e",
+    "independent_dev_zero": "cc28f2f5bb97c19ead547f29f337c493f68c1b792cdb68bf05511f11cb23db2f",
+    "independent_test": "d759a46951a942fce37fa2694d1156a599cc331cefe61fb726e4d565f0600756",
+    "independent_test_zero": "24629deb4c17656ff8ac45ecbec87f9464ae718f0876c5ed29dc9dc6b91965c8"
+  },
+  "workloads_evaluated": [
+    "synthetic",
+    "scale",
+    "job-light",
+    "legacy_unseen",
+    "independent_dev",
+    "independent_dev_zero",
+    "independent_test",
+    "independent_test_zero"
+  ],
+  "estimators": [
+    {
+      "name": "postgres",
+      "train_seed": null,
+      "params": 0,
+      "metadata": {}
+    },
+    {
+      "name": "mscn_s1",
+      "train_seed": 1,
+      "params": 657665,
+      "metadata": {
+        "ckpt_path": "F:\\masters\\neural_networks\\project\\Learned-cardinality-attention\\db_artifacts\\models\\seed42\\mscn-stable\\seed1.pt",
+        "config": {
+          "model": "mscn",
+          "queries": 100000,
+          "epochs": 100,
+          "batch": 1024,
+          "hid": 256,
+          "lr": 0.001,
+          "lr_schedule": "cosine",
+          "clip": 1.0,
+          "warmup": 5,
+          "shuffle": true,
+          "best_val": true,
+          "save_ckpt": true,
+          "loss": "qerror",
+          "tail_frac": 0.1,
+          "tail_weight": 1.0,
+          "no_bitmaps": false,
+          "mc_samples": 0,
+          "dropout": 0.1
+        },
+        "best_epoch": 98,
+        "train_seconds": null
+      }
+    },
+    {
+      "name": "attn_s1",
+      "train_seed": 1,
+      "params": 1185537,
+      "metadata": {
+        "ckpt_path": "F:\\masters\\neural_networks\\project\\Learned-cardinality-attention\\db_artifacts\\models\\seed42\\attn-stable\\seed1.pt",
+        "config": {
+          "model": "attn",
+          "queries": 100000,
+          "epochs": 100,
+          "batch": 1024,
+          "hid": 256,
+          "lr": 0.001,
+          "lr_schedule": "cosine",
+          "clip": 1.0,
+          "warmup": 5,
+          "shuffle": true,
+          "best_val": true,
+          "save_ckpt": true,
+          "loss": "qerror",
+          "tail_frac": 0.1,
+          "tail_weight": 1.0,
+          "no_bitmaps": false,
+          "mc_samples": 0,
+          "layers": 1,
+          "heads": 4,
+          "dropout": 0.1,
+          "scope": "all",
+          "pool": "mean"
+        },
+        "best_epoch": 95,
+        "train_seconds": null
+      }
+    }
+  ]
+}
