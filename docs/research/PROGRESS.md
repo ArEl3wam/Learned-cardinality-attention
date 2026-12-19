@@ -5,7 +5,7 @@ Tracks branch completion, verified Git ancestry, tests, and artifacts across all
 | Branch | Parent | Status | Tests | Summary Artifact | Doc |
 |---|---|---|---:|---|---|
 | `01-benchmark-corrections` | `lca_db_integration` | Completed | 52 passed | `docs/research/results/01-benchmark-corrections/` | `docs/research/01-benchmark-corrections.md` |
-| `02-controlled-baselines` | `01-benchmark-corrections` | Pending | — | — | — |
+| `02-controlled-baselines` | `01-benchmark-corrections` | Completed | 55 passed | `docs/research/results/02-controlled-baselines/` | `docs/research/02-controlled-baselines.md` |
 | `03-statistical-fanout` | `02-controlled-baselines` | Pending | — | — | — |
 | `04-structural-features` | `02-controlled-baselines` | Pending | — | — | — |
 | `05-adaptive-sampling` | `02-controlled-baselines` | Pending | — | — | — |

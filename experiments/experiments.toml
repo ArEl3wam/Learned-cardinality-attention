@@ -205,3 +205,24 @@ phase = "S2"
 extends = "attn-base"
 mc_samples = 30
 question = "Same uncertainty analysis for attention"
+
+# ---------- Phase R2: controlled loss & output-head baselines ----------
+[experiments.mscn-matched-logmse]
+phase = "R2"
+extends = "mscn-matched"
+loss = "logmse"
+question = "Capacity-matched MSCN (~1.19M) with logmse + sigmoid ceiling"
+
+[experiments.mscn-matched-unbounded]
+phase = "R2"
+extends = "mscn-matched"
+loss = "logmse"
+output_act = "none"
+question = "Capacity-matched MSCN (~1.19M) with logmse + unbounded linear head"
+
+[experiments.attn-qerror-unbounded]
+phase = "R2"
+extends = "attn-base"
+loss = "qerror"
+output_act = "none"
+question = "AttentionMSCN (~1.19M) with qerror loss + unbounded linear head (isolates ceiling from loss)"
