@@ -8,7 +8,7 @@ Tracks branch completion, verified Git ancestry, tests, and artifacts across all
 | `02-controlled-baselines` | `01-benchmark-corrections` | Completed | 55 passed | `docs/research/results/02-controlled-baselines/` | `docs/research/02-controlled-baselines.md` |
 | `03-statistical-fanout` | `02-controlled-baselines` | Pending | — | — | — |
 | `04-structural-features` | `02-controlled-baselines` | Pending | — | — | — |
-| `05-adaptive-sampling` | `02-controlled-baselines` | Pending | — | — | — |
+| `05-adaptive-sampling` | `02-controlled-baselines` | Completed | 59 passed | `docs/research/results/05-adaptive-sampling/` | `docs/research/05-adaptive-sampling.md` |
 | `06-relational-attention` | `02-controlled-baselines` | Pending | — | — | — |
 | `07-residual-learning` | `03-statistical-fanout` | Pending | — | — | — |
 | `08-combined-model` | `07-residual-learning` | Pending | — | — | — |

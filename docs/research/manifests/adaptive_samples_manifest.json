@@ -1,0 +1,183 @@
+{
+  "format_version": 1,
+  "seed": 42,
+  "tiers": [
+    1000,
+    10000,
+    100000
+  ],
+  "base_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+  "fingerprint": "244e6fbf9245c38e7a2522e75b2631f82c40f48077decf0db600aa26f175a8d6",
+  "memory_mb_by_tier": {
+    "1000": 0.217,
+    "10000": 2.174,
+    "100000": 21.744
+  },
+  "disk_npz_mb": 3.872,
+  "tables": {
+    "cast_info": {
+      "alias": "ci",
+      "n_samples": 100000,
+      "columns": [
+        "id",
+        "movie_id",
+        "person_id",
+        "role_id"
+      ],
+      "null_counts_by_tier": {
+        "1000": {
+          "id": 0,
+          "movie_id": 0,
+          "person_id": 0,
+          "role_id": 0
+        },
+        "10000": {
+          "id": 0,
+          "movie_id": 0,
+          "person_id": 0,
+          "role_id": 0
+        },
+        "100000": {
+          "id": 0,
+          "movie_id": 0,
+          "person_id": 0,
+          "role_id": 0
+        }
+      }
+    },
+    "movie_companies": {
+      "alias": "mc",
+      "n_samples": 100000,
+      "columns": [
+        "id",
+        "company_id",
+        "movie_id",
+        "company_type_id"
+      ],
+      "null_counts_by_tier": {
+        "1000": {
+          "id": 0,
+          "company_id": 0,
+          "movie_id": 0,
+          "company_type_id": 0
+        },
+        "10000": {
+          "id": 0,
+          "company_id": 0,
+          "movie_id": 0,
+          "company_type_id": 0
+        },
+        "100000": {
+          "id": 0,
+          "company_id": 0,
+          "movie_id": 0,
+          "company_type_id": 0
+        }
+      }
+    },
+    "movie_info": {
+      "alias": "mi",
+      "n_samples": 100000,
+      "columns": [
+        "id",
+        "movie_id",
+        "info_type_id"
+      ],
+      "null_counts_by_tier": {
+        "1000": {
+          "id": 0,
+          "movie_id": 0,
+          "info_type_id": 0
+        },
+        "10000": {
+          "id": 0,
+          "movie_id": 0,
+          "info_type_id": 0
+        },
+        "100000": {
+          "id": 0,
+          "movie_id": 0,
+          "info_type_id": 0
+        }
+      }
+    },
+    "movie_info_idx": {
+      "alias": "mi_idx",
+      "n_samples": 100000,
+      "columns": [
+        "id",
+        "movie_id",
+        "info_type_id"
+      ],
+      "null_counts_by_tier": {
+        "1000": {
+          "id": 0,
+          "movie_id": 0,
+          "info_type_id": 0
+        },
+        "10000": {
+          "id": 0,
+          "movie_id": 0,
+          "info_type_id": 0
+        },
+        "100000": {
+          "id": 0,
+          "movie_id": 0,
+          "info_type_id": 0
+        }
+      }
+    },
+    "movie_keyword": {
+      "alias": "mk",
+      "n_samples": 100000,
+      "columns": [
+        "id",
+        "movie_id",
+        "keyword_id"
+      ],
+      "null_counts_by_tier": {
+        "1000": {
+          "id": 0,
+          "movie_id": 0,
+          "keyword_id": 0
+        },
+        "10000": {
+          "id": 0,
+          "movie_id": 0,
+          "keyword_id": 0
+        },
+        "100000": {
+          "id": 0,
+          "movie_id": 0,
+          "keyword_id": 0
+        }
+      }
+    },
+    "title": {
+      "alias": "t",
+      "n_samples": 100000,
+      "columns": [
+        "id",
+        "kind_id",
+        "production_year"
+      ],
+      "null_counts_by_tier": {
+        "1000": {
+          "id": 0,
+          "kind_id": 0,
+          "production_year": 20
+        },
+        "10000": {
+          "id": 0,
+          "kind_id": 0,
+          "production_year": 278
+        },
+        "100000": {
+          "id": 0,
+          "kind_id": 0,
+          "production_year": 2849
+        }
+      }
+    }
+  }
+}
