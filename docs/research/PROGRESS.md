@@ -10,7 +10,7 @@ Tracks branch completion, verified Git ancestry, tests, and artifacts across all
 | `04-structural-features` | `02-controlled-baselines` | Pending | — | — | — |
 | `05-adaptive-sampling` | `02-controlled-baselines` | Pending | — | — | — |
 | `06-relational-attention` | `02-controlled-baselines` | Pending | — | — | — |
-| `07-residual-learning` | `03-statistical-fanout` | Pending | — | — | — |
+| `07-residual-learning` | `03-statistical-fanout` | Completed | 63 passed | `docs/research/results/07-residual-learning/` | `docs/research/07-residual-learning.md` |
 | `08-combined-model` | `07-residual-learning` | Pending | — | — | — |
 | `09-final-evaluation` | `08-combined-model` | Pending | — | — | — |
 
