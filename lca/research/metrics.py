@@ -74,7 +74,7 @@ def qerror_metrics(
     directions: Sequence[str] | None = None,
 ) -> dict[str, Any]:
     """Compute comprehensive Q-error and directionality statistics."""
-    if not qerrors:
+    if len(qerrors) == 0:
         return {
             "n": 0,
             "median": None,
@@ -124,7 +124,7 @@ def qerror_metrics(
 
 
 def timing_metrics(values: Sequence[float]) -> dict[str, Any]:
-    if not values:
+    if len(values) == 0:
         return {"n": 0, "mean_ms": None, "median_ms": None, "p95_ms": None, "p99_ms": None}
     arr = np.asarray(values, dtype=np.float64)
     p50, p95, p99 = np.percentile(arr, [50, 95, 99])
