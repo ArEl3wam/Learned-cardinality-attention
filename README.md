@@ -5,6 +5,7 @@ Course project (Neural Networks). We extend **MSCN** (Kipf et al., CIDR 2019) wi
 - Experiment definitions & design: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)
 - Data and test workloads: [docs/WORKLOADS.md](docs/WORKLOADS.md)
 - Full 75-run analysis & figures: [docs/ANALYSIS.md](docs/ANALYSIS.md)
+- Real PostgreSQL end-to-end integration: [docs/DATABASE_INTEGRATION.md](docs/DATABASE_INTEGRATION.md)
 
 ## Setup
 

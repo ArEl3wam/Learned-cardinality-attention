@@ -1,0 +1,102 @@
+{
+  "format_version": 1,
+  "seed": 42,
+  "n_samples": 1000,
+  "fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+  "tables": {
+    "cast_info": {
+      "alias": "ci",
+      "n_samples": 1000,
+      "columns": [
+        "id",
+        "movie_id",
+        "person_id",
+        "role_id"
+      ],
+      "null_counts": {
+        "id": 0,
+        "movie_id": 0,
+        "person_id": 0,
+        "role_id": 0
+      },
+      "sha256": "3bcdf6c1220e8677617902c98f3ff17dcb32a120cec262f9012ddafddd9eabc1"
+    },
+    "movie_companies": {
+      "alias": "mc",
+      "n_samples": 1000,
+      "columns": [
+        "id",
+        "company_id",
+        "movie_id",
+        "company_type_id"
+      ],
+      "null_counts": {
+        "id": 0,
+        "company_id": 0,
+        "movie_id": 0,
+        "company_type_id": 0
+      },
+      "sha256": "ec62b531933e5b254512ecde41a7a91c27d1203657b17ceb91af26196cf0117d"
+    },
+    "movie_info": {
+      "alias": "mi",
+      "n_samples": 1000,
+      "columns": [
+        "id",
+        "movie_id",
+        "info_type_id"
+      ],
+      "null_counts": {
+        "id": 0,
+        "movie_id": 0,
+        "info_type_id": 0
+      },
+      "sha256": "a757bb395bc04d7ae6cfceb533682d9a1d2c319047cadc368639d7c5bb6f08af"
+    },
+    "movie_info_idx": {
+      "alias": "mi_idx",
+      "n_samples": 1000,
+      "columns": [
+        "id",
+        "movie_id",
+        "info_type_id"
+      ],
+      "null_counts": {
+        "id": 0,
+        "movie_id": 0,
+        "info_type_id": 0
+      },
+      "sha256": "75b5a9c7fa8a0ffe413b05e6df45bc9705ef6051389907d1e8985899f9463db8"
+    },
+    "movie_keyword": {
+      "alias": "mk",
+      "n_samples": 1000,
+      "columns": [
+        "id",
+        "movie_id",
+        "keyword_id"
+      ],
+      "null_counts": {
+        "id": 0,
+        "movie_id": 0,
+        "keyword_id": 0
+      },
+      "sha256": "89591f53b87a8dbffa2f51ce4999e4fcbd4a3062a3f865440fdb1ac630b63934"
+    },
+    "title": {
+      "alias": "t",
+      "n_samples": 1000,
+      "columns": [
+        "id",
+        "kind_id",
+        "production_year"
+      ],
+      "null_counts": {
+        "id": 0,
+        "kind_id": 0,
+        "production_year": 20
+      },
+      "sha256": "a3d8f39c557ca4eb5bf80da2bbe5895dc882617fb1677a82048442756059ae73"
+    }
+  }
+}

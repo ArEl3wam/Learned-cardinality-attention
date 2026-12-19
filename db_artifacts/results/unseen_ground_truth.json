@@ -1,0 +1,1298 @@
+[
+  {
+    "sql": "SELECT COUNT(*) FROM movie_companies mc;",
+    "actual": 2609129,
+    "ground_truth_exec_ms": 91.084,
+    "num_joins": 0,
+    "num_predicates": 0,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_info_idx mi_idx;",
+    "actual": 1380035,
+    "ground_truth_exec_ms": 48.171,
+    "num_joins": 0,
+    "num_predicates": 0,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_keyword mk WHERE mk.keyword_id < 43600;",
+    "actual": 4127837,
+    "ground_truth_exec_ms": 172.115,
+    "num_joins": 0,
+    "num_predicates": 1,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.person_id > 2083602;",
+    "actual": 15546559,
+    "ground_truth_exec_ms": 980.085,
+    "num_joins": 0,
+    "num_predicates": 1,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t WHERE t.production_year > 1985 AND t.production_year < 1995;",
+    "actual": 209293,
+    "ground_truth_exec_ms": 24.111,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM cast_info ci;",
+    "actual": 36244344,
+    "ground_truth_exec_ms": 996.093,
+    "num_joins": 0,
+    "num_predicates": 0,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_keyword mk WHERE mk.keyword_id < 21541;",
+    "actual": 3670953,
+    "ground_truth_exec_ms": 168.17,
+    "num_joins": 0,
+    "num_predicates": 1,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_info mi WHERE mi.info_type_id > 1 AND mi.info_type_id = 2;",
+    "actual": 1288928,
+    "ground_truth_exec_ms": 49.784,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_info mi;",
+    "actual": 14835720,
+    "ground_truth_exec_ms": 453.924,
+    "num_joins": 0,
+    "num_predicates": 0,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t WHERE t.kind_id > 3 AND t.kind_id < 6;",
+    "actual": 118234,
+    "ground_truth_exec_ms": 5.296,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_keyword mk WHERE mk.keyword_id < 367 AND mk.keyword_id < 2837;",
+    "actual": 506162,
+    "ground_truth_exec_ms": 31.994,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t;",
+    "actual": 2528312,
+    "ground_truth_exec_ms": 99.904,
+    "num_joins": 0,
+    "num_predicates": 0,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_companies mc WHERE mc.company_id < 211886 AND mc.company_type_id = 2;",
+    "actual": 1309751,
+    "ground_truth_exec_ms": 97.974,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_info mi WHERE mi.info_type_id < 2 AND mi.info_type_id < 98;",
+    "actual": 802140,
+    "ground_truth_exec_ms": 35.882,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_keyword mk WHERE mk.keyword_id > 2837;",
+    "actual": 2785270,
+    "ground_truth_exec_ms": 114.116,
+    "num_joins": 0,
+    "num_predicates": 1,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_info_idx mi_idx WHERE mi_idx.info_type_id > 100 AND mi_idx.info_type_id = 113;",
+    "actual": 10,
+    "ground_truth_exec_ms": 0.236,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t WHERE t.production_year < 2000 AND t.kind_id = 6;",
+    "actual": 6691,
+    "ground_truth_exec_ms": 36.265,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_companies mc WHERE mc.company_id > 4;",
+    "actual": 2606331,
+    "ground_truth_exec_ms": 106.939,
+    "num_joins": 0,
+    "num_predicates": 1,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t WHERE t.production_year > 1978 AND t.production_year > 1934;",
+    "actual": 1962189,
+    "ground_truth_exec_ms": 67.916,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_info_idx mi_idx WHERE mi_idx.info_type_id < 113 AND mi_idx.info_type_id < 113;",
+    "actual": 1380025,
+    "ground_truth_exec_ms": 81.451,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_companies mc WHERE mc.company_type_id = 2 AND mc.company_id < 5828;",
+    "actual": 316562,
+    "ground_truth_exec_ms": 71.144,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_info_idx mi_idx WHERE mi_idx.info_type_id = 113;",
+    "actual": 10,
+    "ground_truth_exec_ms": 0.196,
+    "num_joins": 0,
+    "num_predicates": 1,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_info mi WHERE mi.info_type_id < 6 AND mi.info_type_id < 6;",
+    "actual": 5410520,
+    "ground_truth_exec_ms": 138.515,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.role_id > 5 AND ci.person_id > 1457307;",
+    "actual": 6734406,
+    "ground_truth_exec_ms": 577.005,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_keyword mk WHERE mk.keyword_id = 196 AND mk.keyword_id < 6003;",
+    "actual": 6516,
+    "ground_truth_exec_ms": 0.511,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t WHERE t.production_year > 1972 AND t.production_year < 1976;",
+    "actual": 42074,
+    "ground_truth_exec_ms": 2.053,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_keyword mk WHERE mk.keyword_id > 12012 AND mk.keyword_id > 5952;",
+    "actual": 1394548,
+    "ground_truth_exec_ms": 55.497,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.person_id > 2215593;",
+    "actual": 14452234,
+    "ground_truth_exec_ms": 423.02,
+    "num_joins": 0,
+    "num_predicates": 1,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_keyword mk WHERE mk.keyword_id = 2488 AND mk.keyword_id < 2736;",
+    "actual": 34710,
+    "ground_truth_exec_ms": 2.445,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_keyword mk;",
+    "actual": 4523930,
+    "ground_truth_exec_ms": 131.233,
+    "num_joins": 0,
+    "num_predicates": 0,
+    "tag": "unseen_0j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, cast_info ci WHERE t.id = ci.movie_id AND ci.person_id = 1383492;",
+    "actual": 466,
+    "ground_truth_exec_ms": 2.878,
+    "num_joins": 1,
+    "num_predicates": 1,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx WHERE t.id = mi_idx.movie_id AND t.production_year > 2003 AND t.production_year < 2009;",
+    "actual": 287176,
+    "ground_truth_exec_ms": 252.234,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info_idx mi_idx ON mi_idx.movie_id = m.id WHERE m.production_year > 1960 AND mi_idx.info_type_id = 100;",
+    "actual": 413367,
+    "ground_truth_exec_ms": 258.359,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info mi ON m.id = mi.movie_id WHERE m.production_year = 1989 AND mi.info_type_id > 2;",
+    "actual": 117557,
+    "ground_truth_exec_ms": 810.556,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info mi ON m.id = mi.movie_id WHERE m.production_year < 1952 AND mi.info_type_id < 5;",
+    "actual": 614434,
+    "ground_truth_exec_ms": 747.174,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info_idx mi_idx ON m.id = mi_idx.movie_id WHERE m.kind_id = 2 AND mi_idx.info_type_id > 100 AND m.production_year > 1980;",
+    "actual": 32285,
+    "ground_truth_exec_ms": 96.553,
+    "num_joins": 1,
+    "num_predicates": 3,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON m.id = c.movie_id WHERE m.production_year > 1984 AND m.production_year < 1988;",
+    "actual": 68266,
+    "ground_truth_exec_ms": 97.442,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk WHERE t.id = mk.movie_id AND t.production_year > 2008 AND t.production_year < 2017;",
+    "actual": 684027,
+    "ground_truth_exec_ms": 321.715,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc WHERE t.id = mc.movie_id AND mc.company_id < 74861;",
+    "actual": 2122338,
+    "ground_truth_exec_ms": 479.724,
+    "num_joins": 1,
+    "num_predicates": 1,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info mi WHERE t.id = mi.movie_id AND t.production_year > 1970 AND t.production_year < 1978;",
+    "actual": 639723,
+    "ground_truth_exec_ms": 184.042,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_keyword mk ON m.id = mk.movie_id WHERE mk.keyword_id < 12012 AND m.production_year < 1943;",
+    "actual": 272789,
+    "ground_truth_exec_ms": 230.271,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info mi ON mi.movie_id = m.id WHERE mi.info_type_id > 7 AND mi.info_type_id < 15 AND m.kind_id > 2;",
+    "actual": 602274,
+    "ground_truth_exec_ms": 439.235,
+    "num_joins": 1,
+    "num_predicates": 3,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON m.id = c.movie_id WHERE c.company_id > 686 AND c.company_type_id = 1;",
+    "actual": 843673,
+    "ground_truth_exec_ms": 343.439,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk WHERE t.id = mk.movie_id AND mk.keyword_id > 10006;",
+    "actual": 1566863,
+    "ground_truth_exec_ms": 462.749,
+    "num_joins": 1,
+    "num_predicates": 1,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk WHERE t.id = mk.movie_id AND mk.keyword_id < 4252 AND mk.keyword_id < 17785;",
+    "actual": 2175004,
+    "ground_truth_exec_ms": 498.437,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc WHERE t.id = mc.movie_id AND mc.company_id > 115424;",
+    "actual": 193985,
+    "ground_truth_exec_ms": 126.176,
+    "num_joins": 1,
+    "num_predicates": 1,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON m.id = c.movie_id WHERE m.production_year > 2004 AND m.production_year < 2014 AND m.production_year < 2014;",
+    "actual": 910807,
+    "ground_truth_exec_ms": 370.348,
+    "num_joins": 1,
+    "num_predicates": 3,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx WHERE t.id = mi_idx.movie_id AND mi_idx.info_type_id < 112;",
+    "actual": 1379775,
+    "ground_truth_exec_ms": 346.365,
+    "num_joins": 1,
+    "num_predicates": 1,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info mi WHERE t.id = mi.movie_id AND t.production_year > 1962 AND t.production_year < 1965;",
+    "actual": 163183,
+    "ground_truth_exec_ms": 82.985,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN cast_info ci ON m.id = ci.movie_id WHERE m.production_year > 1950 AND m.production_year < 1959;",
+    "actual": 761029,
+    "ground_truth_exec_ms": 163.48,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info mi WHERE t.id = mi.movie_id AND t.production_year > 2000 AND t.production_year < 2004;",
+    "actual": 1081363,
+    "ground_truth_exec_ms": 260.406,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk WHERE t.id = mk.movie_id AND t.production_year < 1984 AND t.kind_id < 4;",
+    "actual": 1287039,
+    "ground_truth_exec_ms": 326.841,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk WHERE t.id = mk.movie_id AND t.kind_id = 1 AND t.production_year > 1983 AND mk.keyword_id = 1055;",
+    "actual": 20,
+    "ground_truth_exec_ms": 0.815,
+    "num_joins": 1,
+    "num_predicates": 3,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_keyword mk ON mk.movie_id = m.id WHERE m.production_year = 1963;",
+    "actual": 17722,
+    "ground_truth_exec_ms": 42.589,
+    "num_joins": 1,
+    "num_predicates": 1,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc WHERE t.id = mc.movie_id AND t.production_year > 1952 AND t.production_year < 1962 AND mc.company_id < 189506;",
+    "actual": 135381,
+    "ground_truth_exec_ms": 195.163,
+    "num_joins": 1,
+    "num_predicates": 3,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_keyword mk ON mk.movie_id = m.id WHERE m.production_year > 1997 AND m.production_year < 2008;",
+    "actual": 1383313,
+    "ground_truth_exec_ms": 355.448,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc WHERE t.id = mc.movie_id AND mc.company_id > 686 AND t.kind_id = 7;",
+    "actual": 382531,
+    "ground_truth_exec_ms": 379.545,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON c.movie_id = m.id WHERE m.production_year > 1991 AND m.production_year < 1993;",
+    "actual": 25001,
+    "ground_truth_exec_ms": 66.348,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, cast_info ci WHERE t.id = ci.movie_id AND ci.person_id = 2167193;",
+    "actual": 65,
+    "ground_truth_exec_ms": 0.653,
+    "num_joins": 1,
+    "num_predicates": 1,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx WHERE t.id = mi_idx.movie_id AND t.production_year > 1972 AND t.production_year < 1975 AND t.kind_id = 1;",
+    "actual": 10688,
+    "ground_truth_exec_ms": 42.721,
+    "num_joins": 1,
+    "num_predicates": 3,
+    "tag": "unseen_1j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, cast_info ci WHERE t.id = mi_idx.movie_id AND t.id = ci.movie_id AND ci.role_id > 9 AND t.kind_id < 7 AND t.kind_id > 1;",
+    "actual": 1080132,
+    "ground_truth_exec_ms": 574.123,
+    "num_joins": 2,
+    "num_predicates": 3,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, cast_info ci, movie_info_idx mi_idx WHERE t.id = ci.movie_id AND t.id = mi_idx.movie_id AND mi_idx.info_type_id < 101 AND t.production_year = 1982;",
+    "actual": 212064,
+    "ground_truth_exec_ms": 127.565,
+    "num_joins": 2,
+    "num_predicates": 2,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON c.movie_id = m.id INNER JOIN cast_info ci ON m.id = ci.movie_id WHERE m.production_year > 1974 AND m.production_year < 1980 AND c.company_id > 21107;",
+    "actual": 697353,
+    "ground_truth_exec_ms": 253.317,
+    "num_joins": 2,
+    "num_predicates": 3,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, movie_keyword mk WHERE t.id = mi_idx.movie_id AND t.id = mk.movie_id AND t.production_year > 1941 AND t.kind_id < 7 AND mi_idx.info_type_id = 101;",
+    "actual": 2835470,
+    "ground_truth_exec_ms": 496.57,
+    "num_joins": 2,
+    "num_predicates": 3,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, cast_info ci WHERE t.id = mi_idx.movie_id AND t.id = ci.movie_id AND t.production_year > 1989 AND t.production_year < 1994;",
+    "actual": 2170834,
+    "ground_truth_exec_ms": 265.961,
+    "num_joins": 2,
+    "num_predicates": 2,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info mi, cast_info ci WHERE t.id = mi.movie_id AND t.id = ci.movie_id AND t.production_year > 1974 AND t.production_year < 1986 AND mi.info_type_id > 2 AND ci.role_id = 10;",
+    "actual": 4466999,
+    "ground_truth_exec_ms": 1392.185,
+    "num_joins": 2,
+    "num_predicates": 4,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, movie_info mi WHERE t.id = mk.movie_id AND t.id = mi.movie_id AND t.production_year > 1994 AND t.production_year < 2006 AND mi.info_type_id > 10;",
+    "actual": 60338256,
+    "ground_truth_exec_ms": 2825.833,
+    "num_joins": 2,
+    "num_predicates": 3,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info mi ON m.id = mi.movie_id INNER JOIN movie_companies c ON c.movie_id = m.id WHERE m.production_year < 1975;",
+    "actual": 14351402,
+    "ground_truth_exec_ms": 1476.812,
+    "num_joins": 2,
+    "num_predicates": 1,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_keyword mk ON mk.movie_id = m.id INNER JOIN cast_info ci ON m.id = ci.movie_id WHERE m.production_year > 1956 AND m.production_year < 1959 AND m.production_year < 1991;",
+    "actual": 1174206,
+    "ground_truth_exec_ms": 117.131,
+    "num_joins": 2,
+    "num_predicates": 3,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON m.id = c.movie_id INNER JOIN movie_info_idx mi_idx ON m.id = mi_idx.movie_id WHERE m.kind_id < 7 AND m.production_year < 1927;",
+    "actual": 58750,
+    "ground_truth_exec_ms": 111.294,
+    "num_joins": 2,
+    "num_predicates": 2,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, movie_info mi WHERE t.id = mi_idx.movie_id AND t.id = mi.movie_id AND mi_idx.info_type_id = 112;",
+    "actual": 93447,
+    "ground_truth_exec_ms": 7.848,
+    "num_joins": 2,
+    "num_predicates": 1,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON m.id = c.movie_id INNER JOIN movie_info mi ON m.id = mi.movie_id WHERE m.production_year > 1960 AND m.production_year < 1962;",
+    "actual": 306900,
+    "ground_truth_exec_ms": 64.645,
+    "num_joins": 2,
+    "num_predicates": 2,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info mi, movie_keyword mk WHERE t.id = mi.movie_id AND t.id = mk.movie_id AND mi.info_type_id = 18 AND mk.keyword_id = 1013 AND mk.keyword_id < 4252 AND mi.info_type_id > 10;",
+    "actual": 6131,
+    "ground_truth_exec_ms": 153.895,
+    "num_joins": 2,
+    "num_predicates": 4,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, cast_info ci WHERE t.id = mk.movie_id AND t.id = ci.movie_id AND ci.person_id > 1549163;",
+    "actual": 118218931,
+    "ground_truth_exec_ms": 6399.649,
+    "num_joins": 2,
+    "num_predicates": 1,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_info mi WHERE t.id = mc.movie_id AND t.id = mi.movie_id AND mi.info_type_id < 4 AND mc.company_id < 6 AND mi.info_type_id < 15 AND mi.info_type_id < 16;",
+    "actual": 11461,
+    "ground_truth_exec_ms": 105.924,
+    "num_joins": 2,
+    "num_predicates": 4,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info_idx mi_idx ON m.id = mi_idx.movie_id INNER JOIN movie_info mi ON mi.movie_id = m.id WHERE m.production_year > 1954 AND m.production_year < 1959 AND m.production_year < 1994;",
+    "actual": 406272,
+    "ground_truth_exec_ms": 134.311,
+    "num_joins": 2,
+    "num_predicates": 3,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_keyword mk ON mk.movie_id = m.id INNER JOIN movie_companies c ON m.id = c.movie_id WHERE m.production_year > 1928 AND m.kind_id > 3 AND mk.keyword_id = 25825;",
+    "actual": 105,
+    "ground_truth_exec_ms": 4.522,
+    "num_joins": 2,
+    "num_predicates": 3,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON c.movie_id = m.id INNER JOIN movie_info mi ON m.id = mi.movie_id WHERE m.production_year < 1926;",
+    "actual": 2388543,
+    "ground_truth_exec_ms": 320.484,
+    "num_joins": 2,
+    "num_predicates": 1,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, movie_companies mc WHERE t.id = mk.movie_id AND t.id = mc.movie_id AND t.production_year > 2000 AND t.production_year < 2004;",
+    "actual": 3469279,
+    "ground_truth_exec_ms": 509.026,
+    "num_joins": 2,
+    "num_predicates": 2,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, movie_companies mc WHERE t.id = mi_idx.movie_id AND t.id = mc.movie_id AND t.production_year > 2001 AND t.production_year < 2011;",
+    "actual": 1467702,
+    "ground_truth_exec_ms": 446.179,
+    "num_joins": 2,
+    "num_predicates": 2,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON c.movie_id = m.id INNER JOIN movie_info mi ON m.id = mi.movie_id WHERE m.production_year = 1967 AND mi.info_type_id < 8;",
+    "actual": 163282,
+    "ground_truth_exec_ms": 185.697,
+    "num_joins": 2,
+    "num_predicates": 2,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, movie_info_idx mi_idx WHERE t.id = mk.movie_id AND t.id = mi_idx.movie_id AND t.production_year > 1991 AND t.production_year < 1998 AND mk.keyword_id = 20531 AND mk.keyword_id > 117;",
+    "actual": 9,
+    "ground_truth_exec_ms": 5.027,
+    "num_joins": 2,
+    "num_predicates": 4,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, movie_info mi WHERE t.id = mk.movie_id AND t.id = mi.movie_id AND mi.info_type_id > 1 AND mk.keyword_id < 17537 AND t.production_year > 1975 AND t.kind_id < 4;",
+    "actual": 134429312,
+    "ground_truth_exec_ms": 5586.674,
+    "num_joins": 2,
+    "num_predicates": 4,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON c.movie_id = m.id INNER JOIN movie_info mi ON mi.movie_id = m.id WHERE m.production_year = 1941;",
+    "actual": 239713,
+    "ground_truth_exec_ms": 159.204,
+    "num_joins": 2,
+    "num_predicates": 1,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_keyword mk WHERE t.id = mc.movie_id AND t.id = mk.movie_id AND mk.keyword_id < 445;",
+    "actual": 3626838,
+    "ground_truth_exec_ms": 1177.529,
+    "num_joins": 2,
+    "num_predicates": 1,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, cast_info ci, movie_info_idx mi_idx WHERE t.id = ci.movie_id AND t.id = mi_idx.movie_id AND ci.role_id < 5 AND ci.person_id > 1749948;",
+    "actual": 11040662,
+    "ground_truth_exec_ms": 2921.779,
+    "num_joins": 2,
+    "num_predicates": 2,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN cast_info ci ON ci.movie_id = m.id INNER JOIN movie_companies c ON m.id = c.movie_id WHERE m.production_year > 1963 AND m.production_year < 1974 AND c.company_id > 6 AND c.company_id < 27;",
+    "actual": 184762,
+    "ground_truth_exec_ms": 199.894,
+    "num_joins": 2,
+    "num_predicates": 4,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc WHERE t.id = mi.movie_id AND t.id = mc.movie_id AND t.production_year > 1979 AND t.production_year < 1983;",
+    "actual": 1578970,
+    "ground_truth_exec_ms": 202.654,
+    "num_joins": 2,
+    "num_predicates": 2,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_info_idx mi_idx WHERE t.id = mc.movie_id AND t.id = mi_idx.movie_id AND t.production_year > 1957 AND t.production_year < 1969 AND mc.company_type_id = 1 AND mi_idx.info_type_id = 100;",
+    "actual": 51591,
+    "ground_truth_exec_ms": 191.422,
+    "num_joins": 2,
+    "num_predicates": 4,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info mi ON mi.movie_id = m.id INNER JOIN movie_keyword mk ON m.id = mk.movie_id WHERE m.kind_id = 6 AND mi.info_type_id < 9;",
+    "actual": 650245,
+    "ground_truth_exec_ms": 268.841,
+    "num_joins": 2,
+    "num_predicates": 2,
+    "tag": "unseen_2j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_info_idx mi_idx, movie_keyword mk WHERE t.id = mc.movie_id AND t.id = mi_idx.movie_id AND t.id = mk.movie_id AND t.production_year > 1999 AND t.production_year < 2001;",
+    "actual": 2529810,
+    "ground_truth_exec_ms": 303.283,
+    "num_joins": 3,
+    "num_predicates": 2,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, cast_info ci, movie_keyword mk, movie_info_idx mi_idx WHERE t.id = ci.movie_id AND t.id = mk.movie_id AND t.id = mi_idx.movie_id AND t.production_year > 1978 AND t.production_year < 1980 AND ci.role_id > 9;",
+    "actual": 508370,
+    "ground_truth_exec_ms": 420.596,
+    "num_joins": 3,
+    "num_predicates": 3,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, movie_keyword mk, movie_info mi WHERE t.id = mi_idx.movie_id AND t.id = mk.movie_id AND t.id = mi.movie_id AND mi.info_type_id = 4 AND mk.keyword_id < 641;",
+    "actual": 1829451,
+    "ground_truth_exec_ms": 711.88,
+    "num_joins": 3,
+    "num_predicates": 2,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info mi ON mi.movie_id = m.id INNER JOIN movie_companies c ON c.movie_id = m.id INNER JOIN movie_info_idx mi_idx ON m.id = mi_idx.movie_id WHERE m.production_year > 1965 AND m.production_year < 1967;",
+    "actual": 989163,
+    "ground_truth_exec_ms": 129.588,
+    "num_joins": 3,
+    "num_predicates": 2,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON c.movie_id = m.id INNER JOIN movie_keyword mk ON mk.movie_id = m.id INNER JOIN cast_info ci ON m.id = ci.movie_id WHERE m.kind_id < 4 AND mk.keyword_id < 3434 AND c.company_id = 42420;",
+    "actual": 5049,
+    "ground_truth_exec_ms": 1.622,
+    "num_joins": 3,
+    "num_predicates": 3,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, cast_info ci, movie_keyword mk, movie_info_idx mi_idx WHERE t.id = ci.movie_id AND t.id = mk.movie_id AND t.id = mi_idx.movie_id AND t.production_year > 1962 AND t.production_year = 1991;",
+    "actual": 7113441,
+    "ground_truth_exec_ms": 437.265,
+    "num_joins": 3,
+    "num_predicates": 2,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, movie_companies mc, cast_info ci WHERE t.id = mk.movie_id AND t.id = mc.movie_id AND t.id = ci.movie_id AND ci.person_id < 1441350 AND mc.company_type_id = 2 AND mk.keyword_id < 2860 AND ci.role_id > 3 AND mc.company_id = 14048;",
+    "actual": 207,
+    "ground_truth_exec_ms": 27.403,
+    "num_joins": 3,
+    "num_predicates": 5,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, cast_info ci, movie_companies mc, movie_info mi WHERE t.id = ci.movie_id AND t.id = mc.movie_id AND t.id = mi.movie_id AND t.production_year > 1990 AND t.production_year < 1994 AND t.kind_id = 4;",
+    "actual": 1568225,
+    "ground_truth_exec_ms": 98.267,
+    "num_joins": 3,
+    "num_predicates": 3,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, cast_info ci, movie_keyword mk, movie_info_idx mi_idx WHERE t.id = ci.movie_id AND t.id = mk.movie_id AND t.id = mi_idx.movie_id AND mk.keyword_id = 3132 AND t.kind_id > 1;",
+    "actual": 870,
+    "ground_truth_exec_ms": 1.39,
+    "num_joins": 3,
+    "num_predicates": 2,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_keyword mk ON mk.movie_id = m.id INNER JOIN movie_info_idx mi_idx ON mi_idx.movie_id = m.id INNER JOIN movie_companies c ON m.id = c.movie_id WHERE m.production_year > 2008 AND m.production_year < 2018 AND m.kind_id = 2 AND mk.keyword_id < 3434;",
+    "actual": 153159,
+    "ground_truth_exec_ms": 149.687,
+    "num_joins": 3,
+    "num_predicates": 4,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, cast_info ci, movie_info_idx mi_idx, movie_info mi WHERE t.id = ci.movie_id AND t.id = mi_idx.movie_id AND t.id = mi.movie_id AND t.production_year > 1952 AND t.production_year < 1964 AND ci.role_id > 7;",
+    "actual": 5163328,
+    "ground_truth_exec_ms": 1031.298,
+    "num_joins": 3,
+    "num_predicates": 3,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, cast_info ci, movie_keyword mk WHERE t.id = mc.movie_id AND t.id = ci.movie_id AND t.id = mk.movie_id AND t.production_year > 1953 AND t.production_year < 1962 AND t.production_year > 1942;",
+    "actual": 50359944,
+    "ground_truth_exec_ms": 2122.789,
+    "num_joins": 3,
+    "num_predicates": 3,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON m.id = c.movie_id INNER JOIN movie_keyword mk ON m.id = mk.movie_id INNER JOIN movie_info mi ON mi.movie_id = m.id WHERE mi.info_type_id = 105 AND m.kind_id = 2;",
+    "actual": 115310,
+    "ground_truth_exec_ms": 583.872,
+    "num_joins": 3,
+    "num_predicates": 2,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, cast_info ci WHERE t.id = mi.movie_id AND t.id = mc.movie_id AND t.id = ci.movie_id AND t.production_year > 2005 AND t.production_year < 2015 AND ci.person_id = 2311734 AND t.production_year > 1928;",
+    "actual": 11704,
+    "ground_truth_exec_ms": 2.945,
+    "num_joins": 3,
+    "num_predicates": 4,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, movie_companies mc, movie_keyword mk WHERE t.id = mi_idx.movie_id AND t.id = mc.movie_id AND t.id = mk.movie_id AND mi_idx.info_type_id = 101 AND t.production_year < 1935 AND t.production_year = 1930;",
+    "actual": 45498,
+    "ground_truth_exec_ms": 42.358,
+    "num_joins": 3,
+    "num_predicates": 3,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_info mi, movie_info_idx mi_idx WHERE t.id = mc.movie_id AND t.id = mi.movie_id AND t.id = mi_idx.movie_id AND t.production_year > 1957 AND t.production_year < 1967 AND mc.company_type_id = 1;",
+    "actual": 5806959,
+    "ground_truth_exec_ms": 529.07,
+    "num_joins": 3,
+    "num_predicates": 3,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, cast_info ci, movie_companies mc WHERE t.id = mk.movie_id AND t.id = ci.movie_id AND t.id = mc.movie_id AND t.production_year > 1964 AND t.production_year < 1971 AND mk.keyword_id > 1712 AND mk.keyword_id = 34545 AND mk.keyword_id > 7168;",
+    "actual": 460,
+    "ground_truth_exec_ms": 1.306,
+    "num_joins": 3,
+    "num_predicates": 5,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, cast_info ci, movie_keyword mk WHERE t.id = mi_idx.movie_id AND t.id = ci.movie_id AND t.id = mk.movie_id AND t.production_year > 1995 AND t.production_year < 1997 AND ci.role_id = 5 AND mk.keyword_id > 7121 AND ci.role_id = 5;",
+    "actual": 64126,
+    "ground_truth_exec_ms": 200.057,
+    "num_joins": 3,
+    "num_predicates": 5,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, cast_info ci, movie_info_idx mi_idx, movie_keyword mk WHERE t.id = ci.movie_id AND t.id = mi_idx.movie_id AND t.id = mk.movie_id AND t.production_year > 1995 AND t.production_year < 1999 AND mk.keyword_id < 28168 AND mk.keyword_id < 7483;",
+    "actual": 23293373,
+    "ground_truth_exec_ms": 1375.136,
+    "num_joins": 3,
+    "num_predicates": 4,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_keyword mk ON mk.movie_id = m.id INNER JOIN movie_info_idx mi_idx ON m.id = mi_idx.movie_id INNER JOIN movie_info mi ON m.id = mi.movie_id WHERE mi.info_type_id = 1 AND mi.info_type_id < 9 AND mi_idx.info_type_id < 113;",
+    "actual": 11911811,
+    "ground_truth_exec_ms": 1067.18,
+    "num_joins": 3,
+    "num_predicates": 3,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info_idx mi_idx ON mi_idx.movie_id = m.id INNER JOIN movie_companies c ON c.movie_id = m.id INNER JOIN movie_keyword mk ON mk.movie_id = m.id WHERE mk.keyword_id < 6069 AND m.production_year = 1931;",
+    "actual": 109429,
+    "ground_truth_exec_ms": 47.51,
+    "num_joins": 3,
+    "num_predicates": 2,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_info_idx mi_idx, movie_info mi WHERE t.id = mc.movie_id AND t.id = mi_idx.movie_id AND t.id = mi.movie_id AND mi_idx.info_type_id = 112 AND mc.company_type_id = 2 AND mc.company_type_id = 2;",
+    "actual": 276762,
+    "ground_truth_exec_ms": 22.208,
+    "num_joins": 3,
+    "num_predicates": 3,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, movie_keyword mk, movie_info mi WHERE t.id = mi_idx.movie_id AND t.id = mk.movie_id AND t.id = mi.movie_id AND t.production_year > 2003 AND t.production_year < 2006 AND mi_idx.info_type_id > 100;",
+    "actual": 21427919,
+    "ground_truth_exec_ms": 1041.284,
+    "num_joins": 3,
+    "num_predicates": 3,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, cast_info ci, movie_info mi WHERE t.id = mc.movie_id AND t.id = ci.movie_id AND t.id = mi.movie_id AND ci.person_id > 1207080 AND ci.role_id = 1 AND mi.info_type_id < 6 AND ci.role_id < 8;",
+    "actual": 86952622,
+    "ground_truth_exec_ms": 6788.654,
+    "num_joins": 3,
+    "num_predicates": 4,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, cast_info ci, movie_info_idx mi_idx WHERE t.id = mk.movie_id AND t.id = ci.movie_id AND t.id = mi_idx.movie_id AND t.production_year > 1968 AND t.production_year < 1975;",
+    "actual": 18355109,
+    "ground_truth_exec_ms": 1058.631,
+    "num_joins": 3,
+    "num_predicates": 2,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info mi ON m.id = mi.movie_id INNER JOIN movie_keyword mk ON mk.movie_id = m.id INNER JOIN movie_info_idx mi_idx ON m.id = mi_idx.movie_id WHERE mk.keyword_id = 2488 AND m.kind_id = 2;",
+    "actual": 1080,
+    "ground_truth_exec_ms": 114.159,
+    "num_joins": 3,
+    "num_predicates": 2,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, movie_companies mc, cast_info ci WHERE t.id = mi_idx.movie_id AND t.id = mc.movie_id AND t.id = ci.movie_id AND ci.role_id = 10 AND mc.company_id > 292;",
+    "actual": 41727521,
+    "ground_truth_exec_ms": 2645.196,
+    "num_joins": 3,
+    "num_predicates": 2,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info_idx mi_idx ON mi_idx.movie_id = m.id INNER JOIN movie_companies c ON c.movie_id = m.id INNER JOIN movie_keyword mk ON mk.movie_id = m.id WHERE c.company_id < 111994 AND c.company_type_id = 2;",
+    "actual": 18302561,
+    "ground_truth_exec_ms": 1575.125,
+    "num_joins": 3,
+    "num_predicates": 2,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, cast_info ci, movie_keyword mk, movie_companies mc WHERE t.id = ci.movie_id AND t.id = mk.movie_id AND t.id = mc.movie_id AND t.production_year > 1986 AND t.production_year < 1988;",
+    "actual": 26281544,
+    "ground_truth_exec_ms": 1178.558,
+    "num_joins": 3,
+    "num_predicates": 2,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN cast_info ci ON m.id = ci.movie_id INNER JOIN movie_keyword mk ON m.id = mk.movie_id INNER JOIN movie_info_idx mi_idx ON mi_idx.movie_id = m.id WHERE m.production_year > 1986 AND m.production_year < 1995 AND mk.keyword_id = 5470;",
+    "actual": 726,
+    "ground_truth_exec_ms": 1.993,
+    "num_joins": 3,
+    "num_predicates": 3,
+    "tag": "unseen_3j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info_idx mi_idx ON mi_idx.movie_id = m.id INNER JOIN cast_info ci ON m.id = ci.movie_id INNER JOIN movie_keyword mk ON mk.movie_id = m.id INNER JOIN movie_companies c ON m.id = c.movie_id WHERE m.kind_id < 7 AND mi_idx.info_type_id < 101 AND ci.role_id = 6 AND mk.keyword_id < 13622;",
+    "actual": 47336282,
+    "ground_truth_exec_ms": 5153.613,
+    "num_joins": 4,
+    "num_predicates": 4,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_keyword mk ON m.id = mk.movie_id INNER JOIN movie_companies c ON m.id = c.movie_id INNER JOIN movie_info mi ON m.id = mi.movie_id INNER JOIN cast_info ci ON ci.movie_id = m.id WHERE m.kind_id = 7 AND m.production_year < 1972 AND mi.info_type_id < 7;",
+    "actual": 16516986,
+    "ground_truth_exec_ms": 3443.149,
+    "num_joins": 4,
+    "num_predicates": 3,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, cast_info ci, movie_companies mc, movie_keyword mk WHERE t.id = mi_idx.movie_id AND t.id = ci.movie_id AND t.id = mc.movie_id AND t.id = mk.movie_id AND ci.person_id > 1699881 AND t.production_year = 1972 AND ci.role_id > 2;",
+    "actual": 5667751,
+    "ground_truth_exec_ms": 498.544,
+    "num_joins": 4,
+    "num_predicates": 3,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, movie_companies mc, cast_info ci, movie_info mi WHERE t.id = mk.movie_id AND t.id = mc.movie_id AND t.id = ci.movie_id AND t.id = mi.movie_id AND mi.info_type_id < 4 AND ci.person_id > 2097411 AND mc.company_type_id = 2 AND ci.role_id > 6 AND mc.company_id < 7020;",
+    "actual": 183766894,
+    "ground_truth_exec_ms": 7094.037,
+    "num_joins": 4,
+    "num_predicates": 5,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, cast_info ci, movie_companies mc, movie_info_idx mi_idx WHERE t.id = mk.movie_id AND t.id = ci.movie_id AND t.id = mc.movie_id AND t.id = mi_idx.movie_id AND ci.role_id = 5 AND mk.keyword_id < 41382;",
+    "actual": 92522002,
+    "ground_truth_exec_ms": 3825.794,
+    "num_joins": 4,
+    "num_predicates": 2,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_info mi, movie_info_idx mi_idx, movie_keyword mk WHERE t.id = mc.movie_id AND t.id = mi.movie_id AND t.id = mi_idx.movie_id AND t.id = mk.movie_id AND mi_idx.info_type_id < 112 AND mi.info_type_id < 3 AND mi.info_type_id < 7 AND mc.company_type_id = 1 AND mi.info_type_id < 5;",
+    "actual": 188050056,
+    "ground_truth_exec_ms": 6777.146,
+    "num_joins": 4,
+    "num_predicates": 5,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_keyword mk ON m.id = mk.movie_id INNER JOIN movie_info_idx mi_idx ON mi_idx.movie_id = m.id INNER JOIN cast_info ci ON ci.movie_id = m.id INNER JOIN movie_companies c ON c.movie_id = m.id WHERE m.production_year > 1966 AND m.production_year < 1968 AND mi_idx.info_type_id = 99;",
+    "actual": 6955359,
+    "ground_truth_exec_ms": 488.015,
+    "num_joins": 4,
+    "num_predicates": 3,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN cast_info ci ON ci.movie_id = m.id INNER JOIN movie_companies c ON m.id = c.movie_id INNER JOIN movie_keyword mk ON mk.movie_id = m.id INNER JOIN movie_info_idx mi_idx ON mi_idx.movie_id = m.id WHERE m.production_year > 2000 AND m.production_year < 2010 AND ci.person_id = 2083602;",
+    "actual": 48,
+    "ground_truth_exec_ms": 1.667,
+    "num_joins": 4,
+    "num_predicates": 3,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info_idx mi_idx ON m.id = mi_idx.movie_id INNER JOIN movie_info mi ON m.id = mi.movie_id INNER JOIN cast_info ci ON m.id = ci.movie_id INNER JOIN movie_companies c ON m.id = c.movie_id WHERE mi.info_type_id < 105 AND mi.info_type_id < 16 AND m.production_year = 1955 AND mi.info_type_id > 7;",
+    "actual": 5015889,
+    "ground_truth_exec_ms": 373.855,
+    "num_joins": 4,
+    "num_predicates": 4,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, movie_companies mc, cast_info ci, movie_info_idx mi_idx WHERE t.id = mk.movie_id AND t.id = mc.movie_id AND t.id = ci.movie_id AND t.id = mi_idx.movie_id AND t.production_year > 1962 AND t.production_year < 1972 AND ci.role_id > 4;",
+    "actual": 47292516,
+    "ground_truth_exec_ms": 3443.669,
+    "num_joins": 4,
+    "num_predicates": 3,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, cast_info ci, movie_info_idx mi_idx, movie_info mi WHERE t.id = mk.movie_id AND t.id = ci.movie_id AND t.id = mi_idx.movie_id AND t.id = mi.movie_id AND mi_idx.info_type_id = 99 AND mi.info_type_id = 2 AND mi.info_type_id < 6 AND mi_idx.info_type_id < 100;",
+    "actual": 206602577,
+    "ground_truth_exec_ms": 9583.017,
+    "num_joins": 4,
+    "num_predicates": 4,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN cast_info ci ON ci.movie_id = m.id INNER JOIN movie_info_idx mi_idx ON mi_idx.movie_id = m.id INNER JOIN movie_keyword mk ON mk.movie_id = m.id INNER JOIN movie_info mi ON m.id = mi.movie_id WHERE m.production_year > 1964 AND m.production_year < 1972 AND mi.info_type_id = 9 AND ci.role_id < 2;",
+    "actual": 11703127,
+    "ground_truth_exec_ms": 885.169,
+    "num_joins": 4,
+    "num_predicates": 4,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_keyword mk ON m.id = mk.movie_id INNER JOIN movie_companies c ON c.movie_id = m.id INNER JOIN movie_info_idx mi_idx ON mi_idx.movie_id = m.id INNER JOIN movie_info mi ON m.id = mi.movie_id WHERE m.production_year > 2000 AND c.company_id < 33858 AND mk.keyword_id = 5470;",
+    "actual": 49146,
+    "ground_truth_exec_ms": 6.072,
+    "num_joins": 4,
+    "num_predicates": 3,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_companies c ON m.id = c.movie_id INNER JOIN cast_info ci ON ci.movie_id = m.id INNER JOIN movie_info_idx mi_idx ON m.id = mi_idx.movie_id INNER JOIN movie_keyword mk ON mk.movie_id = m.id WHERE m.production_year > 1993 AND m.production_year < 2001 AND ci.role_id < 8 AND c.company_id = 152385;",
+    "actual": 420,
+    "ground_truth_exec_ms": 2.128,
+    "num_joins": 4,
+    "num_predicates": 4,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info_idx mi_idx ON m.id = mi_idx.movie_id INNER JOIN cast_info ci ON ci.movie_id = m.id INNER JOIN movie_keyword mk ON mk.movie_id = m.id INNER JOIN movie_info mi ON m.id = mi.movie_id WHERE mk.keyword_id < 10462 AND mk.keyword_id = 21 AND mi.info_type_id > 105;",
+    "actual": 1042710,
+    "ground_truth_exec_ms": 94.743,
+    "num_joins": 4,
+    "num_predicates": 3,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info_idx mi_idx ON m.id = mi_idx.movie_id INNER JOIN movie_keyword mk ON m.id = mk.movie_id INNER JOIN movie_companies c ON c.movie_id = m.id INNER JOIN cast_info ci ON ci.movie_id = m.id WHERE m.production_year > 1988 AND m.production_year < 1990 AND mk.keyword_id < 1105 AND ci.person_id < 1706312;",
+    "actual": 8319269,
+    "ground_truth_exec_ms": 1883.926,
+    "num_joins": 4,
+    "num_predicates": 4,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info mi, movie_keyword mk, movie_companies mc, movie_info_idx mi_idx WHERE t.id = mi.movie_id AND t.id = mk.movie_id AND t.id = mc.movie_id AND t.id = mi_idx.movie_id AND t.production_year > 1951 AND t.production_year < 1963 AND mk.keyword_id = 21304;",
+    "actual": 89583,
+    "ground_truth_exec_ms": 11.595,
+    "num_joins": 4,
+    "num_predicates": 3,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, movie_info_idx mi_idx, cast_info ci WHERE t.id = mi.movie_id AND t.id = mc.movie_id AND t.id = mi_idx.movie_id AND t.id = ci.movie_id AND t.production_year > 1969 AND t.production_year < 1979 AND ci.role_id = 1 AND t.production_year > 1920 AND mi.info_type_id = 5;",
+    "actual": 22989521,
+    "ground_truth_exec_ms": 1886.398,
+    "num_joins": 4,
+    "num_predicates": 5,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_info mi, cast_info ci, movie_keyword mk WHERE t.id = mc.movie_id AND t.id = mi.movie_id AND t.id = ci.movie_id AND t.id = mk.movie_id AND t.production_year > 1957 AND t.production_year < 1967 AND mk.keyword_id = 196;",
+    "actual": 9244,
+    "ground_truth_exec_ms": 69.493,
+    "num_joins": 4,
+    "num_predicates": 3,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_keyword mk, movie_info_idx mi_idx, cast_info ci WHERE t.id = mc.movie_id AND t.id = mk.movie_id AND t.id = mi_idx.movie_id AND t.id = ci.movie_id AND t.production_year > 1957 AND t.production_year < 1963 AND mc.company_type_id = 1;",
+    "actual": 82985662,
+    "ground_truth_exec_ms": 3973.814,
+    "num_joins": 4,
+    "num_predicates": 3,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info mi, movie_keyword mk, movie_companies mc, movie_info_idx mi_idx WHERE t.id = mi.movie_id AND t.id = mk.movie_id AND t.id = mc.movie_id AND t.id = mi_idx.movie_id AND mc.company_id > 42420 AND mi_idx.info_type_id > 101;",
+    "actual": 29532820,
+    "ground_truth_exec_ms": 1697.398,
+    "num_joins": 4,
+    "num_predicates": 2,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, movie_info_idx mi_idx, cast_info ci WHERE t.id = mi.movie_id AND t.id = mc.movie_id AND t.id = mi_idx.movie_id AND t.id = ci.movie_id AND t.production_year > 1977 AND t.production_year < 1980 AND t.kind_id > 1 AND t.kind_id < 6 AND mc.company_type_id = 2;",
+    "actual": 2247006,
+    "ground_truth_exec_ms": 178.108,
+    "num_joins": 4,
+    "num_predicates": 5,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_keyword mk, movie_companies mc, cast_info ci, movie_info_idx mi_idx WHERE t.id = mk.movie_id AND t.id = mc.movie_id AND t.id = ci.movie_id AND t.id = mi_idx.movie_id AND mc.company_id > 160 AND mk.keyword_id = 1105;",
+    "actual": 1163062,
+    "ground_truth_exec_ms": 108.53,
+    "num_joins": 4,
+    "num_predicates": 2,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info_idx mi_idx ON mi_idx.movie_id = m.id INNER JOIN movie_info mi ON mi.movie_id = m.id INNER JOIN movie_companies c ON c.movie_id = m.id INNER JOIN movie_keyword mk ON m.id = mk.movie_id WHERE c.company_type_id = 2 AND mi_idx.info_type_id < 113 AND c.company_id = 40778;",
+    "actual": 2553,
+    "ground_truth_exec_ms": 6.625,
+    "num_joins": 4,
+    "num_predicates": 3,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_keyword mk, movie_info_idx mi_idx, movie_info mi WHERE t.id = mc.movie_id AND t.id = mk.movie_id AND t.id = mi_idx.movie_id AND t.id = mi.movie_id AND t.production_year > 1964 AND t.production_year < 1966;",
+    "actual": 53270139,
+    "ground_truth_exec_ms": 2373.836,
+    "num_joins": 4,
+    "num_predicates": 2,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info mi, cast_info ci, movie_info_idx mi_idx, movie_companies mc WHERE t.id = mi.movie_id AND t.id = ci.movie_id AND t.id = mi_idx.movie_id AND t.id = mc.movie_id AND t.production_year < 1992 AND mi_idx.info_type_id > 101 AND mi_idx.info_type_id > 112 AND mc.company_id > 11188 AND mi_idx.info_type_id > 101;",
+    "actual": 13783,
+    "ground_truth_exec_ms": 2.995,
+    "num_joins": 4,
+    "num_predicates": 5,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, movie_info mi, movie_companies mc, movie_keyword mk WHERE t.id = mi_idx.movie_id AND t.id = mi.movie_id AND t.id = mc.movie_id AND t.id = mk.movie_id AND mc.company_id = 203 AND mi.info_type_id < 15;",
+    "actual": 14043,
+    "ground_truth_exec_ms": 14.239,
+    "num_joins": 4,
+    "num_predicates": 2,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_keyword mk, movie_info_idx mi_idx, cast_info ci WHERE t.id = mc.movie_id AND t.id = mk.movie_id AND t.id = mi_idx.movie_id AND t.id = ci.movie_id AND t.production_year > 1959 AND t.production_year < 1969;",
+    "actual": 190619622,
+    "ground_truth_exec_ms": 6251.73,
+    "num_joins": 4,
+    "num_predicates": 2,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title m INNER JOIN movie_info_idx mi_idx ON mi_idx.movie_id = m.id INNER JOIN movie_keyword mk ON m.id = mk.movie_id INNER JOIN cast_info ci ON m.id = ci.movie_id INNER JOIN movie_companies c ON c.movie_id = m.id WHERE m.production_year > 1980 AND m.production_year < 1988 AND c.company_type_id = 1 AND mk.keyword_id = 2529 AND mk.keyword_id < 3608;",
+    "actual": 149319,
+    "ground_truth_exec_ms": 72.526,
+    "num_joins": 4,
+    "num_predicates": 5,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t, movie_info_idx mi_idx, movie_companies mc, movie_keyword mk, movie_info mi WHERE t.id = mi_idx.movie_id AND t.id = mc.movie_id AND t.id = mk.movie_id AND t.id = mi.movie_id AND mi.info_type_id < 3 AND mi_idx.info_type_id = 112 AND mi.info_type_id < 105 AND t.kind_id < 2 AND mc.company_id > 1072;",
+    "actual": 2890641,
+    "ground_truth_exec_ms": 444.273,
+    "num_joins": 4,
+    "num_predicates": 5,
+    "tag": "unseen_4j"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t WHERE t.production_year > 2025;",
+    "actual": 0,
+    "ground_truth_exec_ms": 0.203,
+    "num_joins": 0,
+    "num_predicates": 1,
+    "tag": "zero_card"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t WHERE t.production_year < 1875;",
+    "actual": 0,
+    "ground_truth_exec_ms": 0.178,
+    "num_joins": 0,
+    "num_predicates": 1,
+    "tag": "zero_card"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t WHERE t.production_year > 2010 AND t.production_year < 2000;",
+    "actual": 0,
+    "ground_truth_exec_ms": 0.221,
+    "num_joins": 0,
+    "num_predicates": 2,
+    "tag": "zero_card"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t WHERE t.kind_id = 5;",
+    "actual": 0,
+    "ground_truth_exec_ms": 0.223,
+    "num_joins": 0,
+    "num_predicates": 1,
+    "tag": "zero_card"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM movie_info_idx mi_idx WHERE mi_idx.info_type_id = 105;",
+    "actual": 0,
+    "ground_truth_exec_ms": 0.171,
+    "num_joins": 0,
+    "num_predicates": 1,
+    "tag": "zero_card"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t INNER JOIN movie_companies mc ON t.id = mc.movie_id WHERE t.production_year > 2022 AND mc.company_type_id = 2;",
+    "actual": 0,
+    "ground_truth_exec_ms": 0.267,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "zero_card"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t INNER JOIN movie_info_idx mi_idx ON t.id = mi_idx.movie_id WHERE t.production_year < 1885 AND mi_idx.info_type_id = 112;",
+    "actual": 0,
+    "ground_truth_exec_ms": 0.304,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "zero_card"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t INNER JOIN movie_keyword mk ON t.id = mk.movie_id WHERE t.production_year = 1880 AND mk.keyword_id = 8200;",
+    "actual": 0,
+    "ground_truth_exec_ms": 0.463,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "zero_card"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t JOIN movie_companies mc ON t.id = mc.movie_id JOIN movie_info_idx mi_idx ON t.id = mi_idx.movie_id WHERE t.kind_id = 7 AND mi_idx.info_type_id = 112 AND t.production_year < 1920;",
+    "actual": 0,
+    "ground_truth_exec_ms": 9.163,
+    "num_joins": 2,
+    "num_predicates": 3,
+    "tag": "zero_card"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t JOIN cast_info ci ON t.id = ci.movie_id WHERE t.production_year < 1885 AND ci.role_id = 11;",
+    "actual": 0,
+    "ground_truth_exec_ms": 0.302,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "zero_card"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t JOIN movie_info mi ON t.id = mi.movie_id WHERE t.production_year > 2020 AND mi.info_type_id = 16;",
+    "actual": 0,
+    "ground_truth_exec_ms": 0.324,
+    "num_joins": 1,
+    "num_predicates": 2,
+    "tag": "zero_card"
+  },
+  {
+    "sql": "SELECT COUNT(*) FROM title t JOIN movie_companies mc ON t.id = mc.movie_id JOIN movie_keyword mk ON t.id = mk.movie_id WHERE t.production_year > 2015 AND mc.company_type_id = 2 AND mk.keyword_id = 117;",
+    "actual": 0,
+    "ground_truth_exec_ms": 1.373,
+    "num_joins": 2,
+    "num_predicates": 3,
+    "tag": "zero_card"
+  }
+]

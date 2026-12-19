@@ -9,3 +9,7 @@ results/summary.csv
 *.pt
 .ipynb_checkpoints/
 .DS_Store
+db_local/
+db_artifacts/datasets/
+*.tgz
+.pytest_cache/

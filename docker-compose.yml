@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: lca-imdb-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${LCA_PG_DB:-imdb}
+      POSTGRES_USER: ${LCA_PG_USER:-imdb}
+      POSTGRES_PASSWORD: ${LCA_PG_PASSWORD:-imdb}
+    ports:
+      - "${LCA_PG_HOST:-127.0.0.1}:${LCA_PG_PORT:-5432}:5432"
+    volumes:
+      - lca_imdb_pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    command:
+      - postgres
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - work_mem=64MB
+      - -c
+      - maintenance_work_mem=256MB
+      - -c
+      - effective_cache_size=2GB
+      - -c
+      - max_wal_size=2GB
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${LCA_PG_USER:-imdb} -d ${LCA_PG_DB:-imdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  lca_imdb_pgdata:
