@@ -12,7 +12,7 @@ METRICS = ("median", "p90", "p95", "p99", "max", "mean")
 def load_results():
     runs = {}
     for d in sorted(p for p in RESULTS.iterdir() if p.is_dir()):
-        if d.name.startswith(("_", "trial-")):
+        if d.name.startswith(("_", "trial-", "e2e-")):   # e2e-*: end-to-end checkpoints, not experiments
             continue
         rs = [json.loads(p.read_text()) for p in sorted(d.glob("seed*.json"))]
         if rs:
