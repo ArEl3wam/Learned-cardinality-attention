@@ -1,10 +1,10 @@
 """Export a trained model's cardinality estimates for every sub-plan.
 
-    python -m lca.endtoend.predict results/e2e-attn-stable/seed1.pt job-light
-writes endtoend/out/cards_<experiment>_<workload>.json  (aligned with subplans_<workload>.json)
+Usage: python -m lca.endtoend.predict results/e2e-attn-stable/seed1.pt job-light
 
-Bitmaps come from workloads/<w>.bitmaps: a bitmap depends only on its own table's
-predicates, so a sub-plan just selects the rows of its tables.
+Writes one cards file per checkpoint folder under endtoend/out, in the same order as the sub-plan
+file of the workload. Sample bitmaps come from the workload bitmap file. A bitmap depends only on
+its own table's predicates, so a sub-plan reuses the bitmap rows of its tables.
 """
 import json
 import sys
@@ -23,6 +23,14 @@ OUT = ROOT / "endtoend" / "out"
 
 
 def main(ckpt_path, workload):
+    """Estimate all sub-plans of a workload with one checkpoint.
+
+    Predictions are normalized log cardinalities, converted back to row counts with the label range
+    stored in the checkpoint, which must match the range of the schema rebuilt from the training data.
+    Sub-plans are encoded exactly like training queries. Afterwards the full queries are scored
+    against their true labels and compared with the metrics saved by the original training run,
+    which confirms that the checkpoint was loaded and the encoding is correct.
+    """
     ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     cfg, min_v, max_v = ck["config"], ck["min_val"], ck["max_val"]
     schema = load_schema()
@@ -44,7 +52,7 @@ def main(ckpt_path, workload):
         p_t.append(s["preds"])
         j_t.append(s["joins"])
     s_enc, p_enc, j_enc = _encode(s_t, s_samp, p_t, j_t, schema)
-    # pad to a fixed shape: the models mask padding, and 4 joins is the workload maximum
+    # padded to the longest sub-plan in the workload; the models mask the padding
     ds = _make_dataset(s_enc, p_enc, j_enc, np.zeros(len(subs)),
                        max(len(x) for x in j_enc), max(len(x) for x in p_enc))
     with torch.no_grad():

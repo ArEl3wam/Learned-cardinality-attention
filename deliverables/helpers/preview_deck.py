@@ -1,4 +1,4 @@
-"""Rough PNG preview of the deck (shapes + wrapped text via Pillow). Layout sanity check only, not pixel-exact."""
+"""Rough PNG preview of the deck, drawn with Pillow from its shapes and wrapped text. Only a layout check, not pixel exact."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont

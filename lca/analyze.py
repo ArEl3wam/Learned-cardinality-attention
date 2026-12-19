@@ -247,6 +247,9 @@ def make_fig5(runs):
     q_a = np.array(runs["attn-stable"][0]["workloads"]["scale"]["qerror"])
     q_m = np.array(runs["mscn-matched"][0]["workloads"]["scale"]["qerror"])
     nj_sc = np.array(runs["attn-stable"][0]["workloads"]["scale"]["num_joins"])
+    # Both examples are extremes, not typical cases: the 4-join query with the largest MSCN/attention ratio,
+    # and JOB-light q#58, a known failure. Needs results/attn-stable/seed1.pt (git-ignored):
+    #   uv run python -m lca.run attn-stable --seeds 1 --force
     cand = np.where((nj_sc == 4) & (q_a < 10.0))[0]
     sc_idx = int(cand[np.argmax(q_m[cand] / np.maximum(q_a[cand], 1.0))])
     jl_idx = 58

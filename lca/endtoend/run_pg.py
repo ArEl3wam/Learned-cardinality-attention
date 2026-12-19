@@ -1,13 +1,14 @@
-"""Run JOB-light on PostgreSQL with injected cardinalities and record runtime + plan.
+"""Run a workload on PostgreSQL with injected cardinalities and record runtime and plan.
 
-    python -m lca.endtoend.run_pg job-light --systems native oracle e2e-mscn-stable ... --reps 3 --timeout 120
-Output: endtoend/out/runs_<workload>.jsonl (one line per query x system; resumable).
+Usage: python -m lca.endtoend.run_pg job-light --systems native oracle e2e-mscn-stable --reps 3 --timeout 120
 
-Systems: "native" (no hints), "oracle" (true cardinalities), or an experiment name whose
-cards_<name>_<workload>.json was written by lca.endtoend.predict.
+Each line of the output file under endtoend/out holds one query and one system. The run is resumable.
 
-pg_hint_plan's Rows() hint needs >= 2 tables, so only join-level estimates are injected;
-base-table estimates stay PostgreSQL's own in every system.
+Systems are native, which uses no hints, oracle, which uses true cardinalities, or the name of an
+experiment whose cards file was written by predict.
+
+The Rows hint of pg_hint_plan needs at least two tables, so only join level estimates are injected.
+Estimates for single tables stay with PostgreSQL in every system.
 """
 import argparse
 import json
@@ -19,6 +20,11 @@ OUT = ROOT / "endtoend" / "out"
 
 
 def hints_for(system, subs, qid, cards):
+    """Build the hint comment for one query and system, or an empty string for native.
+
+    Sub-plans with a single table are skipped because the hint does not support them, and so are
+    sub-plans that have no estimate.
+    """
     if system == "native":
         return ""
     parts = []
@@ -29,6 +35,10 @@ def hints_for(system, subs, qid, cards):
 
 
 def run_once(sql, timeout_s):
+    """Run one query under EXPLAIN ANALYZE and return its execution time in seconds and its plan.
+
+    Both values are None when the query failed or hit the timeout.
+    """
     script = (f"SET statement_timeout={timeout_s * 1000};\nSET jit=off;\n"
               f"EXPLAIN (ANALYZE, FORMAT JSON) {sql}")
     out = psql(script, stop_on_error=False)

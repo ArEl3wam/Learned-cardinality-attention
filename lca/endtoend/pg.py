@@ -5,7 +5,7 @@ CONTAINER, DB = "lca-pg", "imdbjob"
 
 
 def psql(sql, timeout=None, stop_on_error=True):
-    """Run SQL text through psql, return stdout (unaligned, tuples only)."""
+    """Run SQL text through psql and return its plain output."""
     r = subprocess.run(
         ["podman", "exec", "-i", CONTAINER, "psql", "-U", "postgres", "-d", DB, "-At", "-v", f"ON_ERROR_STOP={int(stop_on_error)}"],
         input=sql, capture_output=True, text=True, timeout=timeout)

@@ -1,8 +1,9 @@
-"""Check that PostgreSQL's COUNT(*) on the 70 JOB-light queries equals our label file.
+"""Check that the row counts PostgreSQL returns for the 70 JOB-light queries equal our label file.
 
-    python -m lca.endtoend.sanity_counts
-This is the first check of the end-to-end pipeline: it proves the loaded IMDb snapshot is the one the
-training labels came from. Takes about 8 minutes.
+Usage: python -m lca.endtoend.sanity_counts
+
+This is the first check of the end-to-end pipeline. It shows that the loaded IMDb snapshot is the one
+the training labels came from. It takes about 8 minutes.
 """
 import csv
 

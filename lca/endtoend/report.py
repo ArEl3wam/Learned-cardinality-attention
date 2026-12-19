@@ -1,8 +1,10 @@
-"""Summarize endtoend/out/runs_<workload>.jsonl: total time, win/loss counts, plan changes, bootstrap CIs.
+"""Summarize the timing runs of the end-to-end test.
 
-    python -m lca.endtoend.report job-light
-Writes endtoend/out/summary_<workload>.json and prints markdown tables.
-Queries where ANY system hit the timeout are excluded from totals (a timeout is a ceiling, not a runtime).
+Reports total time, faster and slower counts, plan changes and bootstrap intervals.
+
+Usage: python -m lca.endtoend.report job-light
+
+Reads the runs file of the workload from endtoend/out and writes a summary file next to it.
 """
 import collections
 import json
@@ -17,13 +19,21 @@ ORDER = ["native", "oracle", "e2e-mscn-stable", "e2e-attn-stable", "e2e-mscn-nob
 
 
 def plan_sig(p):
-    """Join order + operator types, ignoring row estimates."""
+    """Describe a plan by its join order and operator types, ignoring row estimates."""
     if "Plans" not in p:
         return p["Node Type"][:3] + ":" + (p.get("Alias") or "")
     return p["Node Type"][:4] + "(" + ",".join(sorted(plan_sig(c) for c in p["Plans"])) + ")"
 
 
 def main(workload="job-light", boot_n=5000, seed=0):
+    """Print and save the runtime comparison for one workload.
+
+    Queries where any system hit the timeout are excluded, because a timeout is only a ceiling and not
+    a real runtime. The time of a query is the median of its repetitions. A system counts as faster or
+    slower than native when it differs by more than 25 percent and more than 0.1 seconds. Plans are
+    compared by join order and operator types. Intervals come from resampling queries with replacement,
+    so they reflect which queries happened to be in the workload.
+    """
     runs = [json.loads(l) for l in (OUT / f"runs_{workload}.jsonl").read_text().splitlines()]
     by = collections.defaultdict(dict)
     for r in runs:

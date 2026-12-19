@@ -31,7 +31,7 @@ Generated reproducibly by `uv run python -m lca.analyze`. All reported numbers a
 ![Scale p95 by join count](../figures/fig1_scale_by_joins.png)
 
 ### Core Takeaways
-- **Capacity-controlled comparison (`attn-stable` vs. `mscn-matched`, both ~1.19M params, identical `dropout=0.1`, cosine LR + best-val):** Attention reduces `synthetic` p95 from **7.45 → 7.02**, `scale` 3-join p95 from **46.7 → 38.5 (−18%)**, and `scale` 4-join p95 from **1,056 → 760 (−28%)**.
+- **Capacity-controlled comparison (`attn-stable` vs. `mscn-matched`, both ~1.19M params, same dropout rate 0.1 (placed differently, see Known Limitations), cosine LR + best-val):** Attention reduces `synthetic` p95 from **7.45 → 7.02**, `scale` 3-join p95 from **46.7 → 38.5 (−18%)**, and `scale` 4-join p95 from **1,056 → 760 (−28%)**.
 - **Stabilized training is critical for Transformers (`attn` vs. `attn-stable`):** Adding Pre-LN, gradient clipping, LR warmup + cosine decay, shuffling, and best-val restoration cuts `synthetic` p95 from **10.35 → 7.02**, `scale` 4-join from **1,079 → 760**, and `job-light` from **649 → 349**.
 - **Training budget (Phase 2, 200 epochs):** Doubling to 200 epochs improves in-distribution accuracy (`attn-stable-e200` `synthetic` p95 **6.82**, `mscn-stable-e200` **7.24**), but slightly hurts OOD generalization on attention (`scale` 4-join **760 → 814**, `job-light` **349 → 471**) due to overfitting 0–2 join patterns.
 
@@ -73,7 +73,7 @@ Generated reproducibly by `uv run python -m lca.analyze`. All reported numbers a
 
 ![Loss functions, sigmoid ceiling, and MC-dropout](../figures/fig4_loss_ceiling_mc.png)
 
-### MC-Dropout Uncertainty Calibration (30 stochastic passes, symmetric `dropout=0.1`)
+### MC-Dropout Uncertainty Calibration (30 stochastic passes, dropout rate 0.1 in both models, placed differently, see Known Limitations)
 
 | Experiment | Workload | Spearman(`std_log`, `log q-err`) | Keep 100% p95 | Keep 95% p95 | Keep 90% p95 | Keep 80% p95 |
 |---|---|---:|---:|---:|---:|---:|
@@ -125,7 +125,7 @@ In `data/train.csv` (0–2 joins), the maximum true cardinality is **460,456,073
 | `attn-logmse` | 17.4 ± 1.76 | 180 ± 64.8 | 911 ± 306 | 17.26 ± 0.35 |
 | `attn-unbounded` | 17.2 ± 1.69 | 168 ± 23.5 | 801 ± 81.0 | 17.27 ± 0.11 |
 
-- **Key insight:** On the 453 queries within the training cardinality range (`≤ 460.5M`), every model achieves a tight p95 of **15–20×**. The entire `scale` tail is driven by **systematic under-prediction on the 47 multi-way join fan-out queries (`> 460.5M`)**.
+- **Key insight:** On the 453 queries within the training cardinality range (`≤ 460.5M`), the core models (`mscn`, `mscn-stable`, `mscn-matched`, `attn-stable`) achieve a tight p95 of **15–19×**. The entire `scale` tail is driven by **systematic under-prediction on the 47 multi-way join fan-out queries (`> 460.5M`)**.
 - **Symmetric ceiling interaction (`attn-unbounded` vs. `mscn-unbounded`):** Neither unbounded model actually predicts above `train_max` (`460.5M`) — because per-set mean pooling is invariant to join count — **yet removing `sigmoid` helps `AttentionMSCN` substantially** (`>460.5M` p95 drops **911 → 801**, overall `scale` p95 **175 → 154**, `job-light` p95 **381 → 263**) by eliminating vanishing sigmoid gradients near the upper boundary. Conversely, removing `sigmoid` **hurts `MSCN`** (`>460.5M` p95 worsens **1,259 → 1,687**, overall `scale` p95 **167 → 250**), giving `attn-unbounded` a **2× advantage** over `mscn-unbounded` on `scale` 4-join queries (**670** vs. **1,312**).
 
 ### 6B. Diagnosing `job-light` 4-Join Failures
@@ -150,3 +150,16 @@ All 7 worst `job-light` queries for `attn-stable` are **4-join queries** — and
 1. **Size-preserving pooling (sum / log-sum-exp / explicit join-count feature):** Replace or augment `masked_mean` with sum pooling or a join-count embedding so the model can extrapolate multi-way join fan-out beyond 2 joins.
 2. **Schema-aware graph attention:** Bias attention masks by foreign-key join adjacency so cross-set attention only propagates selectivity along valid join edges, reducing spurious compounding on unseen 4-join templates.
 3. **Unbounded log-space regression + uncertainty gating:** Combine `attn-unbounded` with MC-dropout selective abstention (falling back to the DBMS optimizer on the top 10–20% most uncertain OOD queries).
+
+---
+
+## Known Limitations
+
+These affect how the results above should be read. None of them changes a number in the tables.
+
+1. **Sigmoid ceiling.** The sigmoid head cannot predict above the training maximum (460,456,073 rows). 47 of 500 `scale` queries and 5 of 70 `job-light` queries are above it, and the tail errors on 3 and 4 joins are dominated by them. `python -m lca.summarize` now prints the p95 inside and above the training range for every experiment. Inside the range the core models are close on `scale` (p95 15 to 19). On `job-light` queries inside the range, MSCN is better than attention (`mscn-stable` 50 vs `attn-stable` 79).
+2. **Dropout placement.** The rate is the same (0.1), but MSCN applies dropout at the end of each per-element encoder, while the attention model has none there and applies it inside the Transformer layer and the head. The accuracy comparison and especially the MC-dropout comparison compare architecture and noise placement together.
+3. **JOB-light is small.** 70 queries, 12 with four joins. Retraining the same seed on a different GPU moved its p95 by 31 to 59 percent (for example `attn-stable` seed 1: 505 to 319). Differences between models on JOB-light smaller than this are not findings, and `scale` (500 queries) is the more reliable workload.
+4. **Checkpoint selection.** The best epoch is chosen on a validation set with 0 to 2 joins, while the main claims concern 3 and 4 joins. The 200-epoch runs show the two can disagree. The `stable` recipe also changes several things at once, so its pieces are not isolated.
+5. **Figure 5.** The success example is the 4-join query with the largest MSCN to attention error ratio and the failure example is fixed to `job-light` q#58. Both are extreme cases, not typical ones. The figure needs `results/attn-stable/seed1.pt` (git-ignored), regenerated with `uv run python -m lca.run attn-stable --seeds 1 --force`.
+6. **End-to-end test.** `pg_hint_plan` can only set join estimates, so single-table estimates stay PostgreSQL's own. One seed, 69 queries (q59 timed out for every system).

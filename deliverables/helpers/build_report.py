@@ -60,7 +60,7 @@ html = html.replace("../../figures/", "figures/")
 html = re.sub(r"<style>.*?</style>", "<style>" + CSS + "</style>", html, flags=re.S)
 html = html.replace("<figure>", "<div class='fig'>").replace("</figure>", "</div>")
 html = html.replace("<figcaption>", "<p class='cap small'>").replace("</figcaption>", "</p>")
-html = html.replace("<body>", "<body><div id='footer' style='text-align:center; font-size:8pt; color:#5B616D;'>Team 14 · Draft · page <pdf:pagenumber/></div>")
+html = html.replace("<body>", "<body><div id='footer' style='text-align:center; font-size:8pt; color:#5B616D;'>Team 14, draft, page <pdf:pagenumber/></div>")
 
 
 def link_callback(uri, rel):

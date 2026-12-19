@@ -1,7 +1,9 @@
-"""True cardinality of every sub-plan, computed by PostgreSQL (the oracle column).
+"""True cardinality of every sub-plan, computed by PostgreSQL. This is the oracle column.
 
-    python -m lca.endtoend.truecards job-light [timeout_s]
-Resumable: results are merged into endtoend/out/truecards_<workload>.json.
+Usage: python -m lca.endtoend.truecards job-light 300
+
+The last argument is the timeout in seconds per sub-plan. The run is resumable. Results are merged
+into the truecards file of the workload under endtoend/out, and None marks a sub-plan that timed out.
 """
 import json
 import sys
