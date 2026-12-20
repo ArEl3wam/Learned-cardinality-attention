@@ -1,0 +1,1496 @@
+{
+  "protocol_version": 1,
+  "status": "FROZEN_PRE_REGISTRATION",
+  "created_utc": "2026-12-20T02:14:53.396601+00:00",
+  "git_at_freeze": {
+    "branch": "14-confirmation-benchmark",
+    "commit": "5dedf41da2fcad52244287df21db6b6b71c2993e",
+    "short_commit": "5dedf41"
+  },
+  "governance_rules": [
+    "No new model architectures, retraining, hyperparameter changes, or routing changes permitted.",
+    "All 51 unique neural checkpoint SHA-256 checksums and both sample fingerprints must be verified against this file before inference.",
+    "Estimator selection rules are frozen from prior development evaluation (E12b primary overall combined model; E12 primary attention combined model); zero post-hoc tuning on confirmation results.",
+    "Neither PostgreSQL EXPLAIN estimates nor any learned model predictions may be used to accept, reject, or select confirmation queries.",
+    "All ground-truth cardinalities must be exact (direct COUNT(*) or algebraically exact grouped star count); all rejections, timeouts, and fallbacks must be logged and archived.",
+    "Canonical duplicates against all 10 prior training, validation, development, and evaluation workloads must be excluded."
+  ],
+  "frozen_samples": {
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": "244e6fbf9245c38e7a2522e75b2631f82c40f48077decf0db600aa26f175a8d6"
+  },
+  "frozen_estimator_count": 21,
+  "frozen_checkpoint_count": 51,
+  "frozen_estimators": {
+    "E0_postgres": {
+      "label": "E0: PostgreSQL 16",
+      "family": "postgres",
+      "params": 0,
+      "deterministic": true,
+      "config": null,
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {}
+    },
+    "E1_mscn_stable": {
+      "label": "E1: MSCN-stable",
+      "family": "base",
+      "params": 657665,
+      "deterministic": false,
+      "config": {
+        "model": "mscn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": true,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "dropout": 0.1
+      },
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-stable/seed1.pt",
+          "sha256": "0d8f940c357e231879e03375d703a821c9d5a9ea09278603b3839673021e580e",
+          "bytes": 2637575,
+          "best_epoch": 97
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-stable/seed2.pt",
+          "sha256": "df2ed40f880fe56d0305ef8afc55c132ae3317070cfd78596bc0dbe0bbf3a98b",
+          "bytes": 2637575,
+          "best_epoch": 98
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-stable/seed3.pt",
+          "sha256": "01ca1b4f48830535e945061752444f3ad70561e2f53596410003b6850f444527",
+          "bytes": 2637575,
+          "best_epoch": 99
+        }
+      }
+    },
+    "E2_mscn_matched": {
+      "label": "E2: MSCN-matched",
+      "family": "base",
+      "params": 1192689,
+      "deterministic": false,
+      "config": {
+        "model": "mscn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 368,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": true,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "dropout": 0.1
+      },
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-matched/seed1.pt",
+          "sha256": "d41e8514b17b26cec166bf212d5738ce039593acf9cd3f32b2429f74bc5d3fa7",
+          "bytes": 4777671,
+          "best_epoch": 97
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-matched/seed2.pt",
+          "sha256": "a8d96c472b7ef25c3d3e65f185b27c48848f8c799ddd9019a861607c7f757748",
+          "bytes": 4777671,
+          "best_epoch": 98
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-matched/seed3.pt",
+          "sha256": "c59db18cf31401ea06814a15fc49b2f2b97ca98e0733f554121b916492f54602",
+          "bytes": 4777671,
+          "best_epoch": 98
+        }
+      }
+    },
+    "E3_attn_stable": {
+      "label": "E3: AttentionMSCN-stable",
+      "family": "base",
+      "params": 1185537,
+      "deterministic": false,
+      "config": {
+        "model": "attn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": true,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "layers": 1,
+        "heads": 4,
+        "dropout": 0.1,
+        "scope": "all",
+        "pool": "mean"
+      },
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/attn-stable/seed1.pt",
+          "sha256": "22bc90cd3003a862b0ceb470611a352f39b04a7cd2b91e6c9ae31eb697a8f308",
+          "bytes": 4752326,
+          "best_epoch": 99
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/attn-stable/seed2.pt",
+          "sha256": "3f199e5d0aa4047f950d85bc8a701bea41997ed37c89d19df8d2c7e76a16ffab",
+          "bytes": 4752326,
+          "best_epoch": 96
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/attn-stable/seed3.pt",
+          "sha256": "8bcad68f5eb9852915b52db6f750194243f75fd08b1a685bfaac99f4f682b0fe",
+          "bytes": 4752326,
+          "best_epoch": 96
+        }
+      }
+    },
+    "E3b_attn_unbounded": {
+      "label": "E3b: Attn-unbounded (ctrl)",
+      "family": "base",
+      "params": 1185537,
+      "deterministic": false,
+      "config": {
+        "model": "attn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": true,
+        "loss": "logmse",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "layers": 1,
+        "heads": 4,
+        "dropout": 0.1,
+        "scope": "all",
+        "pool": "mean",
+        "output_act": "none"
+      },
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/attn-unbounded/seed1.pt",
+          "sha256": "03f292cf010d250a72cd366814bdbacc27488f420c8b7b893efa877a6491a102",
+          "bytes": 4752326,
+          "best_epoch": 97
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/attn-unbounded/seed2.pt",
+          "sha256": "4c36386f5e5c4dda8a5fa7a179721f1efa8c4166d0c16cfc45be57d2185a8542",
+          "bytes": 4752326,
+          "best_epoch": 99
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/attn-unbounded/seed3.pt",
+          "sha256": "341dbb5fcf4da7e8cda9e8cc8a14b5ca9cff9dd13d92302978a0c79f9a60ad9e",
+          "bytes": 4752326,
+          "best_epoch": 99
+        }
+      }
+    },
+    "E4_stat_pairwise": {
+      "label": "E4: Statistical fanout",
+      "family": "stat",
+      "params": 0,
+      "deterministic": true,
+      "config": null,
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": "pairwise",
+      "checkpoints": {}
+    },
+    "E4b_stat_indep": {
+      "label": "E4b: Statistical indep (ctrl)",
+      "family": "stat",
+      "params": 0,
+      "deterministic": true,
+      "config": null,
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": "independence",
+      "checkpoints": {}
+    },
+    "E5_stat_hybrid": {
+      "label": "E5: Statistical hybrid",
+      "family": "hybrid",
+      "params": 1185537,
+      "deterministic": false,
+      "config": null,
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": "Use E4_stat_pairwise when num_joins >= 3 and no empty 1k bitmap; else E3_attn_stable.",
+      "stat_mode": null,
+      "checkpoints": {}
+    },
+    "E6_mscn_struct": {
+      "label": "E6: MSCN + structural",
+      "family": "struct",
+      "params": 680961,
+      "deterministic": false,
+      "config": {
+        "model": "mscn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": false,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "dropout": 0.1,
+        "structural_groups": [
+          "query_counts",
+          "query_sel",
+          "table_struct",
+          "pred_struct"
+        ]
+      },
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-struct/seed1.pt",
+          "sha256": "017ab6c66cb26246f880b6103bd1330420983024a79c0ebf1b83276e14232c04",
+          "bytes": 2732403,
+          "best_epoch": 90
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-struct/seed2.pt",
+          "sha256": "947dc3ef5255f35a07d481dcc209bb6248bae95570013ceb98e0a3a4467cfaed",
+          "bytes": 2732403,
+          "best_epoch": 90
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-struct/seed3.pt",
+          "sha256": "76e7cbfcfcd1698fbf8da4eff2acede18c42a616e6c05df4c07fa8df622f8292",
+          "bytes": 2732403,
+          "best_epoch": 95
+        }
+      }
+    },
+    "E6b_mscn_matched_struct": {
+      "label": "E6b: MSCN-M + structural (ctrl)",
+      "family": "struct",
+      "params": 1224049,
+      "deterministic": false,
+      "config": {
+        "model": "mscn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 368,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": false,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "dropout": 0.1,
+        "structural_groups": [
+          "query_counts",
+          "query_sel",
+          "table_struct",
+          "pred_struct"
+        ]
+      },
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-matched-struct/seed1.pt",
+          "sha256": "46459f85b1c4623be9c69b31e96d580136176d7a4ef25b2dd9e8f79927abc11c",
+          "bytes": 4904755,
+          "best_epoch": 97
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-matched-struct/seed2.pt",
+          "sha256": "a3ef9c7ed5aef1eb746f8809b4204cbbace852d4323e0e8838cd8fe7e03a2ffd",
+          "bytes": 4904755,
+          "best_epoch": 88
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-matched-struct/seed3.pt",
+          "sha256": "affc9e9f9d2169195674ed22b93654783bf59e44f66223bdbb7a7d36e2b73335",
+          "bytes": 4904755,
+          "best_epoch": 99
+        }
+      }
+    },
+    "E7_attn_struct": {
+      "label": "E7: Attn + structural",
+      "family": "struct",
+      "params": 1208833,
+      "deterministic": false,
+      "config": {
+        "model": "attn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": true,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "layers": 1,
+        "heads": 4,
+        "dropout": 0.1,
+        "scope": "all",
+        "pool": "mean",
+        "structural_groups": [
+          "query_counts",
+          "query_sel",
+          "table_struct",
+          "pred_struct"
+        ]
+      },
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/attn-struct/seed1.pt",
+          "sha256": "20fae8cf4f396314156fef38d7f7329f31e2b9b425e9730478a111d0323285a3",
+          "bytes": 4847154,
+          "best_epoch": 97
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/attn-struct/seed2.pt",
+          "sha256": "b453750c3ebde0405444649c8a7b25522b821d4576cd000789f944b9bf8b4d78",
+          "bytes": 4847154,
+          "best_epoch": 96
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/attn-struct/seed3.pt",
+          "sha256": "4a27131c6f57f302ad1cd7e02c064a3eec7a5df5f922127a7a04a72e6121697d",
+          "bytes": 4847154,
+          "best_epoch": 99
+        }
+      }
+    },
+    "E8_attn_adaptive": {
+      "label": "E8: Attn + adaptive",
+      "family": "adaptive",
+      "params": 1187585,
+      "deterministic": false,
+      "config": {
+        "model": "attn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": true,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "layers": 1,
+        "heads": 4,
+        "dropout": 0.1,
+        "scope": "all",
+        "pool": "mean",
+        "adaptive_threshold": 0,
+        "adaptive_max_tier": 100000
+      },
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/attn-adaptive/seed1.pt",
+          "sha256": "09ca60757ed71cbe3e54688bbdceda6e2ab7a9bca8baf24f6262a100077c6efc",
+          "bytes": 4761030,
+          "best_epoch": 94
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/attn-adaptive/seed2.pt",
+          "sha256": "e9ebb544daa7336fa4d1d795c9f00add9c1e483c8b58bfbd75c2c22d6e409895",
+          "bytes": 4761030,
+          "best_epoch": 97
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/attn-adaptive/seed3.pt",
+          "sha256": "6519e47757e2ce516ba18ffd8b4e67beb35a1c300852cbe99b2c529b18e68a11",
+          "bytes": 4761030,
+          "best_epoch": 97
+        }
+      }
+    },
+    "E8b_mscn_adaptive": {
+      "label": "E8b: MSCN + adaptive (ctrl)",
+      "family": "adaptive",
+      "params": 659713,
+      "deterministic": false,
+      "config": {
+        "model": "mscn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": false,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "dropout": 0.1,
+        "adaptive_threshold": 0,
+        "adaptive_max_tier": 100000
+      },
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-adaptive/seed1.pt",
+          "sha256": "5dabfa323ea1eeca5ec132e2c6cf8e569e6a346a25ef36b00d087fe75700bf06",
+          "bytes": 2646279,
+          "best_epoch": 99
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-adaptive/seed2.pt",
+          "sha256": "a1a9f5bd0e9e233f5ebecb6badf4e5adc538c6e26be80d7468fd4f19a4db1f7f",
+          "bytes": 2646279,
+          "best_epoch": 98
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-adaptive/seed3.pt",
+          "sha256": "060b40632fb8fe8a9b6fd17a432fdc2d9589dd1614be6a4440b19d604e9d1ac2",
+          "bytes": 2646279,
+          "best_epoch": 98
+        }
+      }
+    },
+    "E9_attn_relbias": {
+      "label": "E9: Relational Attn (bias)",
+      "family": "relational",
+      "params": 1185581,
+      "deterministic": false,
+      "config": {
+        "model": "attn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": true,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "layers": 1,
+        "heads": 4,
+        "dropout": 0.1,
+        "scope": "all",
+        "pool": "mean",
+        "rel_mode": "bias"
+      },
+      "combined_config": null,
+      "rel_mode": "bias",
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/attn-relbias/seed1.pt",
+          "sha256": "516d0383b68b08619c109a88febe8ec2d6d75d414bd253911146478179987763",
+          "bytes": 4753089,
+          "best_epoch": 95
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/attn-relbias/seed2.pt",
+          "sha256": "d68e84c56626e683783762a363f080ac68aca955b0fd3393b75a6ca8640c3ec1",
+          "bytes": 4753089,
+          "best_epoch": 96
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/attn-relbias/seed3.pt",
+          "sha256": "ebd03c443951d8b380ab2e33e688f70cebf8f92ea0fe78f0dab1cd50dd60b8ff",
+          "bytes": 4753089,
+          "best_epoch": 99
+        }
+      }
+    },
+    "E9b_attn_relmask": {
+      "label": "E9b: Relational Attn (mask ctrl)",
+      "family": "relational",
+      "params": 1185537,
+      "deterministic": false,
+      "config": {
+        "model": "attn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": true,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "layers": 1,
+        "heads": 4,
+        "dropout": 0.1,
+        "scope": "all",
+        "pool": "mean",
+        "rel_mode": "hard_mask"
+      },
+      "combined_config": null,
+      "rel_mode": "hard_mask",
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/attn-relmask/seed1.pt",
+          "sha256": "8c2528ede434ac885733ab2ce06f785d73472b89ceb120ebe351f54eebcfc210",
+          "bytes": 4752262,
+          "best_epoch": 97
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/attn-relmask/seed2.pt",
+          "sha256": "14daf01e0f8be462cb54bb49fdaf03acc90af64a7322baab315d450352391d86",
+          "bytes": 4752262,
+          "best_epoch": 98
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/attn-relmask/seed3.pt",
+          "sha256": "33b269c7b14539123e3caa141e763f02ec4759431d63848dad1cd7ae1857c359",
+          "bytes": 4752262,
+          "best_epoch": 99
+        }
+      }
+    },
+    "E10_mscn_residual": {
+      "label": "E10: MSCN + residual fanout",
+      "family": "residual",
+      "params": 667105,
+      "deterministic": false,
+      "config": {
+        "model": "mscn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": false,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "dropout": 0.1,
+        "residual_loss": "huber",
+        "huber_delta": 1.0,
+        "stat_context_mode": "full",
+        "empty_alpha": 0.5,
+        "output_act": "none"
+      },
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-residual/seed1.pt",
+          "sha256": "1a7d0f802f6a108cc8a162d1ccfa3c0bf47a56066b5c5f5f3bce9c80475f3278",
+          "bytes": 2677555,
+          "best_epoch": 99
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-residual/seed2.pt",
+          "sha256": "f3f4b0c16dd1b834fe7211bc094d5beb8acac76e61b64b9f43aa008398d90711",
+          "bytes": 2677555,
+          "best_epoch": 99
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-residual/seed3.pt",
+          "sha256": "4e202624126cbc34e7e163dc684ef074140e2b3160d59efe78c2b1650ef04751",
+          "bytes": 2677555,
+          "best_epoch": 90
+        }
+      }
+    },
+    "E10b_mscn_matched_residual": {
+      "label": "E10b: MSCN-M + residual (ctrl)",
+      "family": "residual",
+      "params": 1205713,
+      "deterministic": false,
+      "config": {
+        "model": "mscn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 368,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": false,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "dropout": 0.1,
+        "residual_loss": "huber",
+        "huber_delta": 1.0,
+        "stat_context_mode": "full",
+        "empty_alpha": 0.5,
+        "output_act": "none"
+      },
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-matched-residual/seed1.pt",
+          "sha256": "f76ac40637e65b1411f71d3986e1fea75620f48315526652cdd9b9f1a8eac64c",
+          "bytes": 4831987,
+          "best_epoch": 91
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-matched-residual/seed2.pt",
+          "sha256": "f1561be6f28ab24798f8cc6caf43b3ad55f0f401be0f3dbba7869edf7e6e4a52",
+          "bytes": 4831987,
+          "best_epoch": 99
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/mscn-matched-residual/seed3.pt",
+          "sha256": "2e77fce9882ef8ba06d48de30722ed788a58bfe0ca4ec3241ab1c11506770de8",
+          "bytes": 4831987,
+          "best_epoch": 94
+        }
+      }
+    },
+    "E11_attn_residual": {
+      "label": "E11: Attn + residual fanout",
+      "family": "residual",
+      "params": 1194977,
+      "deterministic": false,
+      "config": {
+        "model": "attn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": true,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "layers": 1,
+        "heads": 4,
+        "dropout": 0.1,
+        "scope": "all",
+        "pool": "mean",
+        "residual_loss": "huber",
+        "huber_delta": 1.0,
+        "stat_context_mode": "full",
+        "empty_alpha": 0.5,
+        "output_act": "none"
+      },
+      "combined_config": null,
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/attn-residual/seed1.pt",
+          "sha256": "0b4f309d18fdbd12cd83f44d6d3c4e932eb5282f907dd642872d9214ee046f82",
+          "bytes": 4792242,
+          "best_epoch": 90
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/attn-residual/seed2.pt",
+          "sha256": "548066ef00d051bf4d20efef76f8c96862dc6b7bce81a758ac4548aa1d4aeacf",
+          "bytes": 4792242,
+          "best_epoch": 92
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/attn-residual/seed3.pt",
+          "sha256": "706ebb59ba0387ef689982cc69e5c7315ea4d5c2306d4f70c2e5c9de3aeefb77",
+          "bytes": 4792242,
+          "best_epoch": 99
+        }
+      }
+    },
+    "E12_comb_attn": {
+      "label": "E12: Best Combined (Attn)",
+      "family": "combined",
+      "params": 1197025,
+      "deterministic": false,
+      "config": {
+        "model": "attn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": true,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "layers": 1,
+        "heads": 4,
+        "dropout": 0.1,
+        "scope": "all",
+        "pool": "mean",
+        "residual_loss": "huber",
+        "huber_delta": 1.0,
+        "output_act": "none"
+      },
+      "combined_config": {
+        "model": "attn",
+        "base_experiment": "attn-stable",
+        "use_structural_features": false,
+        "structural_groups": [
+          "table_struct",
+          "pred_struct"
+        ],
+        "use_pairwise_fanout": true,
+        "use_residual_learning": true,
+        "residual_loss": "huber",
+        "huber_delta": 1.0,
+        "stat_context_mode": "full",
+        "use_adaptive_sampling": true,
+        "adaptive_threshold": 0,
+        "adaptive_max_tier": 100000,
+        "use_relational_attention": false,
+        "rel_mode": "bias",
+        "empty_alpha": 0.5
+      },
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/comb-res-adapt/seed1.pt",
+          "sha256": "29ff074329b19442577e7baf50e390fa3f81cb060ab9338fd1a70b450c45e7b2",
+          "bytes": 4801202,
+          "best_epoch": 89
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/comb-res-adapt/seed2.pt",
+          "sha256": "d84bcb80d4aa8964419a50d13dd7bfbe80c6b98bd1020454386178c76fe95b48",
+          "bytes": 4801202,
+          "best_epoch": 91
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/comb-res-adapt/seed3.pt",
+          "sha256": "c16127a4c7f5e982d10e5d747a10ab5c26c9591bb678ef4f32e0ce35a2ab7331",
+          "bytes": 4801202,
+          "best_epoch": 97
+        }
+      }
+    },
+    "E12b_comb_mscn": {
+      "label": "E12b: Combined MSCN-M (ctrl)",
+      "family": "combined",
+      "params": 1208657,
+      "deterministic": false,
+      "config": {
+        "model": "mscn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 368,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": false,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "dropout": 0.1,
+        "residual_loss": "huber",
+        "huber_delta": 1.0,
+        "output_act": "none"
+      },
+      "combined_config": {
+        "model": "mscn",
+        "base_experiment": "mscn-matched",
+        "use_structural_features": false,
+        "structural_groups": [
+          "table_struct",
+          "pred_struct"
+        ],
+        "use_pairwise_fanout": true,
+        "use_residual_learning": true,
+        "residual_loss": "huber",
+        "huber_delta": 1.0,
+        "stat_context_mode": "full",
+        "use_adaptive_sampling": true,
+        "adaptive_threshold": 0,
+        "adaptive_max_tier": 100000,
+        "use_relational_attention": false,
+        "rel_mode": "bias",
+        "empty_alpha": 0.5
+      },
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/comb-mscn-res-adapt/seed1.pt",
+          "sha256": "51313dfd2ec716e434448db9419485b6013a619152a346c5e14905fde8ef9742",
+          "bytes": 4844531,
+          "best_epoch": 94
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/comb-mscn-res-adapt/seed2.pt",
+          "sha256": "3a833b328bcd65b068cfedefc4713fb27e36b556e183f2113f0f2baaf214c33b",
+          "bytes": 4844531,
+          "best_epoch": 99
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/comb-mscn-res-adapt/seed3.pt",
+          "sha256": "c4f815c13f67b333fd1fda5daa2a8ab6a74f5d4605df3e848003d530125c5632",
+          "bytes": 4844531,
+          "best_epoch": 95
+        }
+      }
+    },
+    "E12c_comb_all5": {
+      "label": "E12c: Combined All-5 (ctrl)",
+      "family": "combined",
+      "params": 1199117,
+      "deterministic": false,
+      "config": {
+        "model": "attn",
+        "queries": 100000,
+        "epochs": 100,
+        "batch": 1024,
+        "hid": 256,
+        "lr": 0.001,
+        "lr_schedule": "cosine",
+        "clip": 1.0,
+        "warmup": 5,
+        "shuffle": true,
+        "best_val": true,
+        "save_ckpt": true,
+        "loss": "qerror",
+        "tail_frac": 0.1,
+        "tail_weight": 1.0,
+        "no_bitmaps": false,
+        "mc_samples": 0,
+        "layers": 1,
+        "heads": 4,
+        "dropout": 0.1,
+        "scope": "all",
+        "pool": "mean",
+        "residual_loss": "huber",
+        "huber_delta": 1.0,
+        "output_act": "none"
+      },
+      "combined_config": {
+        "model": "attn",
+        "base_experiment": "attn-stable",
+        "use_structural_features": true,
+        "structural_groups": [
+          "table_struct",
+          "pred_struct"
+        ],
+        "use_pairwise_fanout": true,
+        "use_residual_learning": true,
+        "residual_loss": "huber",
+        "huber_delta": 1.0,
+        "stat_context_mode": "full",
+        "use_adaptive_sampling": true,
+        "adaptive_threshold": 0,
+        "adaptive_max_tier": 100000,
+        "use_relational_attention": true,
+        "rel_mode": "bias",
+        "empty_alpha": 0.5
+      },
+      "rel_mode": null,
+      "structural_groups": null,
+      "residual_loss": null,
+      "routing_rule": null,
+      "stat_mode": null,
+      "checkpoints": {
+        "1": {
+          "relpath": "db_artifacts/research_models/seed42/comb-all-5/seed1.pt",
+          "sha256": "fc1ec111d69dea6784ae759e38ba7bf4bab6c34073463996f25b7487fdfa687f",
+          "bytes": 4810093,
+          "best_epoch": 95
+        },
+        "2": {
+          "relpath": "db_artifacts/research_models/seed42/comb-all-5/seed2.pt",
+          "sha256": "520531890004b09e93c642dd9f7693c8667b06f1df7bfb8788c4a669dd8a96ed",
+          "bytes": 4810093,
+          "best_epoch": 99
+        },
+        "3": {
+          "relpath": "db_artifacts/research_models/seed42/comb-all-5/seed3.pt",
+          "sha256": "74910ae44429c970726d8fb5fd664327adcd965533d06efbdf44c48be81c1f21",
+          "bytes": 4810093,
+          "best_epoch": 96
+        }
+      }
+    }
+  },
+  "focus_estimators": [
+    "E0_postgres",
+    "E1_mscn_stable",
+    "E2_mscn_matched",
+    "E3_attn_stable",
+    "E4_stat_pairwise",
+    "E5_stat_hybrid",
+    "E10b_mscn_matched_residual",
+    "E11_attn_residual",
+    "E12_comb_attn",
+    "E12b_comb_mscn",
+    "E12c_comb_all5"
+  ],
+  "workload_specification": {
+    "confirmation_pos": {
+      "target_total": 2500,
+      "per_join_count": 500,
+      "join_counts": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "random_seed": 202614,
+      "direct_timeout_ms": 800,
+      "grouped_timeout_ms": 60000
+    },
+    "confirmation_zero": {
+      "target_total": 250,
+      "per_join_target": 50,
+      "join_counts": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "random_seed": 202714,
+      "direct_timeout_ms": 800,
+      "grouped_timeout_ms": 30000
+    },
+    "excluded_prior_workloads": [
+      "train_90k (data/train.csv[0:90000])",
+      "val_10k (data/train.csv[90000:100000])",
+      "synthetic",
+      "scale",
+      "job-light",
+      "legacy_unseen",
+      "independent_dev",
+      "independent_dev_zero",
+      "independent_test",
+      "independent_test_zero"
+    ],
+    "prior_workload_fingerprints": {
+      "synthetic": "8d663893a70eac4048729eb68b314cba87e8c5a0df1d4c470dbfd3e3025cfd8b",
+      "scale": "da2f2536c3ea034d3a893f7ec191bfca8429c030d32541ecb28a87b9adfa6ae3",
+      "job-light": "9a01a1a5b3c7fbf0a108a1ec4117bf6a1e816208b91d9f19eb6e9084bf03abd7",
+      "legacy_unseen": "69ee4f2dbb0ff0a8fe90129fe7084ab2a8a46f31d6e6f2f107eccce41d1c415d",
+      "independent_dev": "928990cb81c4cdd195fa0927aea243184c28405c8f9a3f413341fc1c0978ad0e",
+      "independent_dev_zero": "cc28f2f5bb97c19ead547f29f337c493f68c1b792cdb68bf05511f11cb23db2f",
+      "independent_test": "d759a46951a942fce37fa2694d1156a599cc331cefe61fb726e4d565f0600756",
+      "independent_test_zero": "24629deb4c17656ff8ac45ecbec87f9464ae718f0876c5ed29dc9dc6b91965c8"
+    }
+  },
+  "statistical_protocol": {
+    "unit_of_observation": "query",
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "seed_aggregation": "mean across seeds of per-seed slice metrics; sample std (ddof=1)",
+    "paired_bootstrap_resamples": 10000,
+    "paired_permutations": 10000,
+    "random_seed": 42,
+    "alpha": 0.05,
+    "multiple_comparison_correction": "Holm-Bonferroni across the 7 global primary endpoints (H1, H2, H3-empty, H3-zero, H4, H5, H6) AND separately within each hypothesis's full test family.",
+    "train_max_cardinality": 460456073
+  },
+  "hypotheses": {
+    "H1": {
+      "question": "Does attention outperform parameter-matched MSCN?",
+      "primary_test": "E3_attn_stable__vs__E2_mscn_matched__all_positive",
+      "primary_metric": "geo_mean",
+      "directional_expectation_for_support": "ratio < 1.0 (attention achieves lower Q-error than parameter-matched MSCN)",
+      "tests": [
+        {
+          "name": "E3_attn_stable__vs__E2_mscn_matched__all_positive",
+          "model_a": "E3_attn_stable",
+          "model_b": "E2_mscn_matched",
+          "slice": "all_positive",
+          "primary_metric": "geo_mean",
+          "is_primary": true
+        },
+        {
+          "name": "E11_attn_residual__vs__E10b_mscn_matched_residual__all_positive",
+          "model_a": "E11_attn_residual",
+          "model_b": "E10b_mscn_matched_residual",
+          "slice": "all_positive",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12_comb_attn__vs__E12b_comb_mscn__all_positive",
+          "model_a": "E12_comb_attn",
+          "model_b": "E12b_comb_mscn",
+          "slice": "all_positive",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E3_attn_stable__vs__E1_mscn_stable__all_positive",
+          "model_a": "E3_attn_stable",
+          "model_b": "E1_mscn_stable",
+          "slice": "all_positive",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        }
+      ]
+    },
+    "H2": {
+      "question": "Does statistical fanout with residual learning improve generalization beyond the training cardinality range (>460,456,073)?",
+      "primary_test": "E11_attn_residual__vs__E3_attn_stable__beyond_train_max",
+      "primary_metric": "geo_mean",
+      "directional_expectation_for_support": "ratio < 1.0 (residual learning anchored on statistical fanout reduces Q-error beyond train_max)",
+      "tests": [
+        {
+          "name": "E11_attn_residual__vs__E3_attn_stable__beyond_train_max",
+          "model_a": "E11_attn_residual",
+          "model_b": "E3_attn_stable",
+          "slice": "beyond_train_max",
+          "primary_metric": "geo_mean",
+          "is_primary": true
+        },
+        {
+          "name": "E10b_mscn_matched_residual__vs__E2_mscn_matched__beyond_train_max",
+          "model_a": "E10b_mscn_matched_residual",
+          "model_b": "E2_mscn_matched",
+          "slice": "beyond_train_max",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12b_comb_mscn__vs__E2_mscn_matched__beyond_train_max",
+          "model_a": "E12b_comb_mscn",
+          "model_b": "E2_mscn_matched",
+          "slice": "beyond_train_max",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12_comb_attn__vs__E3_attn_stable__beyond_train_max",
+          "model_a": "E12_comb_attn",
+          "model_b": "E3_attn_stable",
+          "slice": "beyond_train_max",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12b_comb_mscn__vs__E4_stat_pairwise__beyond_train_max",
+          "model_a": "E12b_comb_mscn",
+          "model_b": "E4_stat_pairwise",
+          "slice": "beyond_train_max",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12b_comb_mscn__vs__E5_stat_hybrid__beyond_train_max",
+          "model_a": "E12b_comb_mscn",
+          "model_b": "E5_stat_hybrid",
+          "slice": "beyond_train_max",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12b_comb_mscn__vs__E0_postgres__beyond_train_max",
+          "model_a": "E12b_comb_mscn",
+          "model_b": "E0_postgres",
+          "slice": "beyond_train_max",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        }
+      ]
+    },
+    "H3": {
+      "question": "Does adaptive sampling improve empty-bitmap and zero-cardinality performance?",
+      "primary_test": "E8_attn_adaptive__vs__E3_attn_stable__empty_1k_bitmap",
+      "co_primary_test": "E8_attn_adaptive__vs__E3_attn_stable__zero_cardinality_shifted",
+      "primary_metric": "geo_mean",
+      "directional_expectation_for_support": "ratio < 1.0 (adaptive sampling reduces Q-error on empty-1k-bitmap positive queries and shifted Q-error on zero-cardinality queries)",
+      "tests": [
+        {
+          "name": "E8_attn_adaptive__vs__E3_attn_stable__empty_1k_bitmap",
+          "model_a": "E8_attn_adaptive",
+          "model_b": "E3_attn_stable",
+          "slice": "empty_1k_bitmap",
+          "primary_metric": "geo_mean",
+          "is_primary": true
+        },
+        {
+          "name": "E8_attn_adaptive__vs__E3_attn_stable__zero_cardinality_shifted",
+          "model_a": "E8_attn_adaptive",
+          "model_b": "E3_attn_stable",
+          "slice": "zero_cardinality_shifted",
+          "primary_metric": "geo_mean",
+          "is_primary": true
+        },
+        {
+          "name": "E12_comb_attn__vs__E11_attn_residual__empty_1k_bitmap",
+          "model_a": "E12_comb_attn",
+          "model_b": "E11_attn_residual",
+          "slice": "empty_1k_bitmap",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12_comb_attn__vs__E11_attn_residual__zero_cardinality_shifted",
+          "model_a": "E12_comb_attn",
+          "model_b": "E11_attn_residual",
+          "slice": "zero_cardinality_shifted",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12b_comb_mscn__vs__E10b_mscn_matched_residual__empty_1k_bitmap",
+          "model_a": "E12b_comb_mscn",
+          "model_b": "E10b_mscn_matched_residual",
+          "slice": "empty_1k_bitmap",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12b_comb_mscn__vs__E10b_mscn_matched_residual__zero_cardinality_shifted",
+          "model_a": "E12b_comb_mscn",
+          "model_b": "E10b_mscn_matched_residual",
+          "slice": "zero_cardinality_shifted",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12b_comb_mscn__vs__E0_postgres__zero_cardinality_shifted",
+          "model_a": "E12b_comb_mscn",
+          "model_b": "E0_postgres",
+          "slice": "zero_cardinality_shifted",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        }
+      ]
+    },
+    "H4": {
+      "question": "Does combined MSCN (E12b) outperform combined Attention (E12) overall?",
+      "primary_test": "E12b_comb_mscn__vs__E12_comb_attn__all_positive",
+      "primary_metric": "geo_mean",
+      "directional_expectation_for_support": "ratio < 1.0 (E12b achieves lower overall Q-error than E12)",
+      "tests": [
+        {
+          "name": "E12b_comb_mscn__vs__E12_comb_attn__all_positive",
+          "model_a": "E12b_comb_mscn",
+          "model_b": "E12_comb_attn",
+          "slice": "all_positive",
+          "primary_metric": "geo_mean",
+          "is_primary": true
+        },
+        {
+          "name": "E12b_comb_mscn__vs__E0_postgres__all_positive",
+          "model_a": "E12b_comb_mscn",
+          "model_b": "E0_postgres",
+          "slice": "all_positive",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12_comb_attn__vs__E0_postgres__all_positive",
+          "model_a": "E12_comb_attn",
+          "model_b": "E0_postgres",
+          "slice": "all_positive",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12b_comb_mscn__vs__E5_stat_hybrid__all_positive",
+          "model_a": "E12b_comb_mscn",
+          "model_b": "E5_stat_hybrid",
+          "slice": "all_positive",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12b_comb_mscn__vs__E10b_mscn_matched_residual__all_positive",
+          "model_a": "E12b_comb_mscn",
+          "model_b": "E10b_mscn_matched_residual",
+          "slice": "all_positive",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        }
+      ]
+    },
+    "H5": {
+      "question": "Does combined Attention (E12) achieve better P95 Q-error specifically on three-join and four-join queries?",
+      "primary_test": "E12_comb_attn__vs__E12b_comb_mscn__joins_3_and_4",
+      "primary_metric": "p95",
+      "directional_expectation_for_support": "ratio < 1.0 on P95 (E12 achieves lower P95 Q-error than E12b on 3-join and 4-join queries)",
+      "tests": [
+        {
+          "name": "E12_comb_attn__vs__E12b_comb_mscn__joins_3_and_4",
+          "model_a": "E12_comb_attn",
+          "model_b": "E12b_comb_mscn",
+          "slice": "joins_3_and_4",
+          "primary_metric": "p95",
+          "is_primary": true
+        },
+        {
+          "name": "E12_comb_attn__vs__E12b_comb_mscn__joins_3",
+          "model_a": "E12_comb_attn",
+          "model_b": "E12b_comb_mscn",
+          "slice": "joins_3",
+          "primary_metric": "p95",
+          "is_primary": false
+        },
+        {
+          "name": "E12_comb_attn__vs__E12b_comb_mscn__joins_4",
+          "model_a": "E12_comb_attn",
+          "model_b": "E12b_comb_mscn",
+          "slice": "joins_4",
+          "primary_metric": "p95",
+          "is_primary": false
+        }
+      ]
+    },
+    "H6": {
+      "question": "Does combining all enhancements (E12c) provide measurable benefits over the simpler combined architectures (E12, E12b)?",
+      "primary_test": "E12c_comb_all5__vs__E12b_comb_mscn__all_positive",
+      "primary_metric": "geo_mean",
+      "directional_expectation_for_support": "ratio < 1.0 (E12c achieves lower Q-error than E12b or E12)",
+      "tests": [
+        {
+          "name": "E12c_comb_all5__vs__E12b_comb_mscn__all_positive",
+          "model_a": "E12c_comb_all5",
+          "model_b": "E12b_comb_mscn",
+          "slice": "all_positive",
+          "primary_metric": "geo_mean",
+          "is_primary": true
+        },
+        {
+          "name": "E12c_comb_all5__vs__E12_comb_attn__all_positive",
+          "model_a": "E12c_comb_all5",
+          "model_b": "E12_comb_attn",
+          "slice": "all_positive",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12c_comb_all5__vs__E12b_comb_mscn__joins_3_and_4",
+          "model_a": "E12c_comb_all5",
+          "model_b": "E12b_comb_mscn",
+          "slice": "joins_3_and_4",
+          "primary_metric": "p95",
+          "is_primary": false
+        },
+        {
+          "name": "E12c_comb_all5__vs__E12_comb_attn__joins_3_and_4",
+          "model_a": "E12c_comb_all5",
+          "model_b": "E12_comb_attn",
+          "slice": "joins_3_and_4",
+          "primary_metric": "p95",
+          "is_primary": false
+        },
+        {
+          "name": "E12c_comb_all5__vs__E12b_comb_mscn__beyond_train_max",
+          "model_a": "E12c_comb_all5",
+          "model_b": "E12b_comb_mscn",
+          "slice": "beyond_train_max",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        },
+        {
+          "name": "E12c_comb_all5__vs__E12b_comb_mscn__zero_cardinality_shifted",
+          "model_a": "E12c_comb_all5",
+          "model_b": "E12b_comb_mscn",
+          "slice": "zero_cardinality_shifted",
+          "primary_metric": "geo_mean",
+          "is_primary": false
+        }
+      ]
+    }
+  }
+}

@@ -384,7 +384,9 @@ def verify_all(
 
     # Optionally include Branch 14 confirmation workloads if present and requested (or part of workloads_metadata)
     conf_dir = artifacts_dir / "confirmation"
-    conf_pub_path = conf_dir / "confirmation_published_summaries.json"
+    conf_pub_path = conf_dir / "confirmation_published_summaries.json.gz"
+    if not conf_pub_path.exists():
+        conf_pub_path = conf_dir / "confirmation_published_summaries.json"
 
     loaded_preds_cache: dict[str, tuple[list[dict[str, Any]], dict[str, dict[int, np.ndarray]]]] = {}
 
@@ -723,7 +725,11 @@ def _verify_confirmation_suite(
     discrepancies: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """Verify Branch 14 fresh confirmation workloads, predictions, and H1-H6 hypothesis tests."""
-    cpub = json.loads(conf_pub_path.read_text(encoding="utf-8"))
+    cpub = (
+        _load_gzip_json(conf_pub_path)
+        if conf_pub_path.suffix == ".gz"
+        else json.loads(conf_pub_path.read_text(encoding="utf-8"))
+    )
     cmeta = json.loads((artifacts_dir / "confirmation" / "confirmation_metadata.json").read_text(encoding="utf-8"))
     metric_checks = 0
     paired_checks = 0
