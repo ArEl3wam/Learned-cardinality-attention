@@ -24,10 +24,10 @@ All ratios are `Model A / Model B` (`ratio < 1.0` favors `Model A`). Confidence 
 | **H3a** | Does adaptive sampling improve empty-1k-bitmap positive queries? | `E8_attn_adaptive` vs `E3_attn_stable` | `empty_1k_bitmap` (`662`) | `geo_mean` | `4.769` | `6.752` | `0.7064 [0.6518, 0.7648]` | `0.0001` | **`0.0007`** | `-0.331` | **STRONGLY CONFIRMED** *(`29.4%` Geo reduction; `60.3%` P95 reduction)* |
 | **H3b** | Does adaptive sampling improve zero-cardinality queries? | `E8_attn_adaptive` vs `E3_attn_stable` | `zero_cardinality_shifted` (`250`) | `geo_mean` | `3.524` | `18.428` | `0.1912 [0.1493, 0.2433]` | `0.0001` | **`0.0007`** | `-0.841` | **STRONGLY CONFIRMED** *(`5.23×` shifted Geo reduction; `71.4×` shifted P95 reduction)* |
 | **H4** | Does Combined MSCN (`E12b`) outperform Combined Attention (`E12`) overall? | `E12b_comb_mscn` vs `E12_comb_attn` | `all_positive` (`2,500`) | `geo_mean` | `3.295` | `3.393` | `0.9709 [0.9564, 0.9858]` | `0.0005` | **`0.0015`** | `-0.075` | **CONFIRMED** *(`E12b` better on Geo `p_Holm=0.0015` and P95 `49.74` vs `60.96`, `p=0.0002`)* |
-| **H5** | Does Combined Attention (`E12`) achieve better P95 Q-error on 3-join & 4-join queries? | `E12_comb_attn` vs `E12b_comb_mscn` | `joins_3_and_4` (`1,000`) | `p95` | `115.062` | `93.691` | `1.2281 [1.0536, 1.4083]` | `0.0005` | **`0.0015`** | `+0.185` | **CONTRADICTED (REVERSED)** *(`E12b` significantly beats `E12` on 3+4-join P95 by `22.8%`)* |
-| **H6** | Does combining all enhancements (`E12c`) beat simpler combined models (`E12b`, `E12`)? | `E12c_comb_all5` vs `E12b_comb_mscn` | `all_positive` (`2,500`) | `geo_mean` | `3.574` | `3.295` | `1.0848 [1.0663, 1.1031]` | `0.0001` | **`0.0007`** | `+0.184` | **CONTRADICTED** *(`E12c` is significantly worse than both `E12b` and `E12` across all slices)* |
+| **H5** | Does Combined Attention (`E12`) achieve better P95 Q-error on 3-join & 4-join queries? | `E12_comb_attn` vs `E12b_comb_mscn` | `joins_3_and_4` (`1,000`) | `p95` | `115.062` | `93.691` | `1.2281 [1.0536, 1.4083]` | `0.0005` | **`0.0015`** | `+0.185` | **CONTRADICTED** *(pooled 3+4-join & 4-join P95 favor `E12b`; 3-join alone inconclusive, `p=0.272`)* |
+| **H6** | Does combining all enhancements (`E12c`) beat simpler combined models (`E12b`, `E12`)? | `E12c_comb_all5` vs `E12b_comb_mscn` | `all_positive` (`2,500`) | `geo_mean` | `3.574` | `3.295` | `1.0848 [1.0663, 1.1031]` | `0.0001` | **`0.0007`** | `+0.184` | **CONTRADICTED** *(`E12c` underperforms both `E12b` and `E12` across all tested slices)* |
 
-**Headline Scientific Outcome:** The confirmation benchmark cleanly confirms **H2, H3, and H4**, rejects **H1 and H6**, and **decisively refutes H5** — demonstrating that the earlier Branch `09` point-estimate claim of an `E12` P95 advantage on 3-join and 4-join queries (`n=200` per bin on `independent_test`) was small-sample noise that **reverses** (`p_Holm = 0.0015`) when evaluated on a 2.5× larger fresh confirmation sample (`n=500` per join bin, `n=1,000` pooled).
+**Headline Scientific Outcome:** The confirmation benchmark supports **H2, H3, and H4**, does not support **H1**, and contradicts **H5 and H6**. On the 2.5× larger fresh confirmation sample (`n = 500` per join bin, `n = 1,000` pooled), the earlier Branch `09` point-estimate advantage for `E12` on 3-join and 4-join P95 (`n = 200` per bin on `independent_test`) is not reproduced: pooled 3+4-join P95 (`p_Holm = 0.0015`) and 4-join P95 (`p = 0.0003`) statistically favor `E12b`, while the 3-join P95 comparison alone (`37.46` vs `30.45`, `p = 0.272`) remains statistically inconclusive.
 
 ---
 
@@ -46,22 +46,22 @@ Neither PostgreSQL `EXPLAIN` estimates nor any learned model predictions were qu
 | Property | `confirmation_pos` | `confirmation_zero` | Reference: `independent_test` |
 |---|---:|---:|---:|
 | Accepted queries | `2,500` (`500` per join `0..4`) | `250` (`50` per join `0..4`) | `1,000` (`200` per join `0..4`) |
-| Generator random seed | `202614` | `202714` | `20260410` |
+| Generator random seed | `202614` | `202714` | `202602` *(zero split: `202702`)* |
 | SHA-256 workload fingerprint | `144a6c91104565fc...952b8fcd` | `adacac6382b14997...ab4754c156` | `d759a46951a942fc...f0600756` |
 | Prior canonical signatures excluded | `106,857` (all 10 prior workloads) | `106,857 + 2,500` (`confirmation_pos`) | `train_90k + val_10k + dev` |
 | Canonical overlap with any prior workload | **`0`** | **`0`** | `0` |
 | Empty 1k bitmap queries | `662` (`26.5%`) | `248` (`99.2%`) | `243` (`24.3%`) |
 | Beyond `train_max` (`>460,456,073`) | `317` (`12.7%`: `99` 3-join, `218` 4-join) | `0` | `135` (`13.5%`: `42` 3-join, `93` 4-join) |
 | Median / P95 / Max actual cardinality | `506,382` / `8.24B` / `672.31B` | `0` / `0` / `0` | `551,046` / `8.58B` / `672.31B` |
-| Exact ground-truth: `direct_count_star` | `1,721` (`68.8%`) | `250` (`100.0%`) | `666` (`66.6%`) |
-| Exact ground-truth: `exact_grouped_star_count` (fallback after `800 ms` direct timeout) | `779` (`31.2%`) | `0` (`0.0%`) | `334` (`33.4%`) |
+| Exact ground-truth: `direct_count_star` | `1,721` (`68.8%`) | `250` (`100.0%`) | `679` (`67.9%`) |
+| Exact ground-truth: `exact_grouped_star_count` (fallback after `800 ms` direct timeout) | `779` (`31.2%`) | `0` (`0.0%`) | `321` (`32.1%`) |
 | Generation wall time (live IMDb PG 16.8) | `3,112.6 s` (`50.7s + 410.0s + 554.7s + 943.6s + 1153.6s` for joins `0..4`) | `8.5 s` (`350` attempts) | — |
 
 #### Complete Rejection Accounting (Archived in `confirmation_*_rejections.json.gz`)
 - **`confirmation_pos` (`4,784` total attempts → `2,500` accepted, `2,284` rejected):**
   - `overlap_existing_dataset`: `1,319` candidates canonically matched one of the `106,857` prior queries (excluded before evaluation).
   - `zero_cardinality_in_positive_split`: `945` candidates returned exact `COUNT(*) = 0` and were rejected from the positive split.
-  - `timeout`: `20` candidates (`0.42%` of attempts) exceeded both the `800 ms` direct timeout and `60,000 ms` exact grouped star-count timeout and were logged in `confirmation_pos_rejections.json.gz`.
+  - `timeout`: `20` candidates (`0.42%` of attempts) — **all 20 were single-table (`0`-join) `cast_info` queries** that exceeded the `800 ms` direct `COUNT(*)` timeout (`Direct COUNT(*) exceeded 800 ms (not a star join).`). Because the grouped star-join fallback (`exact_grouped_star_count`) applies only to multi-table star joins (`num_joins >= 1`), it was inapplicable to these single-table queries. Zero multi-table star-join candidates timed out on the `60,000 ms` grouped fallback. All 20 rejections are logged in `confirmation_pos_rejections.json.gz`.
   - `sql_error` / `implementation_error` / `unsupported_sql`: `0`.
 - **`confirmation_zero` (`350` total attempts → `250` accepted, `100` rejected):**
   - `duplicate_or_overlap`: `83` candidates matched prior workloads or earlier zero queries.
@@ -174,30 +174,33 @@ All neural/hybrid models are evaluated across frozen seeds `{1, 2, 3}` (mean ± 
 
 ### H5 — Does Combined Attention (`E12`) achieve better P95 Q-error specifically on 3-join & 4-join queries?
 - **Primary (`E12` vs `E12b`, `joins_3_and_4`, `n=1,000`):** P95 `115.062` vs `93.691`, ratio **`1.2281 [1.0536, 1.4083]`**, `p = 0.0005`, `p_Holm (global) = 0.0015`, `d_z = +0.185` (favoring `E12b`, win rate for `E12` only `40.4%`); Geo-Mean `11.608` vs `10.540` (`ratio = 1.1013 [1.0664, 1.1390]`, `p = 0.0001`).
-- **Separate 3-join (`n=500`):** P95 `37.459` vs `30.453`, ratio `1.2301 [0.8717, 1.6852]`, `p = 0.2718`; Geo-Mean `4.894` vs `4.739`, ratio `1.0327 [0.9944, 1.0723]`, `p = 0.1006`.
+- **Separate 3-join (`n=500`):** P95 `37.459` vs `30.453`, ratio `1.2301 [0.8717, 1.6852]`, `p = 0.2718`, `p_Holm (H5) = 0.2718`; Geo-Mean `4.894` vs `4.739`, ratio `1.0327 [0.9944, 1.0723]`, `p = 0.1006`. **The 3-join comparison alone remains statistically inconclusive.**
 - **Separate 4-join (`n=500`):** P95 `201.879` vs `130.960`, ratio **`1.5415 [1.1386, 2.1858]`**, `p = 0.0003`, `p_Holm (H5) = 0.0009`; Geo-Mean `27.546` vs `23.456`, ratio **`1.1744 [1.1158, 1.2365]`**, `p = 0.0001`, `d_z = +0.273`.
-- **Conclusion:** **H5 is decisively contradicted and reversed.** Not only does `E12` fail to outperform `E12b` on 3–4 join P95, `E12b` significantly beats `E12` on both pooled 3+4-join P95 (`p_Holm = 0.0015`) and standalone 4-join P95 (`p_Holm = 0.0009`).
+- **Conclusion:** **H5 is contradicted.** `E12` does not achieve better P95 Q-error than `E12b` on 3-join and 4-join queries: the 3-join P95 comparison alone is statistically inconclusive (`p = 0.272`), whereas both the standalone 4-join (`p_Holm = 0.0009`) and pooled 3+4-join (`p_Holm = 0.0015`) P95 comparisons statistically favor `E12b`.
 
 ### H6 — Does combining all enhancements (`E12c`) provide measurable benefits over simpler combined architectures (`E12b`, `E12`)?
-- **Primary (`E12c` vs `E12b`, `all_positive`, `n=2,500`):** Geo-Mean `3.574` vs `3.295`, ratio `1.0848 [1.0663, 1.1031]`, `p = 0.0001`, `p_Holm (global) = 0.0007`, `d_z = +0.184`; P95 `74.70` vs `49.74` (`ratio = 1.5018`, **50.2% worse**).
-- **Every secondary slice:** `E12c` is significantly worse than `E12` overall (`Geo ratio = 1.0532`, `P95 ratio = 1.2253`, `p_Holm = 0.0006`), worse than both `E12b` and `E12` on `joins_3_and_4` (`P95 141.86` vs `93.69` / `115.06`, `p_Holm = 0.0006`), worse on `beyond_train_max` (`Geo 23.22` vs `19.30`, `p_Holm = 0.0006`), and worse on `zero_cardinality_shifted` (`Geo 4.60` vs `4.00`, `p_Holm = 0.0079`).
-- **Conclusion:** **H6 is strongly contradicted.** Adding structural + relational attention features onto the 3-pillar combined architecture strictly degrades accuracy across every evaluated regime.
+- **Primary (`E12c` vs `E12b`, `all_positive`, `n=2,500`):** Geo-Mean `3.574` vs `3.295`, ratio `1.0848 [1.0663, 1.1031]`, `p = 0.0001`, `p_Holm (global) = 0.0007`, `d_z = +0.184`; P95 `74.70` vs `49.74` (`ratio = 1.5018`, `50.2%` higher).
+- **Every secondary slice:** `E12c` underperforms `E12` overall (`Geo ratio = 1.0532`, `P95 ratio = 1.2253`, `p_Holm = 0.0006`), underperforms both `E12b` and `E12` on `joins_3_and_4` (`P95 141.86` vs `93.69` / `115.06`, `p_Holm = 0.0006`), underperforms on `beyond_train_max` (`Geo 23.22` vs `19.30`, `p_Holm = 0.0006`), and underperforms on `zero_cardinality_shifted` (`Geo 4.60` vs `4.00`, `p_Holm = 0.0079`).
+- **Conclusion:** **H6 is contradicted.** Adding structural and relational attention features onto the 3-pillar combined architecture yields higher Q-error across every evaluated regime.
 
 ---
 
 ## 6. Explicit Investigation of Contradictions & Shifts vs. Prior Findings
 
-### 6.1 Reversal of H5 (`E12` vs `E12b` on 3-Join and 4-Join P95)
-On Branch `09`'s `independent_test` (`n = 200` queries per join bin), `E12` exhibited slightly lower point-estimate P95 on 3-join (`30.3` vs `32.4`) and 4-join (`184.4` vs `215.4`), which Branch `09` informally highlighted as a niche advantage for attention. Branch `10`'s corrected statistical audit revealed that neither difference was statistically significant (`p = 0.633` and `p = 0.393`, `p_Holm = 1.000`), while `E12b` already beat `E12` on 4-join Geo-Mean (`p_Holm = 0.0004`).
+### 6.1 Non-Replication of H5 (`E12` vs `E12b` on 3-Join and 4-Join P95)
+On Branch `09`'s `independent_test` (`n = 200` queries per join bin), `E12` exhibited slightly lower point-estimate P95 on 3-join (`30.3` vs `32.4`) and 4-join (`184.4` vs `215.4`), which Branch `09` informally highlighted as a potential niche advantage for attention. Branch `10`'s corrected statistical audit showed that neither difference was statistically significant (`p = 0.633` and `p = 0.393`, `p_Holm = 1.000`), while `E12b` outperformed `E12` on 4-join Geo-Mean (`p_Holm = 0.0004`).
 
-On Branch `14`'s 2.5× larger fresh confirmation set (`n = 500` per join bin, `n = 1,000` pooled), the P95 point-estimate advantage **completely reversed in favor of `E12b`**:
-- **3-join P95 (`n=500`):** `E12b = 30.45` vs `E12 = 37.46` (vs `32.4` vs `30.3` on `n=200`).
-- **4-join P95 (`n=500`):** `E12b = 130.96` vs `E12 = 201.88` (`p_Holm = 0.0009`; vs `215.4` vs `184.4` on `n=200`).
-- **Tail-failure diagnostic on 3–4 joins (`n=1,000`):** Counting queries with 3-seed mean `Q-error > 100` yields **`58`** failures for `E12` vs **`44`** for `E12b`; for extreme failures `Q-error > 200`, `E12` incurs **`28`** failures vs **`16`** for `E12b` (`1.75×` more extreme tail failures). Among the 8 worst 3–4 join disagreements where `E12` exceeds `E12b`'s Q-error by `7.3×` to `21.0×` (e.g., `confirmation_pos_4j_390`: `Q_E12 = 1,738.1` vs `Q_E12b = 82.7`; `confirmation_pos_4j_230`: `1,288.6` vs `117.3`), **6 of 8** are 4-join queries and **6 of 8** contain at least one empty 1k bitmap.
-- **Mechanistic interpretation (observational):** On 4-join OOD token sequences (`11–14` tokens vs at most `8–9` tokens during 0–2 join training), Transformer self-attention produces higher residual variance on sparse/empty-bitmap multi-join combinations than `MSCN-matched`'s permutation-invariant independent set pooling.
+On Branch `14`'s 2.5× larger fresh confirmation set (`n = 500` per join bin, `n = 1,000` pooled), the point-estimate ordering shifted in favor of `E12b`:
+- **3-join P95 (`n=500`):** `E12b = 30.45` vs `E12 = 37.46` (`p = 0.272`, **statistically inconclusive**; vs `32.4` vs `30.3` on `n=200`).
+- **4-join P95 (`n=500`):** `E12b = 130.96` vs `E12 = 201.88` (`p_Holm = 0.0009`, statistically favors `E12b`; vs `215.4` vs `184.4` on `n=200`).
+- **Pooled 3+4-join P95 (`n=1,000`):** `E12b = 93.69` vs `E12 = 115.06` (`p_Holm = 0.0015`, statistically favors `E12b`).
+- **Tail-failure diagnostic on 3–4 joins (`n=1,000`):** Counting queries with 3-seed mean `Q-error > 100` yields **`58`** failures for `E12` vs **`44`** for `E12b`; for `Q-error > 200`, `E12` incurs **`28`** failures vs **`16`** for `E12b` (`1.75×` more). Among the 8 largest 3–4 join disagreements where `E12` exceeds `E12b`'s Q-error by `7.3×` to `21.0×` (e.g., `confirmation_pos_4j_390`: `Q_E12 = 1,738.1` vs `Q_E12b = 82.7`; `confirmation_pos_4j_230`: `1,288.6` vs `117.3`), **6 of 8** are 4-join queries and **6 of 8** contain at least one empty 1k bitmap.
+- **Observational hypothesis (not causally verified):** One hypothesis consistent with these empirical tail counts is that on 4-join out-of-distribution token sequences (`11–14` tokens vs at most `8–9` tokens during 0–2 join training), cross-token self-attention may exhibit higher residual sensitivity on sparse/empty-bitmap multi-join queries than `MSCN-matched`'s independent set pooling. Direct causal ablation of token-length shift was not conducted.
 
-### 6.2 Median vs. Geo-Mean / Tail Nuance (`E12` vs `E12b` on 1–2 Joins)
-One subtle pattern replicated consistently from `independent_test` to `confirmation_pos`: `E12` achieves a slightly lower overall **median** Q-error (`1.912` vs `1.984`, `p = 0.0477`, CI `[0.933, 1.001]`), driven by 1-join (`Geo 1.42` vs `1.47`, `Med 1.12` vs `1.14`) and 2-join (`Geo 1.64` vs `1.68`, `Med 1.16` vs `1.20`) in-distribution queries. However, as soon as queries move out-of-distribution to 3–4 joins (`n=1,000`), `E12b` wins across every single quantile (`Median`, `Geo-Mean`, `P90`, `P95`, `P99`, `Max`).
+### 6.2 Median Accuracy Difference Across Workloads (`E12` vs `E12b`)
+The overall median Q-error comparison between `E12` and `E12b` **did not replicate in the same direction** across the two test workloads:
+- On the earlier **`independent_test` (`n = 1,000`)**, **Combined MSCN (`E12b`)** achieved the slightly lower overall median (`1.968 ± 0.119` vs `E12` `2.001 ± 0.002`; `E12 / E12b` ratio `1.0168 [0.9795, 1.0908]`, `p = 0.503`, `p_Holm = 1.000`, non-significant).
+- On the fresh **`confirmation_pos` (`n = 2,500`)**, **Combined Attention (`E12`)** achieved the slightly lower overall median (`1.912 ± 0.033` vs `E12b` `1.984 ± 0.028`; `E12b / E12` ratio `1.0376 [0.9987, 1.0724]`, `p = 0.0477`, 95% bootstrap CI includes `1.0`), driven by small differences on 1-join (`Med 1.12` vs `1.14`) and 2-join (`Med 1.16` vs `1.20`) queries, while `E12b` had lower Q-error across pooled 3–4 join quantiles (`Median 8.81` vs `9.42`, `Geo 10.54` vs `11.61`, `P95 93.69` vs `115.06`).
 
 ### 6.3 Shift in Zero-Cardinality Tail Magnitude (`confirmation_zero` vs `independent_test_zero`)
 Absolute shifted P95 values on `confirmation_zero` (`n = 250`, e.g., `E12b = 176.93`, `E0 = 14.00`) are higher than on `independent_test_zero` (`n = 50`, `E12b = 36.5`, `E0 = 3.65`). Two structural factors explain this shift cleanly:

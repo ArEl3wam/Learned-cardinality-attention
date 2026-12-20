@@ -8,13 +8,13 @@
 
 > **Research Question:** Can incorporating database-specific statistical information, explicit query structure, adaptive nested sampling, relational self-attention, and learned log-space residual corrections improve the accuracy, robustness, and 3–4 join out-of-distribution (OOD) generalization of attention-based cardinality estimation trained only on 0–2 joins?
 
-**Short Answer (Corrected & Independently Confirmed on Fresh Queries):** **Yes — dramatically, but selectively, and NOT via self-attention.** Across both the corrected `independent_test` (`n = 1,000`) and the pre-registered fresh `confirmation_pos` (`n = 2,500`, `500` per join `0..4`, `0` canonical overlap with all `106,857` prior queries), combining **pairwise join fanout statistics**, **unrestricted log-space residual estimation**, and **nested `1k ⊂ 10k ⊂ 100k` adaptive sampling** cuts overall P95 Q-error by **19.6×–30.0×** relative to PostgreSQL 16 (`confirmation_pos`: `1,491.9 → 49.7` for `E12b`) and **5.7×–7.0×** relative to `AttentionMSCN-stable` (`349.7 → 49.7`), reduces beyond-`train_max` (`>460.5M`) Geo-Mean Q-error by **7.35×–8.83×** (`p_Holm = 0.0007`), and reduces zero-cardinality shifted Geo-Mean by **4.2×–5.2×** (`p_Holm = 0.0007`) relative to non-adaptive baselines — at **`0.711 ms`** median warm CPU latency (excluding SQL parsing).
+**Short Answer (Corrected & Independently Confirmed on Fresh Queries):** **Yes — substantially, but selectively, and not via self-attention.** Across both the corrected `independent_test` (`n = 1,000`) and the pre-registered fresh `confirmation_pos` (`n = 2,500`, `500` per join `0..4`, `0` canonical overlap with all `106,857` prior queries), combining **pairwise join fanout statistics**, **unrestricted log-space residual estimation**, and **nested `1k ⊂ 10k ⊂ 100k` adaptive sampling** reduces overall P95 Q-error by `19.6×–30.0×` relative to PostgreSQL 16 (`confirmation_pos`: `1,491.9 → 49.7` for `E12b`) and `5.7×–7.0×` relative to `AttentionMSCN-stable` (`349.7 → 49.7`), reduces beyond-`train_max` (`>460.5M`) Geo-Mean Q-error by `7.35×–8.83×` (`p_Holm = 0.0007`), and reduces zero-cardinality shifted Geo-Mean by `4.2×–5.2×` (`p_Holm = 0.0007`) relative to non-adaptive baselines — at `0.711 ms` median warm CPU latency (excluding SQL parsing).
 
-Equally important, controlled parameter-matched ablations, Branch `10` statistical corrections, and the Branch `14` fresh confirmation benchmark **refuted** four prior hypotheses:
-1. **Attention vs. parameter-matched MSCN (H1 — Not Supported):** At matched parameter counts (`~1.19M`), `AttentionMSCN` (`E3`) does not outperform `MSCN-matched` (`E2`) overall (`confirmation_pos` Geo `5.34` vs `5.27`, `p_Holm = 0.232`) and has significantly worse P95 (`349.7` vs `281.1`, `p = 0.0001`).
-2. **Combined Attention vs. Combined MSCN overall (H4 — Confirmed in favor of MSCN):** Under identical 3-pillar enhancements, `E12b` (`comb-mscn-res-adapt`) significantly outperforms `E12` (`comb-res-adapt`) on both `independent_test` (`Geo 3.33` vs `3.51`, `p_Holm = 0.0022`) and `confirmation_pos` (`Geo 3.29` vs `3.39`, `p_Holm = 0.0015`; `P95 49.74` vs `60.96`, `p = 0.0002`), while training ~3× faster and running 31% faster on CPU (`0.711 ms` vs `1.030 ms` excluding parsing).
-3. **Combined Attention 3–4 join P95 niche (H5 — Contradicted & Reversed):** Branch `09`'s earlier non-significant point-estimate advantage for `E12` on `independent_test`'s smaller 3–4 join bins (`n = 200` each; Branch `10` `p = 0.633` / `0.393`) **reversed decisively** on Branch `14`'s 2.5× larger fresh confirmation set (`n = 1,000` pooled 3–4 joins: `E12` P95 `115.06` vs `E12b` `93.69`, `p_Holm = 0.0015`; 4-join P95 `201.88` vs `130.96`, `p = 0.0003`).
-4. **Combining all five enhancements (H6 — Contradicted):** Adding structural features and relational attention biases (`E12c`) strictly degrades accuracy across every tested slice (`confirmation_pos` Geo `3.57` vs `E12b` `3.29`, `p_Holm = 0.0007`; P95 `74.70` vs `49.74`).
+Equally important, controlled parameter-matched ablations, Branch `10` statistical corrections, and the Branch `14` fresh confirmation benchmark did not support four prior hypotheses:
+1. **Attention vs. parameter-matched MSCN (H1 — Not Supported):** At matched parameter counts (`~1.19M`), `AttentionMSCN` (`E3`) does not outperform `MSCN-matched` (`E2`) overall (`confirmation_pos` Geo `5.34` vs `5.27`, `p_Holm = 0.232`) and has significantly higher P95 (`349.7` vs `281.1`, `p = 0.0001`).
+2. **Combined Attention vs. Combined MSCN overall (H4 — Confirmed in favor of MSCN):** Under identical 3-pillar enhancements, `E12b` (`comb-mscn-res-adapt`) outperforms `E12` (`comb-res-adapt`) on both `independent_test` (`Geo 3.33` vs `3.51`, `p_Holm = 0.0022`) and `confirmation_pos` (`Geo 3.29` vs `3.39`, `p_Holm = 0.0015`; `P95 49.74` vs `60.96`, `p = 0.0002`), while training ~`3×` faster and running `31%` faster on CPU (`0.711 ms` vs `1.030 ms` excluding parsing). Median Q-error differed in direction across the two workloads: `E12b` had the slightly lower median on `independent_test` (`1.97` vs `2.00`, `p = 0.503`), whereas `E12` had the slightly lower median on `confirmation_pos` (`1.91` vs `1.98`, `p = 0.0477`, 95% CI includes `1.0`).
+3. **Combined Attention 3–4 join P95 niche (H5 — Contradicted):** Branch `09`'s earlier non-significant point-estimate advantage for `E12` on `independent_test`'s smaller 3–4 join bins (`n = 200` each; Branch `10` `p = 0.633` / `0.393`) was not reproduced on Branch `14`'s 2.5× larger fresh confirmation set: the standalone 3-join P95 comparison (`37.46` vs `30.45`, `p = 0.272`) remains statistically inconclusive, whereas the standalone 4-join P95 (`201.88` vs `130.96`, `p = 0.0003`) and pooled 3+4-join P95 (`115.06` vs `93.69`, `p_Holm = 0.0015`) statistically favor `E12b`.
+4. **Combining all five enhancements (H6 — Contradicted):** Adding structural features and relational attention biases (`E12c`) yields higher Q-error across every tested slice (`confirmation_pos` Geo `3.57` vs `E12b` `3.29`, `p_Holm = 0.0007`; P95 `74.70` vs `49.74`).
 
 > **Scope Caveat:** All claims in this repository pertain strictly to offline cardinality estimation accuracy and standalone Python/PyTorch inference timing on static IMDb star joins. **No production readiness or end-to-end PostgreSQL query-plan execution speedups are claimed**, as live optimizer integration experiments were not conducted.
 
@@ -40,7 +40,8 @@ flowchart TD
     B08 --> B09["09-final-evaluation (1e795bf)"]
     B09 --> B10["10-evaluation-corrections (ef57f78)"]
     B10 --> B11["11-reproducibility (5dedf41)"]
-    B11 --> B14["14-confirmation-benchmark (Pre-reg 786c31e -> HEAD)"]
+    B11 --> B14["14-confirmation-benchmark (786c31e -> 0fe2d90)"]
+    B14 --> B15["15-final-stabilization (HEAD)"]
 ```
 
 | Branch | Parent | Key Contribution | Tests | Documentation |
@@ -56,7 +57,8 @@ flowchart TD
 | `09-final-evaluation` | `08-combined-model` | Full 21-estimator evaluation across 3 seeds on 7 workloads, failure analysis, runtime benchmarks *(corrected in Br. 10)* | 81 passed | [`09-final-evaluation.md`](09-final-evaluation.md) |
 | `10-evaluation-corrections` | `09-final-evaluation` | Fixed JOB-light #59 SQL predicate bug programmatically; replaced broken bootstrap p-values with query-clustered `B=10,000` CIs + `R=10,000` permutation tests + Holm–Bonferroni; corrected test-set history; upgraded PG cache to v2 metadata-validated; fixed 4 runtime benchmark bugs | 96 passed | [`10-evaluation-corrections.md`](10-evaluation-corrections.md) |
 | `11-reproducibility` | `10-evaluation-corrections` | Compact version-controlled `research_artifacts/` (`5.33 MB` initial), all 8 workloads, `402,249` raw predictions, 51 `.pt` SHA-256 checksums, standalone stdlib+NumPy offline verifier (`scripts/verify_research_results.py`, fresh-clone verified) | 102 passed | [`11-reproducibility.md`](11-reproducibility.md), [`REPRODUCE.md`](REPRODUCE.md), [`ARTIFACT_INDEX.md`](ARTIFACT_INDEX.md) |
-| `14-confirmation-benchmark` | `11-reproducibility` | Pre-registered (`786c31e`) fresh confirmation benchmark (`2,500` positive + `250` zero queries, `0` canonical overlap with `106,857` prior queries), formal H1–H6 tests, offline verification, external reviewer summary | **107 passed** | [`14-confirmation-protocol.md`](14-confirmation-protocol.md), [`14-confirmation-benchmark.md`](14-confirmation-benchmark.md), [`INDEPENDENT_REVIEW.md`](INDEPENDENT_REVIEW.md) |
+| `14-confirmation-benchmark` | `11-reproducibility` | Pre-registered (`786c31e`) fresh confirmation benchmark (`2,500` positive + `250` zero queries, `0` canonical overlap with `106,857` prior queries), formal H1–H6 tests, offline verification, external reviewer summary (`0fe2d90`) | **107 passed** | [`14-confirmation-protocol.md`](14-confirmation-protocol.md), [`14-confirmation-benchmark.md`](14-confirmation-benchmark.md), [`INDEPENDENT_REVIEW.md`](INDEPENDENT_REVIEW.md) |
+| `15-final-stabilization` | `14-confirmation-benchmark` | Documentation-only consistency stabilization across `README.md` and all summary/reproducibility reports; zero changes to code, models, or raw artifacts | **107 passed** | [`README.md`](../../README.md), [`INDEPENDENT_REVIEW.md`](INDEPENDENT_REVIEW.md), [`REPRODUCE.md`](REPRODUCE.md) |
 
 ---
 
@@ -75,12 +77,12 @@ All 21 estimators share identical training queries (`train[:90k]`), validation q
 | **E4b** | `E4b_stat_indep` | Analytic (indep) | No | No | No | No | No | `0` | `0.0 s` |
 | **E5** | `E5_stat_hybrid` | E4 ($\ge 3$j, non-empty) + E3 | No | Yes | No | No | No | `1,185,537` | `132.6 s` |
 | **E6** | `E6_mscn_struct` | MSCN | All 4 | No | No | No | No | `680,961` | `47.5 s` |
-| **E6b** | `E6b_mscn_matched_struct` | MSCN-matched | All 4 | No | No | No | No | `1,224,049` | `46.4 s` |
+| **E6b** | `E6b_mscn_matched_struct` | MSCN-matched | All 4 | No | No | No | No | `1,224,049` | `46.3 s` |
 | **E7** | `E7_attn_struct` | AttentionMSCN | All 4 | No | No | No | No | `1,208,833` | `132.9 s` |
 | **E8** | `E8_attn_adaptive` | AttentionMSCN | No | No | No | Yes | No | `1,187,585` | `128.7 s` |
 | **E8b** | `E8b_mscn_adaptive` | MSCN | No | No | No | Yes | No | `659,713` | `40.3 s` |
 | **E9** | `E9_attn_relbias` | AttentionMSCN | No | No | No | No | Bias (11 rels) | `1,185,581` | `322.4 s` |
-| **E9b** | `E9b_attn_relmask` | AttentionMSCN | No | No | No | No | Hard Mask | `1,185,537` | `113.2 s` |
+| **E9b** | `E9b_attn_relmask` | AttentionMSCN | No | No | No | No | Hard Mask | `1,185,537` | `113.1 s` |
 | **E10** | `E10_mscn_residual` | MSCN | No | Yes | Yes | No | No | `667,105` | `41.9 s` |
 | **E10b** | `E10b_mscn_matched_residual` | MSCN-matched | No | Yes | Yes | No | No | `1,205,713` | `42.6 s` |
 | **E11** | `E11_attn_residual` | AttentionMSCN | No | Yes | Yes | No | No | `1,194,977` | `130.0 s` |
@@ -166,7 +168,7 @@ All statistical tests use query-clustered paired bootstrap CIs (`B = 10,000`, se
 - **H2 (`E11` vs `E3` beyond `train_max`):** `confirmation_pos` (`n = 317`) Geo ratio **`0.1360 [0.125, 0.148]`** (`p_Holm = 0.0007`, `d_z = -2.617`); `E12b` vs `E2` ratio `0.1133` (`100%` win rate); `E12b` vs `E4` ratio `0.6688` (`p_Holm = 0.0007`). **Strongly confirmed.**
 - **H3 (`E8` vs `E3` on empty 1k & zero cardinality):** `confirmation_pos` `empty_1k_bitmap` (`n = 662`) Geo ratio **`0.7064 [0.652, 0.765]`** (`p_Holm = 0.0007`); `confirmation_zero` (`n = 250`) shifted Geo ratio **`0.1912 [0.149, 0.243]`** (`p_Holm = 0.0007`). **Strongly confirmed** (while PostgreSQL retains a `2.73×` shifted Geo advantage over `E12b` on `actual == 0`).
 - **H4 (`E12b` vs `E12` overall):** `independent_test` (`n = 1,000`) Geo ratio `0.9498` (`1 / 1.0528`, `p_Holm = 0.0022`); `confirmation_pos` (`n = 2,500`) Geo ratio **`0.9709 [0.956, 0.986]`** (`p_Holm = 0.0015`), P95 ratio **`0.8159 [0.738, 0.901]`** (`p = 0.0002`). **Confirmed.**
-- **H5 (`E12` vs `E12b` on 3–4 join P95):** `independent_test` (`n = 200` each) was non-significant (`p = 0.633` / `0.393`); `confirmation_pos` (`n = 1,000` pooled 3–4 joins) **decisively reversed** to **`1.2281 [1.054, 1.408]`** (`p_Holm = 0.0015`; 4-join P95 `201.88` vs `130.96`, `p = 0.0003`). **Contradicted / reversed.**
+- **H5 (`E12` vs `E12b` on 3–4 join P95):** On `independent_test` (`n = 200` per bin), differences were non-significant (`p = 0.633` / `0.393`); on `confirmation_pos`, 3-join P95 alone (`37.46` vs `30.45`, `p = 0.272`) remains statistically inconclusive, while 4-join P95 (`201.88` vs `130.96`, `p = 0.0003`) and pooled 3+4-join P95 (`n = 1,000`, ratio **`1.2281 [1.054, 1.408]`**, `p_Holm = 0.0015`) statistically favor `E12b`. **Contradicted.**
 - **H6 (`E12c` vs `E12b` overall):** `confirmation_pos` (`n = 2,500`) Geo ratio **`1.0848 [1.066, 1.103]`** (`p_Holm = 0.0007`), P95 ratio `1.5018`. **Contradicted.**
 
 ---
@@ -177,28 +179,28 @@ Warm single-query CPU timings (`n = 200` queries, uniform warmup across all mode
 
 | Tier | Representative Model | `conf_pos` Geo / P95 | Warm CPU (Excl. Parse, Median / P95) | Warm CPU (End-to-End Median) | Extra RAM |
 |---|---|---:|---:|---:|---:|
-| Native Planner | **E0** PostgreSQL 16.8 | `9.61` / `1,491.9` | `0.28 ms` *(plan)* | `0.51 ms` *(wall)* | `0.00 MB` |
-| Ultra-Fast Analytic | **E4** Stat Pairwise | `6.15` / `315.7` | **`0.060 ms`** / `0.079 ms` | `1.244 ms` | `0.22 MB` |
-| Low-RAM Residual | **E10b** MSCN-M + Residual | `3.73` / `63.8` | `0.634 ms` / `0.710 ms` | `1.815 ms` | `4.82 MB` |
-| **Recommended Research Model** | **`E12b` Comb-MSCN** | **`3.29` / `49.7`** | **`0.711 ms`** / `0.961 ms` | **`1.917 ms`** | `26.36 MB` |
-| Attention Combined | **E12** Comb-Attn | `3.39` / `61.0` | `1.030 ms` / `1.250 ms` | `2.199 ms` | `26.31 MB` |
-| Dominated (All-5) | **E12c** Comb-All-5 | `3.57` / `74.7` | `1.503 ms` / `1.754 ms` | `2.674 ms` | `26.32 MB` |
+| Native Planner | **E0** PostgreSQL 16.8 | `9.61` / `1,491.9` | `0.3185 ms` / `1.1472 ms` *(plan)* | `0.5461 ms` *(EXPLAIN wall)* | `0.00 MB` |
+| Ultra-Fast Analytic | **E4** Stat Pairwise | `6.15` / `315.7` | **`0.0605 ms`** / `0.0791 ms` | `1.2445 ms` | `0.22 MB` |
+| Low-RAM Residual | **E10b** MSCN-M + Residual | `3.73` / `63.8` | `0.6336 ms` / `0.7103 ms` | `1.8145 ms` | `4.82 MB` |
+| **Recommended Research Model** | **`E12b` Comb-MSCN** | **`3.29` / `49.7`** | **`0.7111 ms`** / `0.9613 ms` | **`1.9172 ms`** | `26.36 MB` |
+| Attention Combined | **E12** Comb-Attn | `3.39` / `61.0` | `1.0300 ms` / `1.2498 ms` | `2.1990 ms` | `26.31 MB` |
+| All-5 Combined | **E12c** Comb-All-5 | `3.57` / `74.7` | `1.5032 ms` / `1.7539 ms` | `2.6735 ms` | `26.32 MB` |
 
 ---
 
 ## 7. Main Positive & Negative Findings
 
 ### Supported Positive Findings
-1. **Leakage and selection-bias auditing fundamentally alters cardinality conclusions (Branch 01):** Semantic canonicalization caught `181/500` `scale` overlaps, `10/70` `job-light` overlaps, and `7/150` legacy unseen overlaps with `train[:90k]`. Removing estimator-dependent query filtering exposed severe ceiling failure on queries exceeding `train_max = 460.5M`.
-2. **Domain inductive bias (pairwise fanout + log-space residual) unlocks OOD extrapolation (Branches 03, 07, 14):** Anchor-plus-residual learning (`log C_hat = log C_base + f_theta(X)`) reduces beyond-`train_max` Geo-Mean Q-error by `7.35×–8.83×` (`p_Holm = 0.0007`) and significantly outperforms both pure statistical fanout (`E4`) and heuristic routing (`E5`).
-3. **Nested adaptive sampling (`1k ⊂ 10k ⊂ 100k`) complements residual learning on rare/empty queries (Branches 05, 08, 14):** Cuts empty-1k positive Geo-Mean by `27%–34%` and zero-cardinality shifted Geo-Mean by `4.2×–5.2×` (`71×–201×` shifted P95 reduction, `p_Holm = 0.0007`) at `0.071 ms` median CPU sampling overhead.
-4. **Parameter-matched DeepSets (`MSCN-matched`) outperforms Transformer self-attention (`AttentionMSCN`) under identical domain features (Branches 08, 10, 14):** `E12b` significantly beats `E12` overall (`p_Holm = 0.0015`) and on 3–4 join P95 (`p_Holm = 0.0015`), trains ~3× faster, and runs 31% faster on CPU.
+1. **Leakage and selection-bias auditing materially changes benchmark results (Branch 01):** Semantic canonicalization caught `181/500` `scale` overlaps, `10/70` `job-light` overlaps, and `7/150` legacy unseen overlaps with `train[:90k]`. Removing estimator-dependent query filtering exposed ceiling underestimation on queries exceeding `train_max = 460.5M`.
+2. **Domain inductive bias (pairwise fanout + log-space residual) improves OOD extrapolation (Branches 03, 07, 14):** Anchor-plus-residual learning (`log C_hat = log C_base + f_theta(X)`) reduces beyond-`train_max` Geo-Mean Q-error by `7.35×–8.83×` (`p_Holm = 0.0007`) and significantly outperforms both pure statistical fanout (`E4`) and heuristic routing (`E5`).
+3. **Nested adaptive sampling (`1k ⊂ 10k ⊂ 100k`) complements residual learning on rare/empty queries (Branches 05, 08, 14):** Reduces empty-1k positive Geo-Mean by `27%–34%` and zero-cardinality shifted Geo-Mean by `4.2×–5.2×` (`71×–201×` shifted P95 reduction, `p_Holm = 0.0007`) at `0.0706 ms` median CPU sampling overhead.
+4. **Parameter-matched DeepSets (`MSCN-matched`) outperforms Transformer self-attention (`AttentionMSCN`) under identical domain features (Branches 08, 10, 14):** `E12b` significantly beats `E12` overall (`p_Holm = 0.0015`) and on pooled 3+4-join and 4-join P95 (`p_Holm = 0.0015` / `p = 0.0003`; 3-join P95 alone is inconclusive, `p = 0.272`), trains ~`3×` faster, and runs `31%` faster on CPU.
 
 ### Confirmed Negative / Refuted Findings
 1. **Unbounded linear heads alone do not fix `>460.5M` extrapolation (Branch 02):** `E3b_attn_unbounded` emitted `0` predictions above `460.5M` without an analytical base estimator.
-2. **Query-count structural features and learnable relational attention biases hurt OOD generalization (Branches 04, 06, 08, 14):** Combining all five enhancements (`E12c`) significantly underperforms simpler 3-pillar models on every evaluated slice (`p_Holm = 0.0007`).
-3. **Attention weights on JOB-light #59 are observational diagnostics only (Branch 10):** After correcting the Branch `09` SQL predicate error (`t.production_year > 2010` instead of `2000 < year < 2005`; `13` tokens instead of `14`; true `mk` fanout `×64.69` instead of `×109.55`; cross-table correlation `1.151×` instead of `1.648×`), `T:mc` + `P:mc.company_id=22956` still receive high observational attention mass (`69.35%` 3-seed mean across 13 tokens vs `7.69%` uniform), **but attention weights alone are not causal proof of prediction failure**.
-4. **Attention does NOT hold a 3–4 join P95 advantage over MSCN (Branch 14 — H5 Reversed):** The earlier small-sample point win on `independent_test` (`n=200/join`) reversed significantly on `confirmation_pos` (`n=1,000` pooled 3–4 joins, `p_Holm = 0.0015`).
+2. **Query-count structural features and learnable relational attention biases hurt OOD generalization (Branches 04, 06, 08, 14):** Combining all five enhancements (`E12c`) yields higher Q-error than simpler 3-pillar models on every evaluated slice (`p_Holm = 0.0007`).
+3. **Attention weights on JOB-light #59 are observational diagnostics only (Branch 10):** After correcting the Branch `09` SQL predicate error (`t.production_year > 2010` instead of `2000 < year < 2005`; `13` tokens instead of `14`; true `mk` fanout `×64.69` instead of `×109.55`; cross-table correlation `1.151×` instead of `1.648×`), `T:mc` alone receives `47.99% ± 6.59%` 3-seed mean mass (vs `1/13 = 7.69%` single-token uniform baseline) and `T:mc + P:mc.company_id=22956` combined receive `69.35%` 3-seed mean mass (vs `2/13 = 15.38%` two-token uniform baseline), **but attention weights alone are not causal proof of prediction failure**.
+4. **Attention does NOT hold a 3–4 join P95 advantage over MSCN (Branch 14 — H5 Contradicted):** The earlier small-sample point win on `independent_test` (`n=200/join`) was not reproduced on `confirmation_pos` (`n=1,000` pooled 3+4 joins favors `E12b`, `p_Holm = 0.0015`; 4-join favors `E12b`, `p = 0.0003`; 3-join alone is statistically inconclusive, `p = 0.272`).
 
 ---
 

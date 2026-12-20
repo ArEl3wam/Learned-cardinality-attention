@@ -1,5 +1,8 @@
 # Branch 10 — Evaluation Corrections and Methodological Audit
 
+> [!NOTE]
+> **Historical Branch 10 Record — Stabilized Clarifications (`15-final-stabilization`):** Preserved intact below. Four minor clarifications were stabilized on Branch `15` to match raw artifacts verbatim: (1) for JOB-light #59's `13` tokens, the uniform attention baseline is `1/13 = 7.69%` for a single token (`T:mc` alone: `47.99% ± 6.59%` 3-seed mean) and `2/13 = 15.38%` for two tokens combined (`T:mc + P:mc.company_id=22956`: `69.35%` 3-seed mean); (2) exact PostgreSQL 16.8 medians in `runtime_benchmark_corrected.json` are `0.3185 ms` (planning) and `0.5461 ms` (`EXPLAIN` wall time); (3) across the 21 estimators, there are `51` unique `.pt` neural checkpoints (`17` standalone trained models × `3` seeds) plus `3` `E5_stat_hybrid` references to `E3_attn_stable` (`54` neural/hybrid series); and (4) all Q59 counterfactuals are reported as empirical model-response diagnostics rather than causal proof. See [`INDEPENDENT_REVIEW.md`](INDEPENDENT_REVIEW.md).
+
 **Branch:** `10-evaluation-corrections`  
 **Parent branch:** `09-final-evaluation` (`1e795bf`)  
 **Scope:** Independent correctness audit and remediation of the Branch 01–09 evaluation pipeline without introducing new model architectures or overwriting historical `docs/research/results/01..09/` artifacts. All corrected outputs are stored under `docs/research/results/10-evaluation-corrections/`.

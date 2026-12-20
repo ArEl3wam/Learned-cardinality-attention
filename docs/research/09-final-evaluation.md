@@ -1,5 +1,8 @@
 # Branch 09 — Final Controlled Evaluation, Failure Analysis, and Runtime Benchmarks
 
+> [!NOTE]
+> **Historical Report — Partially Superseded:** Preserved intact for Git history traceability. Specific findings in this report were later corrected or superseded in [`10-evaluation-corrections.md`](10-evaluation-corrections.md) (JOB-light #59 predicate error `t.production_year > 2010`, paired statistical testing, honest `independent_test` access history from Branch `01`, and runtime benchmark fixes) and [`14-confirmation-benchmark.md`](14-confirmation-benchmark.md) (fresh `n = 2,500` confirmation contradicting the non-significant `E12` 3–4 join P95 point-estimate advantage). See [`INDEPENDENT_REVIEW.md`](INDEPENDENT_REVIEW.md) for the authoritative, stabilized summary.
+
 **Branch:** `09-final-evaluation`  
 **Parent branch:** `08-combined-model` (`20c4e98`)  
 **Frozen test workloads unsealed for the first and only time:**  

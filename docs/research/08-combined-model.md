@@ -1,5 +1,8 @@
 # Branch 08 — Configurable Combined Architecture and Component Ablations
 
+> [!NOTE]
+> **Historical Report — Minor Superseded Notes:** Preserved intact for Git history traceability. Two items in this historical report were later corrected in [`10-evaluation-corrections.md`](10-evaluation-corrections.md): (1) `independent_test` and `independent_test_zero` had been previously evaluated by three baselines on Branch `01` (though never accessed during Branches `02`–`08`), and (2) the JOB-light Query #59 prose description in Section 10 echoed a misstated `production_year` predicate corrected programmatically on Branch `10`. See [`INDEPENDENT_REVIEW.md`](INDEPENDENT_REVIEW.md) for the stabilized final summary.
+
 **Branch:** `08-combined-model`  
 **Parent branch:** `07-residual-learning` (merging independent siblings `04-structural-features`, `05-adaptive-sampling`, and `06-relational-attention`)  
 **Frozen workloads verified:** `independent_dev` (`928990cb81c4cdd1...`), `independent_dev_zero` (`cc28f2f5bb97c19e...`), `independent_test` (`d759a46951a942fc...` — **unopened / never used for selection**), `independent_test_zero` (`24629deb4c17656f...` — **unopened**).

@@ -3,13 +3,13 @@
 **Repository:** [https://github.com/ArEl3wam/Learned-cardinality-attention](https://github.com/ArEl3wam/Learned-cardinality-attention)  
 **Purpose:** Self-contained starting point for an independent researcher auditing all experiments, methodological corrections, raw per-query predictions, statistical tests, and fresh confirmation results **using GitHub alone** — requiring **no PostgreSQL database, no PyTorch, no GPU, no trained checkpoints, and no access to the author's local machine**.
 
-> **Quick-Start Offline Verification (Python 3.12 + NumPy only):**
+> **Quick-Start Offline Verification (Python 3.11+ & NumPy only):**
 > ```bash
-> git clone --branch 14-confirmation-benchmark https://github.com/ArEl3wam/Learned-cardinality-attention.git
+> git clone --branch 15-final-stabilization https://github.com/ArEl3wam/Learned-cardinality-attention.git
 > cd Learned-cardinality-attention
 > python scripts/verify_research_results.py --all
 > ```
-> Expected outcome: `Status: PASSED`, `0` integrity errors, `0` numerical discrepancies across **95,514** independently recomputed metric and paired statistical checks plus all SHA-256 inventory checksums.
+> Expected outcome: `Status: PASSED`, `0` integrity errors, `0` numerical discrepancies across **95,514** independently recomputed metric and paired statistical checks (`92,778` metric checks + `2,736` paired checks) plus all `34` SHA-256 inventory checksums. *(Branch `14-confirmation-benchmark` contains the identical frozen raw artifacts and passes the same `95,514` checks.)*
 
 ---
 
@@ -33,7 +33,8 @@ All historical branches and results were preserved without rewriting Git history
 | **`10-evaluation-corrections`** | `09-final-evaluation` | `ef57f781678c375973326888f63beb4fb1471274` | All methodological, statistical, Q59, cache, & runtime corrections |
 | **`11-reproducibility`** | `10-evaluation-corrections` | `5dedf41da2fcad52244287df21db6b6b71c2993e` | Self-contained `research_artifacts/`, offline verifier, fresh-clone verified |
 | **`14-confirmation-benchmark`** *(pre-reg)* | `11-reproducibility` | `786c31e6521301151ad605c3884b4feec38b3559` | Frozen protocol (`protocol.json` SHA-256 `ffad4a12...`) pushed **before** query generation |
-| **`14-confirmation-benchmark`** *(final)* | `786c31e` | `HEAD` *(see `git rev-parse HEAD`)* | Fresh confirmation execution (`2,500` pos + `250` zero), H1–H6 analysis, final reports |
+| **`14-confirmation-benchmark`** *(final)* | `786c31e` | `0fe2d90b1feff75355da90acab1331c9638e419a` | Fresh confirmation execution (`2,500` pos + `250` zero), H1–H6 analysis, confirmation artifacts |
+| **`15-final-stabilization`** | `14-confirmation-benchmark` | `HEAD` *(see `git rev-parse HEAD`)* | Documentation-only consistency stabilization and academic `README.md`; zero code/artifact edits |
 
 ---
 
@@ -60,7 +61,7 @@ Full technical details and regression tests are documented in [`docs/research/10
 | Join chain `t→mc → mi → ci → mk` | `10 → 277 → 1,752 → 191,935` | `37 → 430 → 2,967 → 191,935` | Intermediate rows `1.55×–3.70×` larger |
 | Final `mk` fanout multiplier | `×109.55` | `×64.69` | Smaller true `mk` jump |
 | Cross-table correlation (`actual / indep`) | `1.648×` | `1.151×` | Near-independent join structure |
-| Attention token count & uniform baseline | `14` (`1/14 = 7.14%`) | `13` (`1/13 = 7.69%`) | Exact token alignment (`T:mc + P:mc` = `69.35%` 3-seed mean; observational only) |
+| Attention token count & uniform baseline | `14` (`1/14 = 7.14%` per token) | `13` (`1/13 = 7.69%` for 1 token; `2/13 = 15.38%` for 2 tokens) | Exact token alignment (`T:mc` alone: `47.99%` vs `7.69%`; `T:mc + P:mc` combined: `69.35%` vs `15.38%`, 3-seed mean; observational only) |
 | Counterfactual `drop_mk` (`E11` / `E8`) | `1` / `7` | `65` / `276` | Up to `65×` shift in counterfactuals |
 
 ### 3.2 Statistical Comparisons on `independent_test` (`n = 1,000`)
@@ -69,8 +70,8 @@ Full technical details and regression tests are documented in [`docs/research/10
 |---|---|---|---|
 | `E12` vs `E12b` (`all_positive` Geo-Mean) | `1.053`, `p < 0.0001` *(broken)* | `1.0528 [1.029, 1.078]`, `p = 0.0001`, `p_Holm = 0.0022` | Confirmed (`E12b` better) |
 | `E12` vs `E12b` (`all_positive` P95) | `1.137` *(per-query geomean mismatch)* | `1.1944 [1.048, 1.411]`, `p = 0.0103`, `p_Holm = 0.0618` | Aligned to headline `seed_mean` |
-| `E12` vs `E12b` (`joins_3` P95, `n=200`) | Claimed `E12` best (`30.3` vs `32.4`) | `p = 0.633`, `p_Holm = 1.000` | **Retracted** (not significant; later reversed on Br. 14) |
-| `E12` vs `E12b` (`joins_4` P95, `n=200`) | Claimed `E12` best (`184.4` vs `215.4`) | `p = 0.393`, `p_Holm = 1.000` | **Retracted** (not significant; later reversed on Br. 14) |
+| `E12` vs `E12b` (`joins_3` P95, `n=200`) | Claimed `E12` best (`30.3` vs `32.4`) | `p = 0.633`, `p_Holm = 1.000` | **Retracted** (not significant; Br. 14 3-join P95 also inconclusive, `p = 0.272`) |
+| `E12` vs `E12b` (`joins_4` P95, `n=200`) | Claimed `E12` best (`184.4` vs `215.4`) | `p = 0.393`, `p_Holm = 1.000` | **Retracted** (not significant; Br. 14 4-join P95 favors `E12b`, `p = 0.0003`) |
 | `E12` vs `E12b` (`joins_4` Geo-Mean, `n=200`) | Not tested | `1.199`, `p = 0.0001`, `p_Holm = 0.0004` | `E12b` significantly better |
 | `E3` vs `E2` (`all_positive` Geo / P95) | Geo `p = 0.729` | Geo `1.0052` (`p_Holm = 0.733`), P95 `1.2229` (`p_Holm = 0.0434`) | Attention significantly worse on P95 |
 
@@ -78,10 +79,11 @@ Full technical details and regression tests are documented in [`docs/research/10
 
 | Model | Branch 09 Reported | Branch 10 Directly Measured | Fix |
 |---|---:|---:|---|
-| `E10b_mscn_matched_residual` | `0.585 ms` *(E10 proxy)* / `1.883 ms` | **`0.634 ms` / `1.815 ms`** | Directly measured `E10b` |
-| `E12b_comb_mscn` | `0.711 ms` / `1.981 ms` | **`0.711 ms` / `1.917 ms`** | Uniform warmup + module import |
-| `E12_comb_attn` | `0.987 ms` / `2.279 ms` | **`1.030 ms` / `2.199 ms`** | Uniform warmup + module import |
-| `E5_stat_hybrid` | Proxy routing cost | **`0.732 ms` / `1.674 ms`** | Actual per-query `E3` timings |
+| `E0_postgres` (`EXPLAIN`) | `0.28 ms` *(plan)* / `0.51 ms` *(wall)* | **`0.3185 ms`** *(plan)* / **`0.5461 ms`** *(wall)* | Live PG 16.8 re-measurement (`n = 200`) |
+| `E10b_mscn_matched_residual` | `0.585 ms` *(E10 proxy)* / `1.883 ms` | **`0.6336 ms` / `1.8145 ms`** | Directly measured `E10b` |
+| `E12b_comb_mscn` | `0.711 ms` / `1.981 ms` | **`0.7111 ms` / `1.9172 ms`** | Uniform warmup + module import |
+| `E12_comb_attn` | `0.987 ms` / `2.279 ms` | **`1.0300 ms` / `2.1990 ms`** | Uniform warmup + module import |
+| `E5_stat_hybrid` | Proxy routing cost | **`0.7318 ms` / `1.6738 ms`** | Actual per-query `E3` timings |
 
 ---
 
@@ -90,18 +92,22 @@ Full technical details and regression tests are documented in [`docs/research/10
 | Property / Metric | Original `independent_test` (`n=1,000`) | Fresh `confirmation_pos` (`n=2,500`) | Replicated? |
 |---|---:|---:|---|
 | Prior access before Br. 09 / Br. 14 | Accessed on Br. 01 (`3` baselines) | **Zero prior access** (`0 / 106,857` overlap; pre-reg `786c31e`) | Fresh confirmation |
-| Join stratification | `200` per join `0..4` | `500` per join `0..4` (`2.5×` power) | Identical strata balance |
+| Generator seed (positive / zero) | `202602` / `202702` | `202614` / `202714` | Distinct seeds |
+| Ground-truth method (direct / grouped) | `679` (`67.9%`) / `321` (`32.1%`) | `1,721` (`68.8%`) / `779` (`31.2%`) | Exact ground truth |
+| Join stratification | `200` per join `0..4` | `500` per join `0..4` (`2.5×` sample size) | Identical strata balance |
 | Empty-1k / `>460.5M` share | `24.3%` (`243`) / `13.5%` (`135`) | `26.5%` (`662`) / `12.7%` (`317`) | Closely matched |
 | `E0_postgres` Geo / P95 | `8.69` / `1,022.7` | `9.61` / `1,491.9` | Yes |
-| `E2_mscn_matched` Geo / P95 | `5.29` / `280.8` | `5.27` / `281.1` | Exact replication |
-| `E3_attn_stable` Geo / P95 | `5.32` / `343.4` | `5.34` / `349.7` | Exact replication |
-| `E10b_mscn_matched_residual` Geo / P95 | `3.67` / `61.0` | `3.73` / `63.8` | Replicated |
-| `E11_attn_residual` Geo / P95 | `3.75` / `69.4` | `3.77` / `70.3` | Replicated |
-| `E12_comb_attn` Geo / P95 | `3.51` / `62.4` | `3.39` / `61.0` | Replicated |
-| **`E12b_comb_mscn` Geo / P95** | **`3.33` / `52.2`** | **`3.29` / `49.7`** | **Replicated (best overall)** |
-| `E12c_comb_all5` Geo / P95 | `3.65` / `73.3` | `3.57` / `74.7` | Replicated (dominated) |
-| **`E12` vs `E12b` 3-Join P95** | `30.3` vs `32.4` *(n=200, n.s.)* | **`37.5` vs `30.5`** *(n=500)* | **Reversed (favors `E12b`)** |
-| **`E12` vs `E12b` 4-Join P95** | `184.4` vs `215.4` *(n=200, n.s.)* | **`201.9` vs `131.0`** *(n=500, `p=0.0003`)* | **Reversed (strongly favors `E12b`)** |
+| `E2_mscn_matched` Geo / P95 | `5.29` / `280.8` | `5.27` / `281.1` | Yes |
+| `E3_attn_stable` Geo / P95 | `5.32` / `343.4` | `5.34` / `349.7` | Yes |
+| `E10b_mscn_matched_residual` Geo / P95 | `3.67` / `61.0` | `3.73` / `63.8` | Yes |
+| `E11_attn_residual` Geo / P95 | `3.75` / `69.4` | `3.77` / `70.3` | Yes |
+| `E12_comb_attn` Geo / P95 | `3.51` / `62.4` | `3.39` / `61.0` | Yes |
+| **`E12b_comb_mscn` Geo / P95** | **`3.33` / `52.2`** | **`3.29` / `49.7`** | **Yes (lowest overall Geo & P95)** |
+| `E12c_comb_all5` Geo / P95 | `3.65` / `73.3` | `3.57` / `74.7` | Yes (underperforms `E12b` & `E12`) |
+| **`E12` vs `E12b` Overall Median** | `2.00` vs **`1.97`** *(favors `E12b`, `p=0.503`)* | **`1.91`** vs `1.98` *(favors `E12`, `p=0.048`, CI includes `1.0`)* | **Opposite direction across splits** |
+| **`E12` vs `E12b` 3-Join P95** | `30.3` vs `32.4` *(n=200, `p=0.633`)* | `37.5` vs `30.5` *(n=500, `p=0.272`)* | **Inconclusive (`p = 0.272`)** |
+| **`E12` vs `E12b` 4-Join P95** | `184.4` vs `215.4` *(n=200, `p=0.393`)* | **`201.9` vs `131.0`** *(n=500, `p=0.0003`)* | **Contradicts H5 (favors `E12b`)** |
+| **`E12` vs `E12b` Pooled 3+4-Join P95** | `121.6` vs `100.7` *(n=400, `p=0.146`)* | **`115.1` vs `93.7`** *(n=1,000, `p_Holm=0.0015`)* | **Contradicts H5 (favors `E12b`)** |
 | Zero-cardinality `E0` / `E12b` / `E10b` Shifted Geo | `1.15` / `3.37` / `11.27` (`n=50`) | `1.47` / `4.00` / `17.92` (`n=250`) | Relative ranking replicated (`E0 < E12b << E10b`) |
 
 ---
@@ -157,15 +163,15 @@ Key secondary confirmation checks (all Holm-adjusted within hypothesis): `E12b` 
 ## 7. Positive and Negative Research Findings
 
 ### Positive Findings (Measured & Confirmed)
-- **Pairwise fanout + log-space residual learning** is the dominant driver of OOD 3–4 join and `>460.5M` extrapolation (`7.35×–8.83×` Geo reduction beyond `train_max`, beating pure `E4_stat_pairwise` by `33%` and `E0_postgres` by `6.9×` on `>460.5M`).
-- **Nested `1k ⊂ 10k ⊂ 100k` adaptive sampling** eliminates empty-bitmap blindness and drastically suppresses zero-cardinality overestimation (`4.2×–5.2×` shifted Geo reduction, `71×–201×` shifted P95 reduction) at `0.071 ms` median CPU overhead.
-- **Parameter-matched DeepSets (`E12b`)** achieves the best overall accuracy, lowest tail error (`P95`, `P99`, `Max`), lowest seed variance, fastest training (`43.7 s`), and lowest warm CPU latency among combined models (`0.711 ms` excl. parse).
+- **Pairwise fanout + log-space residual learning** is the main driver of OOD 3–4 join and `>460.5M` extrapolation (`7.35×–8.83×` Geo reduction beyond `train_max`, outperforming pure `E4_stat_pairwise` by `33%` and `E0_postgres` by `6.9×` on `>460.5M`).
+- **Nested `1k ⊂ 10k ⊂ 100k` adaptive sampling** substantially reduces empty-bitmap Q-error (`27%–34%` Geo reduction) and zero-cardinality overestimation (`4.2×–5.2×` shifted Geo reduction, `71×–201×` shifted P95 reduction) at `0.0706 ms` median CPU overhead.
+- **Parameter-matched DeepSets (`E12b`)** achieves the lowest overall Geo-Mean and tail Q-errors (`P95`, `P99`, `Max`), low seed variance (`±0.05` Geo-Mean on `confirmation_pos`), ~`3×` faster training (`43.7 s` vs `130.6 s`), and `31%` lower warm CPU latency among combined models (`0.7111 ms` vs `1.0300 ms` excl. parse).
 
 ### Negative Findings (Measured & Confirmed)
-- **Transformer self-attention does not beat parameter-matched MSCN** at any stage (base, residual, or combined) on overall Geo-Mean or tail P95, and **loses significantly** on 3–4 join P95 (`p_Holm = 0.0015`).
+- **Transformer self-attention does not beat parameter-matched MSCN** at any stage (base, residual, or combined) on overall Geo-Mean or tail P95, and underperforms `E12b` on 4-join and pooled 3+4-join P95 (`p = 0.0003` and `p_Holm = 0.0015`; 3-join P95 alone is inconclusive, `p = 0.272`).
 - **Unbounded linear heads without analytical anchors** emit `0` predictions above `train_max`.
-- **Adding raw query-count structural features or learnable relational attention biases** degrades OOD 3–4 join generalization; combining all five enhancements (`E12c`) is strictly dominated by simpler 3-pillar models (`p_Holm = 0.0007`).
-- **PostgreSQL 16.8 remains sharper than all learned models on zero-cardinality queries** (`Z-geo 1.47` vs `E12b 4.00`, `p_Holm = 0.0007`) thanks to exact MCVs and column histograms.
+- **Adding raw query-count structural features or learnable relational attention biases** degrades OOD 3–4 join generalization; combining all five enhancements (`E12c`) yields higher Q-error than simpler 3-pillar models across all tested slices (`p_Holm = 0.0007`).
+- **PostgreSQL 16.8 remains sharper than all learned models on zero-cardinality queries** (`Z-geo 1.47` vs `E12b 4.00`, `p_Holm = 0.0007`), consistent with its exact MCVs and column histograms.
 
 ---
 
@@ -175,10 +181,10 @@ Key secondary confirmation checks (all Holm-adjusted within hypothesis): `E12b` 
 
 1. **No live PostgreSQL query-plan execution experiments:** Only offline cardinality Q-error and standalone Python/PyTorch inference timings were measured. **We do NOT claim production readiness or end-to-end SQL execution speedups.** Whether lower Q-error translates into faster query execution plans remains an **untested hypothesis** requiring optimizer-in-the-loop experiments.
 2. **Static IMDb star-join schema only:** All workloads evaluate read-only star joins rooted at `title` over 6 IMDb tables (`2013` snapshot). Generalization to cyclic/chain multi-key schemas (e.g., STATS-CEB, TPC-DS) or dynamic write/update drift is **untested**.
-3. **20 generation timeouts (`0.42%`) on `confirmation_pos`:** `20` of `4,784` positive candidate queries exceeded both the `800 ms` direct timeout and `60,000 ms` grouped star-count timeout and were excluded (fully logged in `confirmation_pos_rejections.json.gz`). Although tiny (`0.42%`), this slightly censors the very slowest SQL queries.
+3. **20 generation timeouts (`0.42%`) on `confirmation_pos`:** All `20` of the `4,784` positive candidate queries that timed out were single-table (`0`-join) `cast_info` queries exceeding the `800 ms` direct `COUNT(*)` timeout (`Direct COUNT(*) exceeded 800 ms (not a star join).`), where the grouped star-join fallback (`exact_grouped_star_count`) was inapplicable (fully logged in `confirmation_pos_rejections.json.gz`). Zero multi-table queries timed out on the `60,000 ms` grouped fallback. Although small (`0.42%`), this slightly censors slow single-table `cast_info` scans.
 4. **Higher-order (3–5 way) join degree skew:** Pairwise fanout statistics still underestimate extreme 5-way joins, leaving a ~`19–22×` median Q-error floor on queries `>460.5M`.
 5. **Fixed 3 training seeds & 1 sample seed (`seed42`):** Variance across sample-store random seeds was not swept across all 21 models; neural variance is quantified across 3 training seeds (`ddof = 1`).
-6. **Observational nature of attention diagnostics:** JOB-light #59 attention weight concentration (`69.35%` on `T:mc + P:mc`) is observational correlation, not formal causal intervention proof.
+6. **Observational nature of attention diagnostics:** JOB-light #59 attention weight concentration (`T:mc` alone: `47.99%` vs `1/13 = 7.69%` uniform; `T:mc + P:mc` combined: `69.35%` vs `2/13 = 15.38%` uniform) is an observational diagnostic, not formal causal proof.
 
 ---
 
@@ -251,10 +257,10 @@ Archived offline verification evidence: [`research_artifacts/evidence/verificati
 
 - **Recommended Research Architecture:** **`E12b_comb_mscn`** (`comb-mscn-res-adapt`: parameter-matched DeepSets `MSCN` backbone + training-only pairwise join fanout anchor + unrestricted Huber log-space residual head + nested `1k ⊂ 10k ⊂ 100k` adaptive sampling; structural features OFF, relational attention OFF).
 - **Evidence-Based Justification:**
-  1. **Highest overall and OOD accuracy across all clean and confirmation benchmarks:** Best Geo-Mean (`3.29 ± 0.05`) and P95 (`49.74 ± 2.92`) on fresh `confirmation_pos` (`n = 2,500`), best 3-join P95 (`30.45`), best 4-join P95 (`130.96` vs `E12` `201.88`, `p = 0.0003`), best beyond-`train_max` P95 (`85.18`), best empty-1k P95 (`85.25`), and lowest worst-case Max Q-error (`2,447` vs `E12` `6,770` and `E0` `4.14M`).
-  2. **Statistically verified over every major competitor** on fresh queries (`p_Holm <= 0.0015` vs `E12`, `E12c`, `E10b`, `E5`, `E4`, `E3`, `E2`, `E0` on positive queries).
-  3. **Lowest computational cost among combined models:** Trains ~3× faster than `E12` (`43.7 s` vs `130.6 s` on RTX 3060 Ti), runs 31% faster on CPU (`0.711 ms` vs `1.030 ms` excl. parse), and exhibits minimal seed variance (`±0.05` Geo-Mean).
-- **Low-Memory Alternative (`<5 MB` RAM):** `E10b_mscn_matched_residual` (`confirmation_pos` Geo `3.73`, P95 `63.75`, `0.634 ms` excl. parse) when zero-cardinality queries are handled separately by database catalogs.
+  1. **Lowest overall and OOD tail error across clean and confirmation benchmarks:** Lowest Geo-Mean (`3.29 ± 0.05`) and P95 (`49.74 ± 2.92`) on fresh `confirmation_pos` (`n = 2,500`), lowest 4-join P95 (`130.96` vs `E12` `201.88`, `p = 0.0003`) and pooled 3+4-join P95 (`93.69` vs `E12` `115.06`, `p_Holm = 0.0015`), lowest beyond-`train_max` P95 (`85.18`), lowest empty-1k P95 (`85.25`), and lowest worst-case Max Q-error (`2,447` vs `E12` `6,770` and `E0` `4.14M`).
+  2. **Statistically verified over every major competitor** on fresh positive queries (`p_Holm <= 0.0015` vs `E12`, `E12c`, `E10b`, `E5`, `E4`, `E3`, `E2`, `E0`).
+  3. **Lowest computational cost among combined models:** Trains ~`3×` faster than `E12` (`43.7 s` vs `130.6 s` on RTX 3060 Ti), runs `31%` faster on CPU (`0.7111 ms` vs `1.0300 ms` excl. parse), and exhibits low seed variance (`±0.05` Geo-Mean).
+- **Low-Memory Alternative (`<5 MB` RAM):** `E10b_mscn_matched_residual` (`confirmation_pos` Geo `3.73`, P95 `63.75`, `0.6336 ms` excl. parse) when zero-cardinality queries are handled separately by database catalogs.
 - **Explicit Scope Boundary:** Recommended strictly as a **research architecture** for learned star-join cardinality estimation, NOT claimed as production-ready without optimizer integration and dynamic-update support.
 
 ---
@@ -263,16 +269,17 @@ Archived offline verification evidence: [`research_artifacts/evidence/verificati
 
 | Conclusion / Research Claim | Verdict | Evidence Basis |
 |---|---|---|
-| **H2:** Pairwise join fanout + log-space residual learning dramatically improves `>460.5M` extrapolation | **SUPPORTED** | `confirmation_pos` `beyond_train_max` (`n=317`): `E11` vs `E3` ratio `0.1360`, `E12b` vs `E2` ratio `0.1133`, `E12b` vs `E4` ratio `0.6688` (all `p_Holm = 0.0007`) |
+| **H2:** Pairwise join fanout + log-space residual learning improves `>460.5M` extrapolation | **SUPPORTED** | `confirmation_pos` `beyond_train_max` (`n=317`): `E11` vs `E3` ratio `0.1360`, `E12b` vs `E2` ratio `0.1133`, `E12b` vs `E4` ratio `0.6688` (all `p_Holm = 0.0007`) |
 | **H3:** Nested `1k–100k` adaptive sampling improves empty-1k and zero-cardinality estimation | **SUPPORTED** | `empty_1k_bitmap` (`n=662`) ratio `0.7064`; `confirmation_zero` (`n=250`) ratio `0.1912` (both `p_Holm = 0.0007`) |
 | **H4:** Combined MSCN (`E12b`) outperforms Combined Attention (`E12`) overall | **SUPPORTED** | `independent_test` (`p_Holm = 0.0022`) and `confirmation_pos` (`n=2,500`, Geo ratio `0.9709`, `p_Holm = 0.0015`; P95 ratio `0.8159`, `p = 0.0002`) |
 | Leakage & unbiased workload design materially change benchmark rankings | **SUPPORTED** | Branch `01` canonicalization audit (`181/500` `scale`, `10/70` `job-light` overlaps) & `>460.5M` ceiling exposure |
 | PostgreSQL 16.8 remains stronger than all learned models on `actual == 0` queries | **SUPPORTED** | `confirmation_zero` (`n=250`): `E0` Z-geo `1.47` vs `E12b` `4.00` (ratio `2.727`, `p_Holm = 0.0007`) |
-| **H1:** Self-attention outperforms parameter-matched MSCN overall | **CONTRADICTED / NOT SUPPORTED** | `E3` vs `E2` Geo tied (`1.0119`, `p_Holm = 0.232`), P95 significantly worse (`1.2440`, `p = 0.0001`); `E12` loses to `E12b` on both |
-| **H5:** Combined Attention (`E12`) achieves better P95 on 3-join & 4-join queries | **CONTRADICTED (REVERSED)** | `confirmation_pos` `joins_3_and_4` (`n=1,000`): `E12` P95 `115.06` vs `E12b` `93.69` (`ratio = 1.2281`, `p_Holm = 0.0015`); 4-join P95 `201.88` vs `130.96` (`p = 0.0003`) |
-| **H6:** Combining all 5 enhancements (`E12c`) beats simpler 3-pillar models | **CONTRADICTED** | `confirmation_pos` Geo `3.574` vs `E12b` `3.295` (`p_Holm = 0.0007`), P95 `74.70` vs `49.74` (`1.50×` worse) |
+| **H1:** Self-attention outperforms parameter-matched MSCN overall | **NOT SUPPORTED** | `E3` vs `E2` Geo tied (`1.0119`, `p_Holm = 0.232`), P95 significantly worse (`1.2440`, `p = 0.0001`); `E12` loses to `E12b` on both |
+| **H5:** Combined Attention (`E12`) achieves better P95 on 3-join & 4-join queries | **CONTRADICTED** | Pooled `joins_3_and_4` (`n=1,000`): `E12` P95 `115.06` vs `E12b` `93.69` (`p_Holm = 0.0015`); `joins_4` (`n=500`): `201.88` vs `130.96` (`p = 0.0003`); `joins_3` alone (`n=500`) is **inconclusive** (`37.46` vs `30.45`, `p = 0.272`) |
+| **H6:** Combining all 5 enhancements (`E12c`) beats simpler 3-pillar models | **CONTRADICTED** | `confirmation_pos` Geo `3.574` vs `E12b` `3.295` (`p_Holm = 0.0007`), P95 `74.70` vs `49.74` (`1.50×` higher) |
 | Unbounded linear heads alone enable `>460.5M` extrapolation | **CONTRADICTED** | Branch `02`: `0` predictions above `460.5M` without analytical fanout anchor |
 | Branch `09` claim that `independent_test` was never previously accessed | **CONTRADICTED (CORRECTED)** | Branch `01` (`cb70e51`) evaluated 3 baselines on `independent_test` |
-| Slight `E12` median edge on 1–2 join queries vs `E12b` | **INCONCLUSIVE / MINOR** | `confirmation_pos` overall median `1.912` vs `1.984` (`p = 0.0477`, CI `[0.933, 1.001]` straddles `1.0`); reversed on 3–4 joins |
-| Causal role of attention weights in JOB-light #59 failure | **INCONCLUSIVE (OBSERVATIONAL ONLY)** | High mass on `T:mc + P:mc` (`69.35%`) persists after SQL fix, but causal intervention was not established |
+| Standalone 3-join P95 difference between `E12` and `E12b` | **INCONCLUSIVE** | `confirmation_pos` `joins_3` (`n=500`): `37.46` vs `30.45`, ratio `1.230 [0.872, 1.685]`, `p = 0.272` |
+| Overall median Q-error advantage between `E12` and `E12b` | **INCONCLUSIVE (OPPOSITE DIRECTIONS)** | `E12b` lower on `independent_test` (`1.97` vs `2.00`, `p = 0.503`); `E12` lower on `confirmation_pos` (`1.91` vs `1.98`, `p = 0.0477`, CI includes `1.0`) |
+| Causal role of attention weights in JOB-light #59 failure | **INCONCLUSIVE (OBSERVATIONAL ONLY)** | `T:mc` alone `47.99%` (vs `7.69%` uniform) and `T:mc + P:mc` `69.35%` (vs `15.38%` uniform), but causal intervention was not established |
 | End-to-end PostgreSQL SQL execution speedups & non-star schema transfer | **INCONCLUSIVE (UNTESTED)** | Not experimentally measured; explicitly left as future work |

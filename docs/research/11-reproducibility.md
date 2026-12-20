@@ -1,5 +1,8 @@
 # Branch 11 — Offline Reproducibility Package and Independent Verification
 
+> [!NOTE]
+> **Historical Branch 11 Record — Extended on Branches 14 & 15:** Preserved intact below. On Branch `11`, `research_artifacts/` contained `25` files (`5.328 MB`) covering the 8 historical workloads (`89,352` offline checks) and `51` unique `.pt` checkpoint SHA-256 hashes (plus `3` `E5` references to `E3` = `54` neural/hybrid series). Branches `14-confirmation-benchmark` and `15-final-stabilization` extend `research_artifacts/` to `34` files (`7.284 MB`, `95,514` offline checks including `confirmation_pos`, `confirmation_zero`, and `H1`–`H6`). Use [`REPRODUCE.md`](REPRODUCE.md) on `15-final-stabilization` (or `14-confirmation-benchmark`) to verify the complete corpus.
+
 **Branch:** `11-reproducibility`  
 **Parent branch:** `10-evaluation-corrections` (`ef57f78`)  
 **Objective:** Package all exact evaluated workloads, full-precision raw predictions for all 21 estimators across all seeds, complete experiment/checkpoint/environment metadata, test execution evidence, and a standalone zero-dependency offline verification script into GitHub (`research_artifacts/`, `5.33 MB` total across `25` tracked files) so any external researcher can independently audit every numerical result using only a fresh Git clone — without PostgreSQL, PyTorch, GPU hardware, or trained `.pt` checkpoints.
