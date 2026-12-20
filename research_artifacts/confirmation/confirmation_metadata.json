@@ -1,0 +1,209 @@
+{
+  "format_version": 1,
+  "generated_utc": "2026-12-20T03:16:47.388802+00:00",
+  "protocol_file": "confirmation/protocol.json",
+  "protocol_sha256": "ffad4a12147d27e12a0fb00cd268407362750a0fa1b2d0fc976052d56af193a3",
+  "frozen_verification": {
+    "verified_checkpoints": 51,
+    "sample_1k_verified": true,
+    "nested_100k_verified": true
+  },
+  "git_at_execution": {
+    "branch": "14-confirmation-benchmark",
+    "commit": "786c31e6521301151ad605c3884b4feec38b3559",
+    "short_commit": "786c31e"
+  },
+  "postgres": {
+    "metadata_digest": "eadf876d89a69f9175614f3920fe3537244212cfb3619a76b92865c942cffcbe",
+    "server_version": "16.8"
+  },
+  "prior_deduplication": {
+    "train_90k_unique": 90000,
+    "val_10k_unique": 10000,
+    "synthetic_unique": 5000,
+    "scale_unique": 500,
+    "job-light_unique": 70,
+    "legacy_unseen_unique": 161,
+    "independent_dev_unique": 250,
+    "independent_dev_zero_unique": 25,
+    "independent_test_unique": 1000,
+    "independent_test_zero_unique": 50,
+    "total_prior_unique_signatures": 106857
+  },
+  "generation_seconds": 9.21,
+  "total_elapsed_seconds": 142.89,
+  "slice_counts": {
+    "all_positive": 2500,
+    "beyond_train_max": 317,
+    "empty_1k_bitmap": 662,
+    "joins_3": 500,
+    "joins_4": 500,
+    "joins_3_and_4": 1000,
+    "zero_cardinality_shifted": 250
+  },
+  "figures": [
+    "docs/research/results/14-confirmation-benchmark/figures/fig_14_confirmation_vs_original.png",
+    "docs/research/results/14-confirmation-benchmark/figures/fig_14_confirmation_vs_original.pdf",
+    "docs/research/results/14-confirmation-benchmark/figures/fig_14_hypotheses_forest.png",
+    "docs/research/results/14-confirmation-benchmark/figures/fig_14_hypotheses_forest.pdf",
+    "docs/research/results/14-confirmation-benchmark/figures/fig_14_join_scaling.png",
+    "docs/research/results/14-confirmation-benchmark/figures/fig_14_join_scaling.pdf"
+  ],
+  "workloads": {
+    "confirmation_pos": {
+      "workload_file": "confirmation/confirmation_pos.json.gz",
+      "predictions_file": "confirmation/confirmation_pos_predictions.csv.gz",
+      "rejections_file": "confirmation/confirmation_pos_rejections.json.gz",
+      "n_queries": 2500,
+      "n_positive": 2500,
+      "n_zero": 0,
+      "n_empty_1k_bitmap": 662,
+      "n_exceeds_train_max": 317,
+      "overlap_prior_workloads": 0,
+      "by_joins": {
+        "0": 500,
+        "1": 500,
+        "2": 500,
+        "3": 500,
+        "4": 500
+      },
+      "ground_truth_methods": {
+        "direct_count_star": 1721,
+        "exact_grouped_star_count": 779
+      },
+      "direct_timed_out_fallback_count": 779,
+      "rejections_summary": {
+        "total_rejected": 2284,
+        "by_reason": {
+          "overlap_existing_dataset": 1319,
+          "timeout": 20,
+          "zero_cardinality_in_positive_split": 945
+        },
+        "timeout_count": 20,
+        "error_count": 0,
+        "sample_timeouts": [
+          {
+            "split": "confirmation_pos",
+            "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.person_id > 3090 AND ci.role_id < 8;",
+            "canonical_hash": "b13b3eb051074549",
+            "reason": "timeout",
+            "error_type": "QueryCanceled",
+            "detail": "Direct COUNT(*) exceeded 800 ms (not a star join)."
+          },
+          {
+            "split": "confirmation_pos",
+            "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.person_id > 5406 AND ci.role_id < 11;",
+            "canonical_hash": "e2b5af76c8cd35ed",
+            "reason": "timeout",
+            "error_type": "QueryCanceled",
+            "detail": "Direct COUNT(*) exceeded 800 ms (not a star join)."
+          },
+          {
+            "split": "confirmation_pos",
+            "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.person_id > 6172;",
+            "canonical_hash": "22e3487a61af9f07",
+            "reason": "timeout",
+            "error_type": "QueryCanceled",
+            "detail": "Direct COUNT(*) exceeded 800 ms (not a star join)."
+          },
+          {
+            "split": "confirmation_pos",
+            "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.role_id < 10 AND ci.person_id < 2528204;",
+            "canonical_hash": "16199123a61d16ac",
+            "reason": "timeout",
+            "error_type": "QueryCanceled",
+            "detail": "Direct COUNT(*) exceeded 800 ms (not a star join)."
+          },
+          {
+            "split": "confirmation_pos",
+            "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.person_id > 218827;",
+            "canonical_hash": "9bde884de04fd480",
+            "reason": "timeout",
+            "error_type": "QueryCanceled",
+            "detail": "Direct COUNT(*) exceeded 800 ms (not a star join)."
+          },
+          {
+            "split": "confirmation_pos",
+            "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.person_id > 3346 AND ci.role_id < 8;",
+            "canonical_hash": "bb0d6ca6647e8ab3",
+            "reason": "timeout",
+            "error_type": "QueryCanceled",
+            "detail": "Direct COUNT(*) exceeded 800 ms (not a star join)."
+          },
+          {
+            "split": "confirmation_pos",
+            "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.person_id > 1954;",
+            "canonical_hash": "15bdb658dce04e45",
+            "reason": "timeout",
+            "error_type": "QueryCanceled",
+            "detail": "Direct COUNT(*) exceeded 800 ms (not a star join)."
+          },
+          {
+            "split": "confirmation_pos",
+            "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.person_id > 17707 AND ci.role_id < 3;",
+            "canonical_hash": "e44b20cbb918c0b2",
+            "reason": "timeout",
+            "error_type": "QueryCanceled",
+            "detail": "Direct COUNT(*) exceeded 800 ms (not a star join)."
+          },
+          {
+            "split": "confirmation_pos",
+            "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.person_id > 9908;",
+            "canonical_hash": "1ba65e4f03360c64",
+            "reason": "timeout",
+            "error_type": "QueryCanceled",
+            "detail": "Direct COUNT(*) exceeded 800 ms (not a star join)."
+          },
+          {
+            "split": "confirmation_pos",
+            "sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.person_id > 6811 AND ci.role_id < 9;",
+            "canonical_hash": "91291acfb9cf3181",
+            "reason": "timeout",
+            "error_type": "QueryCanceled",
+            "detail": "Direct COUNT(*) exceeded 800 ms (not a star join)."
+          }
+        ],
+        "sample_errors": []
+      },
+      "fingerprint": "144a6c91104565fcc49488d8d1cf6218696cb323db1b93b3d2d0936a952b8fcd",
+      "prediction_rows": 142500,
+      "eval_seconds": 14.52
+    },
+    "confirmation_zero": {
+      "workload_file": "confirmation/confirmation_zero.json.gz",
+      "predictions_file": "confirmation/confirmation_zero_predictions.csv.gz",
+      "rejections_file": "confirmation/confirmation_zero_rejections.json.gz",
+      "n_queries": 250,
+      "n_positive": 0,
+      "n_zero": 250,
+      "n_empty_1k_bitmap": 248,
+      "n_exceeds_train_max": 0,
+      "overlap_prior_workloads": 0,
+      "by_joins": {
+        "0": 50,
+        "1": 50,
+        "2": 50,
+        "3": 50,
+        "4": 50
+      },
+      "ground_truth_methods": {
+        "direct_count_star": 250
+      },
+      "direct_timed_out_fallback_count": 0,
+      "rejections_summary": {
+        "total_rejected": 100,
+        "by_reason": {
+          "duplicate_or_overlap": 83,
+          "positive_cardinality_in_zero_split": 17
+        },
+        "timeout_count": 0,
+        "error_count": 0,
+        "sample_timeouts": [],
+        "sample_errors": []
+      },
+      "fingerprint": "adacac6382b1499774aafd01486769b5b1c4e92d1271c606007019ab4754c156",
+      "prediction_rows": 14250,
+      "eval_seconds": 3.39
+    }
+  }
+}

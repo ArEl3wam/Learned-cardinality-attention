@@ -1,7 +1,7 @@
 {
   "status": "PASSED",
-  "verified_utc": "2026-12-20T02:04:00.987124+00:00",
-  "elapsed_seconds": 197.31,
+  "verified_utc": "2026-12-20T03:24:16.164464+00:00",
+  "elapsed_seconds": 291.24,
   "offline_dependencies": {
     "python": "3.12.11",
     "numpy": "2.5.5"
@@ -77,9 +77,16 @@
     "strat/empty_1k_bitmap": 72,
     "strat/independent_test_zero_shifted": 108
   },
-  "confirmation_verification": null,
-  "total_metric_checks": 87192,
-  "total_paired_checks": 2160,
+  "confirmation_verification": {
+    "metric_checks": 5586,
+    "paired_checks": 576,
+    "workloads": [
+      "confirmation_pos",
+      "confirmation_zero"
+    ]
+  },
+  "total_metric_checks": 92778,
+  "total_paired_checks": 2736,
   "integrity_error_count": 0,
   "discrepancy_count": 0,
   "integrity_errors": [],

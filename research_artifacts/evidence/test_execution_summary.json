@@ -1,11 +1,10 @@
 {
-  "branch_id": "11-reproducibility",
-  "executed_utc": "2026-12-20T02:01:06.713430+00:00",
+  "executed_utc": "2026-12-20T03:19:18.137699+00:00",
   "command": "pytest tests/ -v",
   "exit_code": 0,
-  "duration_seconds": 33.22,
-  "passed": 102,
+  "passed": 107,
   "failed": 0,
   "skipped": 0,
-  "total": 102
+  "elapsed_seconds": 30.87,
+  "log_file": "evidence/test_execution.log"
 }

@@ -1,9 +1,9 @@
 # Research Artifact Index (`research_artifacts/`)
 
-Complete inventory of all compact, version-controlled research artifacts committed on branch `11-reproducibility` for independent offline verification from GitHub alone.
+Complete inventory of all compact, version-controlled research artifacts committed across branches `11-reproducibility` and `14-confirmation-benchmark` for independent offline verification from GitHub alone.
 
-**Total tracked files:** `25` (plus `artifact_inventory.json`)  
-**Total size:** `5,586,958` bytes (`5.328 MB`)  
+**Total tracked files:** `34` (plus `artifact_inventory.json`)  
+**Total size:** `7,637,766` bytes (`7.284 MB`)  
 **Base 1k sample fingerprint (`seed42`):** `21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668`  
 **Nested 1k ⊂ 10k ⊂ 100k sample fingerprint (`seed42`):** `244e6fbf9245c38e7a2522e75b2631f82c40f48077decf0db600aa26f175a8d6`
 
@@ -52,8 +52,24 @@ Columns: `workload,query_id,model_id,train_seed,sample_seed,actual,predicted` (`
 | [metadata/workloads_metadata.json](../../research_artifacts/metadata/workloads_metadata.json) | `8,051` | `6bd524e253088dad...8e2` | Workload fingerprints, overlap counts, sample fingerprints, Branch 09 cross-check |
 | [metadata/environment_metadata.json](../../research_artifacts/metadata/environment_metadata.json) | `4,004` | `6a84cbc0915e0b16...0c1` | Python/dependency versions, PG 16.8 settings & table stats, hardware specs, branch commits |
 | [metadata/published_summaries.json.gz](../../research_artifacts/metadata/published_summaries.json.gz) | `879,386` | `7cb83d083661dc7d...c35` | Canonical aggregate/stratified tables + paired statistical comparisons verified offline |
-| [evidence/test_execution_summary.json](../../research_artifacts/evidence/test_execution_summary.json) | `237` | `5ac99029fae98d69...cfa` | Structured pytest summary (`102 passed, 0 failed, 0 skipped`) |
-| [evidence/test_execution.log](../../research_artifacts/evidence/test_execution.log) | `13,009` | `4e23324d58c45e59...49f` | Complete verbose pytest execution log |
-| [evidence/verification_report.json](../../research_artifacts/evidence/verification_report.json) | `2,227` | `58d43f75f86c2c78...de1` | Machine-readable output of `scripts/verify_research_results.py --all` (`PASSED`, `89,352` checks) |
-| [evidence/verification_summary.md](../../research_artifacts/evidence/verification_summary.md) | `1,515` | `02c008d8549fd535...baa` | Human-readable offline verification summary |
-| [artifact_inventory.json](../../research_artifacts/artifact_inventory.json) | — | *(self-manifest)* | Full machine-readable inventory with exact full 64-char SHA-256 checksums for every file above |
+| [evidence/test_execution_summary.json](../../research_artifacts/evidence/test_execution_summary.json) | `229` | `5412ec69b472913c...a9a` | Structured pytest summary (`107 passed, 0 failed, 0 skipped`) |
+| [evidence/test_execution.log](../../research_artifacts/evidence/test_execution.log) | `13,564` | `06f028f0e72baccb...9f4` | Complete verbose pytest execution log (`107 passed`) |
+| [evidence/verification_report.json](../../research_artifacts/evidence/verification_report.json) | `2,359` | `6094438b47b1bf74...18d` | Machine-readable output of `scripts/verify_research_results.py --all` (`PASSED`, `95,514` checks) |
+| [evidence/verification_summary.md](../../research_artifacts/evidence/verification_summary.md) | `1,697` | `bdbe8ea2c5f92028...4d1` | Human-readable offline verification summary |
+| [artifact_inventory.json](../../research_artifacts/artifact_inventory.json) | — | *(self-manifest)* | Full machine-readable inventory with exact full 64-char SHA-256 checksums for every file above and below |
+
+---
+
+## 4. Branch 14 Fresh Confirmation Benchmark Artifacts (`research_artifacts/confirmation/`)
+
+| File | Bytes | SHA-256 | Purpose |
+|---|---:|---|---|
+| [confirmation/protocol.json](../../research_artifacts/confirmation/protocol.json) | `48,204` | `ffad4a12147d27e1...3a3` | Pre-registered frozen protocol (21 estimators, 51 `.pt` checksums, H1–H6; commit `786c31e`) |
+| [confirmation/confirmation_pos.json.gz](../../research_artifacts/confirmation/confirmation_pos.json.gz) | `172,510` | `09909828fa0234fc...55a` | `2,500` fresh positive queries (`500`/join `0..4`, seed `202614`, FP `144a6c91...952b8fcd`) |
+| [confirmation/confirmation_pos_rejections.json.gz](../../research_artifacts/confirmation/confirmation_pos_rejections.json.gz) | `46,238` | `dc4ad4f5b3e10b5e...e84` | Complete log of `2,284` rejected positive candidates (`1,319` overlap, `945` zero, `20` timeouts) |
+| [confirmation/confirmation_pos_predictions.csv.gz](../../research_artifacts/confirmation/confirmation_pos_predictions.csv.gz) | `1,599,639` | `d081fa1324a5b434...4fb` | `142,500` full-precision predictions (`2,500 × 57` model-seed series) |
+| [confirmation/confirmation_zero.json.gz](../../research_artifacts/confirmation/confirmation_zero.json.gz) | `18,224` | `c496f4595d526964...878` | `250` fresh zero-cardinality queries (`50`/join `0..4`, seed `202714`, FP `adacac63...ab4754c156`) |
+| [confirmation/confirmation_zero_rejections.json.gz](../../research_artifacts/confirmation/confirmation_zero_rejections.json.gz) | `1,507` | `dd6a32cbcf600795...dae` | Complete log of `100` rejected zero candidates (`83` dup/overlap, `17` positive) |
+| [confirmation/confirmation_zero_predictions.csv.gz](../../research_artifacts/confirmation/confirmation_zero_predictions.csv.gz) | `61,376` | `e162bf45f73a358e...2d5` | `14,250` full-precision predictions (`250 × 57` model-seed series) |
+| [confirmation/confirmation_metadata.json](../../research_artifacts/confirmation/confirmation_metadata.json) | `7,857` | `037e45f9d752685c...7c3` | Execution metadata, checkpoint verification, rejection summary, workload fingerprints |
+| [confirmation/confirmation_published_summaries.json.gz](../../research_artifacts/confirmation/confirmation_published_summaries.json.gz) | `94,392` | `dc95d02267a431c9...8e8` | Published confirmation tables + H1–H6 primary/secondary paired results verified offline |

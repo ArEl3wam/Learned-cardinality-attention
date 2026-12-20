@@ -1,12 +1,12 @@
 # Offline Research Verification Summary
 
 - **Status:** `PASSED`
-- **Verified (UTC):** `2026-12-20T02:04:00.987124+00:00`
-- **Elapsed:** `197.31 s`
+- **Verified (UTC):** `2026-12-20T03:24:16.164464+00:00`
+- **Elapsed:** `291.24 s`
 - **Runtime environment:** Python `3.12.11`, NumPy `2.5.5` (zero PostgreSQL / PyTorch / GPU / `lca` imports)
 - **Inventory files checksum-verified:** `0`
-- **Independent aggregate/stratified metric checks:** `87,192`
-- **Independent paired bootstrap/permutation checks:** `2,160`
+- **Independent aggregate/stratified metric checks:** `92,778`
+- **Independent paired bootstrap/permutation checks:** `2,736`
 - **Integrity errors:** `0`
 - **Numerical discrepancies exceeding tolerance:** `0`
 
@@ -38,3 +38,9 @@
 | `strat/beyond_train_max` | `90` |
 | `strat/empty_1k_bitmap` | `72` |
 | `strat/independent_test_zero_shifted` | `108` |
+
+## Confirmation Benchmark Verification (Branch 14)
+
+- Workloads verified: `confirmation_pos, confirmation_zero`
+- Metric checks: `5,586`
+- Hypothesis paired checks (H1–H6): `576`

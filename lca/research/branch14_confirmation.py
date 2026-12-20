@@ -500,7 +500,12 @@ def _generate_confirmation_figures(
     return saved
 
 
-def run_confirmation_benchmark(pg_cfg: PGConfig, *, seeds: list[int] = [1, 2, 3]) -> dict[str, Any]:
+def run_confirmation_benchmark(
+    pg_cfg: PGConfig,
+    *,
+    seeds: list[int] = [1, 2, 3],
+    reuse_generated_pos: bool = False,
+) -> dict[str, Any]:
     """Execute the complete pre-registered Branch 14 confirmation benchmark."""
     t_all = time.time()
     assert PROTOCOL_PATH.exists(), f"Pre-registered protocol missing: {PROTOCOL_PATH}. Run --write-protocol first!"
@@ -511,9 +516,9 @@ def run_confirmation_benchmark(pg_cfg: PGConfig, *, seeds: list[int] = [1, 2, 3]
     print(f"[Branch 14] Running frozen confirmation benchmark on device={dev}", flush=True)
     print(f"[Branch 14] Protocol SHA-256: {protocol_sha}", flush=True)
 
-    # 1. Load frozen samples & verify ALL 54 frozen checkpoints against protocol.json
+    # 1. Load frozen samples & verify ALL 51 frozen checkpoints against protocol.json
     store = SampleStore.load(DEFAULT_SAMPLES_DIR)
-    nested_store = NestedSampleStore.load(ADAPTIVE_SAMPLES_DIR)
+    nested_store = NestedSampleStore.load(ADAPTIVE_SAMPLES_DIR / f"seed{store.seed}", base_store=store)
     freeze_check = verify_frozen_assets(protocol, store, nested_store)
     print(
         f"[Branch 14] Verified {freeze_check['verified_checkpoints']} frozen checkpoints + 1k/100k sample fingerprints.",
@@ -521,12 +526,16 @@ def run_confirmation_benchmark(pg_cfg: PGConfig, *, seeds: list[int] = [1, 2, 3]
     )
 
     # 2. Load frozen schema & training-only join statistics
-    train_all = _read_csv(ROOT / "data" / "train.csv")
-    schema = _build_schema(train_all)
-    train_rows = train_all[:TRAIN_SPLIT_SIZE]
-    join_stats = extract_join_statistics_from_training(train_rows, store)
-    stat_pair = StatisticalFanoutEstimator(store, join_stats, mode="pairwise", empty_alpha=0.5)
-    stat_indep = StatisticalFanoutEstimator(store, join_stats, mode="independent", empty_alpha=0.5)
+    tables_tr, joins_tr, preds_tr, labels_tr = _read_csv(ROOT / "data" / "train")
+    schema = _build_schema(
+        tables_tr[:TRAIN_SPLIT_SIZE],
+        joins_tr[:TRAIN_SPLIT_SIZE],
+        preds_tr[:TRAIN_SPLIT_SIZE],
+        labels_tr[:TRAIN_SPLIT_SIZE],
+    )
+    join_stats = extract_join_statistics_from_training()
+    stat_pair = StatisticalFanoutEstimator(join_stats, mode="pairwise", empty_alpha=0.5)
+    stat_indep = StatisticalFanoutEstimator(join_stats, mode="independence", empty_alpha=0.5)
 
     # 3. Load ALL prior canonical signatures (train_90k + val_10k + all 8 prior workloads)
     train_sigs, val_sigs = load_train_val_signatures()
@@ -549,41 +558,62 @@ def run_confirmation_benchmark(pg_cfg: PGConfig, *, seeds: list[int] = [1, 2, 3]
         pg_meta = collect_pg_cache_metadata(conn)
         pg_digest = compute_pg_metadata_digest(pg_meta)
         pools = _sample_value_pools(conn)
-        grouped_cache = GroupedStarCountCache()
+        grouped_cache = GroupedStarCountCache(conn)
 
-        print(
-            f"[Branch 14] Generating confirmation_pos ({CONFIRMATION_PER_JOIN * 5} queries = {CONFIRMATION_PER_JOIN}/join, seed={CONFIRMATION_POS_SEED})...",
-            flush=True,
-        )
-        pos_raw, pos_rej = _generate_one_positive_split(
-            "confirmation_pos",
-            conn,
-            store,
-            pools,
-            forbidden_sigs,
-            per_join_count=CONFIRMATION_PER_JOIN,
-            seed=CONFIRMATION_POS_SEED,
-            direct_timeout_ms=DIRECT_TIMEOUT_MS,
-            grouped_timeout_ms=GROUPED_TIMEOUT_MS,
-            grouped_cache=grouped_cache,
-        )
+        pos_saved = CONF_ARTIFACTS_DIR / "confirmation_pos.json.gz"
+        pos_rej_saved = CONF_ARTIFACTS_DIR / "confirmation_pos_rejections.json.gz"
+        if reuse_generated_pos and pos_saved.exists() and pos_rej_saved.exists():
+            print(f"[Branch 14] Reusing already-generated {pos_saved} (verifying invariants)...", flush=True)
+            with gzip.open(pos_saved, "rt", encoding="utf-8") as f:
+                pos_raw = json.load(f)
+            with gzip.open(pos_rej_saved, "rt", encoding="utf-8") as f:
+                pos_rej = json.load(f)
+            for r in pos_raw:
+                forbidden_sigs.add(canonicalize_parsed(parse_sql(r["raw_sql"])).signature)
+            print(f"[Branch 14] Loaded {len(pos_raw)} positive queries + {len(pos_rej)} rejection logs.", flush=True)
+        else:
+            print(
+                f"[Branch 14] Generating confirmation_pos ({CONFIRMATION_PER_JOIN * 5} queries = {CONFIRMATION_PER_JOIN}/join, seed={CONFIRMATION_POS_SEED})...",
+                flush=True,
+            )
+            pos_raw, pos_rej = _generate_one_positive_split(
+                "confirmation_pos",
+                conn,
+                store,
+                pools,
+                forbidden_sigs,
+                per_join_count=CONFIRMATION_PER_JOIN,
+                seed=CONFIRMATION_POS_SEED,
+                direct_timeout_ms=DIRECT_TIMEOUT_MS,
+                grouped_timeout_ms=GROUPED_TIMEOUT_MS,
+                grouped_cache=grouped_cache,
+            )
 
-        print(
-            f"[Branch 14] Generating confirmation_zero ({CONFIRMATION_ZERO_TARGET} queries = {CONFIRMATION_ZERO_TARGET // 5}/join, seed={CONFIRMATION_ZERO_SEED})...",
-            flush=True,
-        )
-        zero_raw, zero_rej = _generate_one_zero_split(
-            "confirmation_zero",
-            conn,
-            store,
-            pools,
-            forbidden_sigs,
-            target_count=CONFIRMATION_ZERO_TARGET,
-            seed=CONFIRMATION_ZERO_SEED,
-            direct_timeout_ms=DIRECT_TIMEOUT_MS,
-            grouped_timeout_ms=30_000,
-            grouped_cache=grouped_cache,
-        )
+        zero_saved = CONF_ARTIFACTS_DIR / "confirmation_zero.json.gz"
+        zero_rej_saved = CONF_ARTIFACTS_DIR / "confirmation_zero_rejections.json.gz"
+        if reuse_generated_pos and zero_saved.exists() and zero_rej_saved.exists():
+            print(f"[Branch 14] Reusing already-generated {zero_saved} (verifying invariants)...", flush=True)
+            with gzip.open(zero_saved, "rt", encoding="utf-8") as f:
+                zero_raw = json.load(f)
+            with gzip.open(zero_rej_saved, "rt", encoding="utf-8") as f:
+                zero_rej = json.load(f)
+        else:
+            print(
+                f"[Branch 14] Generating confirmation_zero ({CONFIRMATION_ZERO_TARGET} queries = {CONFIRMATION_ZERO_TARGET // 5}/join, seed={CONFIRMATION_ZERO_SEED})...",
+                flush=True,
+            )
+            zero_raw, zero_rej = _generate_one_zero_split(
+                "confirmation_zero",
+                conn,
+                store,
+                pools,
+                forbidden_sigs,
+                target_count=CONFIRMATION_ZERO_TARGET,
+                seed=CONFIRMATION_ZERO_SEED,
+                direct_timeout_ms=DIRECT_TIMEOUT_MS,
+                grouped_timeout_ms=30_000,
+                grouped_cache=grouped_cache,
+            )
         gen_seconds = round(time.time() - t_gen, 2)
         print(
             f"[Branch 14] Generation finished in {gen_seconds:.1f}s "
@@ -764,26 +794,39 @@ def run_confirmation_benchmark(pg_cfg: PGConfig, *, seeds: list[int] = [1, 2, 3]
                 "positive_queries": r0["positive_queries"],
                 "zero_cardinality_queries": r0["zero_cardinality_queries"],
                 "overall": {
-                    en: aggregate_seed_dicts([per_seed_summaries[s]["overall"][en] for s in seeds], ddof=1)
+                    en: aggregate_seed_dicts(
+                        [per_seed_summaries[s]["overall"][en] for s in seeds],
+                        keys=("median", "mean", "geo_mean", "p90", "p95", "p99", "max", "under_rate", "over_rate", "exact_rate", "mean_signed_log_err"),
+                        ddof=1,
+                    )
                     for en in est_keys
                 },
             }
             for grp in ("by_joins", "by_predicates", "by_actual_range", "by_bitmap", "by_train_range"):
-                w_pub[grp] = {}
-                for gk, gval in r0[grp].items():
-                    w_pub[grp][gk] = {
-                        "n": gval["n"],
+                w_pub[grp] = {
+                    gk: {
+                        "n": r0[grp][gk][est_keys[0]]["n"],
                         "metrics": {
-                            en: aggregate_seed_dicts([per_seed_summaries[s][grp][gk]["metrics"][en] for s in seeds], ddof=1)
+                            en: aggregate_seed_dicts(
+                                [per_seed_summaries[s][grp][gk][en] for s in seeds],
+                                keys=("median", "mean", "geo_mean", "p90", "p95", "p99", "max", "under_rate", "over_rate"),
+                                ddof=1,
+                            )
                             for en in est_keys
                         },
                     }
-            if "zero_cardinality" in r0:
+                    for gk in r0[grp].keys()
+                }
+            z0 = r0["zero_cardinality"]
+            if z0["n"] > 0:
                 w_pub["zero_cardinality"] = {
-                    "n": r0["zero_cardinality"]["n"],
+                    "n": z0["n"],
+                    "convention": z0["convention"],
                     "shifted_qerror": {
                         en: aggregate_seed_dicts(
-                            [per_seed_summaries[s]["zero_cardinality"]["shifted_qerror"][en] for s in seeds], ddof=1
+                            [per_seed_summaries[s]["zero_cardinality"]["shifted_qerror"][en] for s in seeds],
+                            keys=("median", "mean", "geo_mean", "p90", "p95", "p99", "max"),
+                            ddof=1,
                         )
                         for en in est_keys
                     },
@@ -838,7 +881,7 @@ def run_confirmation_benchmark(pg_cfg: PGConfig, *, seeds: list[int] = [1, 2, 3]
         for s in seeds:
             pv = np.maximum(np.array([float(p_by_s[s][model_key][i]) for i in idxs], dtype=np.float64), 1.0)
             if shifted:
-                rows.append((pv + 1.0) / 1.0)
+                rows.append(pv)
             else:
                 rows.append(np.maximum(pv / act, act / pv))
         return np.stack(rows, axis=0)
@@ -894,7 +937,7 @@ def run_confirmation_benchmark(pg_cfg: PGConfig, *, seeds: list[int] = [1, 2, 3]
                     "ratio_ci_low": md["ratio_ci_low"],
                     "ratio_ci_high": md["ratio_ci_high"],
                     "p_value_two_sided": md["p_value_two_sided"],
-                    "cohens_dz": tests_out[tspec["name"]]["result"]["effect_size"]["cohens_dz"],
+                    "cohens_dz": tests_out[tspec["name"]]["result"]["cohens_dz_log_qerror"],
                 })
 
         hypotheses_out[hid] = {
@@ -978,6 +1021,7 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--write-protocol", action="store_true", help="Freeze protocol.json before workload generation.")
     ap.add_argument("--run", action="store_true", help="Execute confirmation generation, evaluation, and hypothesis tests.")
+    ap.add_argument("--reuse-generated-pos", action="store_true", help="Reuse already-generated confirmation_pos.json.gz on disk.")
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
     add_pg_args(ap)
     args = ap.parse_args(argv)
@@ -990,7 +1034,11 @@ def main(argv: list[str] | None = None) -> None:
             flush=True,
         )
     if args.run:
-        run_confirmation_benchmark(pg_config_from_args(args), seeds=args.seeds)
+        run_confirmation_benchmark(
+            pg_config_from_args(args),
+            seeds=args.seeds,
+            reuse_generated_pos=args.reuse_generated_pos,
+        )
     if not args.write_protocol and not args.run:
         ap.print_help()
 

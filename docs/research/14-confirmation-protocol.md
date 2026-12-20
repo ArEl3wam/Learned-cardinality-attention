@@ -53,16 +53,16 @@ All 21 estimators from the research matrix are evaluated across seeds `{1, 2, 3}
 | ID | Estimator | Family | Params | Checkpoints Frozen |
 |---|---|---|---:|---:|
 | `E0_postgres` | PostgreSQL 16.8 `EXPLAIN` | `postgres` | `0` | Deterministic (v2 validated cache) |
-| `E1_mscn_stable` | Original MSCN (256-dim) | `base` | `516,097` | 3 `.pt` SHA-256 frozen |
-| `E2_mscn_matched` | Parameter-matched MSCN (304-dim) | `base` | `664,545` | 3 `.pt` SHA-256 frozen |
-| `E3_attn_stable` | AttentionMSCN (4-head MHA) | `base` | `647,425` | 3 `.pt` SHA-256 frozen |
+| `E1_mscn_stable` | Original MSCN (256-dim) | `base` | `657,665` | 3 `.pt` SHA-256 frozen |
+| `E2_mscn_matched` | Parameter-matched MSCN (matched width) | `base` | `1,192,689` | 3 `.pt` SHA-256 frozen |
+| `E3_attn_stable` | AttentionMSCN (4-head MHA) | `base` | `1,185,537` | 3 `.pt` SHA-256 frozen |
 | `E4_stat_pairwise` | Statistical Pairwise Fanout | `stat` | `0` | Deterministic (training-only stats) |
-| `E5_stat_hybrid` | Statistical Hybrid (routing `E4`/`E3`) | `hybrid` | `647,425` | Backed by frozen `E3` (3 seeds) |
-| `E10b_mscn_matched_residual` | Parameter-matched MSCN Residual | `residual` | `664,849` | 3 `.pt` SHA-256 frozen |
-| `E11_attn_residual` | Attention Residual | `residual` | `647,681` | 3 `.pt` SHA-256 frozen |
-| `E12_comb_attn` | Combined Attention (Res + Adapt + Struct) | `combined` | `655,361` | 3 `.pt` SHA-256 frozen |
-| `E12b_comb_mscn` | Combined MSCN (Res + Adapt + Struct) | `combined` | `673,969` | 3 `.pt` SHA-256 frozen |
-| `E12c_comb_all5` | Combined All 5 Enhancements | `combined` | `655,445` | 3 `.pt` SHA-256 frozen |
+| `E5_stat_hybrid` | Statistical Hybrid (routing `E4`/`E3`) | `hybrid` | `1,185,537` | Backed by frozen `E3` (3 seeds) |
+| `E10b_mscn_matched_residual` | Parameter-matched MSCN Residual | `residual` | `1,205,713` | 3 `.pt` SHA-256 frozen |
+| `E11_attn_residual` | Attention Residual | `residual` | `1,194,977` | 3 `.pt` SHA-256 frozen |
+| `E12_comb_attn` | Combined Attention (Res + Adapt + Struct=off) | `combined` | `1,197,025` | 3 `.pt` SHA-256 frozen |
+| `E12b_comb_mscn` | Combined MSCN (Res + Adapt + Struct=off) | `combined` | `1,208,657` | 3 `.pt` SHA-256 frozen |
+| `E12c_comb_all5` | Combined All 5 Enhancements | `combined` | `1,199,117` | 3 `.pt` SHA-256 frozen |
 
 The remaining 10 matrix estimators (`E3b_attn_unbounded`, `E4b_stat_indep`, `E6_mscn_struct`, `E6b_mscn_matched_struct`, `E7_attn_struct`, `E8_attn_adaptive`, `E8b_mscn_adaptive`, `E9_attn_relbias`, `E9b_attn_relmask`, `E10_mscn_residual`) are also evaluated identically across all 3 seeds (note: `E8_attn_adaptive` is directly required for H3).
 
