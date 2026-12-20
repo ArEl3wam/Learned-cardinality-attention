@@ -10,7 +10,7 @@
 
 Prior branches excluded generated workloads (`db_artifacts/research_workloads/`), checkpoints (`db_artifacts/research_models/`), and per-query prediction logs (`db_artifacts/research_runs/`, `*.jsonl`) via `.gitignore` to keep the repository lightweight. While that protected Git from large binary `.pt` files and the IMDb database, it prevented an independent reviewer on GitHub from recomputing summary metrics or statistical tests from raw per-query predictions.
 
-Branch 11 solves this cleanly via a dedicated, compact, version-controlled directory `research_artifacts/` (**`5.331 MB`** total, gzip-compressed deterministic JSON/CSV) alongside a completely independent verifier `scripts/verify_research_results.py`:
+Branch 11 solves this cleanly via a dedicated, compact, version-controlled directory `research_artifacts/` (**`5.328 MB`** total, gzip-compressed deterministic JSON/CSV with `.gitattributes` binary byte-preservation across OSes) alongside a completely independent verifier `scripts/verify_research_results.py`:
 
 ```text
 research_artifacts/

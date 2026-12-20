@@ -605,7 +605,7 @@ def export_reproducibility_artifacts(
 
     meta_dir = out_dir / "metadata"
     meta_dir.mkdir(parents=True, exist_ok=True)
-    (meta_dir / "models_metadata.json").write_text(json.dumps(models_meta_out, indent=2), encoding="utf-8")
+    (meta_dir / "models_metadata.json").write_bytes((json.dumps(models_meta_out, indent=2) + "\n").encode("utf-8"))
 
     wl_meta_payload = {
         "format_version": 1,
@@ -620,7 +620,7 @@ def export_reproducibility_artifacts(
         "branch09_prediction_crosscheck": cross_check_b09,
         "workloads": workloads_meta,
     }
-    (meta_dir / "workloads_metadata.json").write_text(json.dumps(wl_meta_payload, indent=2), encoding="utf-8")
+    (meta_dir / "workloads_metadata.json").write_bytes((json.dumps(wl_meta_payload, indent=2) + "\n").encode("utf-8"))
 
     env_meta = {
         "exported_utc": datetime.now(timezone.utc).isoformat(),
@@ -642,7 +642,7 @@ def export_reproducibility_artifacts(
             "branch11_export": "python -m lca.research.branch11_export",
         },
     }
-    (meta_dir / "environment_metadata.json").write_text(json.dumps(env_meta, indent=2), encoding="utf-8")
+    (meta_dir / "environment_metadata.json").write_bytes((json.dumps(env_meta, indent=2) + "\n").encode("utf-8"))
 
     # 6. Compute canonical paired statistical comparisons directly from the exact exported full-precision predictions
     from lca.research.branch10_corrections import COMPARISON_PAIRS
@@ -758,7 +758,7 @@ def build_artifact_inventory(out_dir: Path = ARTIFACTS_DIR) -> dict[str, Any]:
         "total_mb": round(total_bytes / (1024 * 1024), 3),
         "files": files,
     }
-    inv_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    inv_path.write_bytes((json.dumps(payload, indent=2) + "\n").encode("utf-8"))
     return payload
 
 

@@ -941,10 +941,12 @@ def main(argv: list[str] | None = None) -> int:
     md_text = format_markdown_summary(report)
     if args.out_json is not None:
         args.out_json.parent.mkdir(parents=True, exist_ok=True)
-        args.out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        with open(args.out_json, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(report, indent=2) + "\n")
     if args.out_md is not None:
         args.out_md.parent.mkdir(parents=True, exist_ok=True)
-        args.out_md.write_text(md_text, encoding="utf-8")
+        with open(args.out_md, "w", encoding="utf-8", newline="\n") as f:
+            f.write(md_text)
 
     print(md_text)
     return 0 if report["status"] == "PASSED" else 1

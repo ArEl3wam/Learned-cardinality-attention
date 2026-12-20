@@ -1,0 +1,3 @@
+# Preserve exact raw bytes (LF / gzip) for version-controlled research artifacts
+# so SHA-256 inventory verification is identical across Windows, macOS, and Linux.
+research_artifacts/** -text

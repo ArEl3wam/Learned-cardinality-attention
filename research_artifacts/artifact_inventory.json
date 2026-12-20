@@ -1,40 +1,40 @@
 {
   "format_version": 1,
-  "generated_utc": "2026-12-20T02:04:10.852397+00:00",
+  "generated_utc": "2026-12-20T02:07:50.009328+00:00",
   "root": "research_artifacts",
   "file_count": 25,
-  "total_bytes": 5589549,
-  "total_mb": 5.331,
+  "total_bytes": 5586958,
+  "total_mb": 5.328,
   "files": [
     {
       "path": "evidence/test_execution.log",
-      "bytes": 13120,
-      "sha256": "c8e0ef8299a8e0f83f4e410952491af034a5dfaf07feb67fbb79097918137bea"
+      "bytes": 13009,
+      "sha256": "4e23324d58c45e5989eaf6fdb69a6115c46290c1081bc018a56fb0dafecb649f"
     },
     {
       "path": "evidence/test_execution_summary.json",
-      "bytes": 247,
-      "sha256": "2c37ebae1bf9e9da6b9e72a7c404a4f3e73d42fe3d5f728405978dbb178126dc"
+      "bytes": 237,
+      "sha256": "5ac99029fae98d691a76da1b7f87e4f63493a71b2cd0fc092b8ae784d588bcfa"
     },
     {
       "path": "evidence/verification_report.json",
-      "bytes": 2313,
-      "sha256": "ba09cacf5927d069d02483fe155e32a7c5aea201ca2a9d002c2e5fbaf714d04c"
+      "bytes": 2227,
+      "sha256": "58d43f75f86c2c7894bd74fa7219c1d8dd3163cfb33ac3c3f59cbdfc39244de1"
     },
     {
       "path": "evidence/verification_summary.md",
-      "bytes": 1555,
-      "sha256": "e25e0e80a536a984d5e511b938683efc604fd646075ed349141eacb13bd18423"
+      "bytes": 1515,
+      "sha256": "02c008d8549fd535eddff9621a06df7368e218ffaa142226a87cae408d603baa"
     },
     {
       "path": "metadata/environment_metadata.json",
-      "bytes": 4118,
-      "sha256": "61a6eb0f664fe48695388b14ceea911b1d0e15089d18639b0aaeaea460a3a61a"
+      "bytes": 4004,
+      "sha256": "6a84cbc0915e0b16cf91f660bde9330c928e92c7e807e0fea6a1b744be4260c1"
     },
     {
       "path": "metadata/models_metadata.json",
-      "bytes": 69006,
-      "sha256": "7825216afa0a48eda4decb2f04dcc6044f4bd5da81ff1a5baaea9a7e1337ebba"
+      "bytes": 66969,
+      "sha256": "af1e3c14983c936bcb2d7f534a0bcf840d1c7950258d1cb57a11fb2339ef5e1e"
     },
     {
       "path": "metadata/published_summaries.json.gz",
@@ -43,8 +43,8 @@
     },
     {
       "path": "metadata/workloads_metadata.json",
-      "bytes": 8244,
-      "sha256": "e4ddd5110cf1eb4479e7f84ebf9bdd6ebdd1d8e617bd88518971170b6a9e68aa"
+      "bytes": 8051,
+      "sha256": "6bd524e253088dad025d56444f73870be8e478067309c5950edc6112e8a4d8e2"
     },
     {
       "path": "predictions/independent_dev.csv.gz",

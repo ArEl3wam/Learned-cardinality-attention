@@ -3,7 +3,7 @@
 Complete inventory of all compact, version-controlled research artifacts committed on branch `11-reproducibility` for independent offline verification from GitHub alone.
 
 **Total tracked files:** `25` (plus `artifact_inventory.json`)  
-**Total size:** `5,589,549` bytes (`5.331 MB`)  
+**Total size:** `5,586,958` bytes (`5.328 MB`)  
 **Base 1k sample fingerprint (`seed42`):** `21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668`  
 **Nested 1k ⊂ 10k ⊂ 100k sample fingerprint (`seed42`):** `244e6fbf9245c38e7a2522e75b2631f82c40f48077decf0db600aa26f175a8d6`
 
@@ -48,12 +48,12 @@ Columns: `workload,query_id,model_id,train_seed,sample_seed,actual,predicted` (`
 
 | File | Bytes | SHA-256 | Purpose |
 |---|---:|---|---|
-| [metadata/models_metadata.json](../../research_artifacts/metadata/models_metadata.json) | `69,006` | `7825216afa0a48ed...bba` | All 21 model configs, parameter counts, best epochs, training times, all 54 `.pt` SHA-256 fingerprints, source Git commits |
-| [metadata/workloads_metadata.json](../../research_artifacts/metadata/workloads_metadata.json) | `8,244` | `e4ddd5110cf1eb44...8aa` | Workload fingerprints, overlap counts, sample fingerprints, Branch 09 cross-check |
-| [metadata/environment_metadata.json](../../research_artifacts/metadata/environment_metadata.json) | `4,118` | `61a6eb0f664fe486...61a` | Python/dependency versions, PG 16.8 settings & table stats, hardware specs, branch commits |
+| [metadata/models_metadata.json](../../research_artifacts/metadata/models_metadata.json) | `66,969` | `af1e3c14983c936b...e1e` | All 21 model configs, parameter counts, best epochs, training times, all 54 `.pt` SHA-256 fingerprints, source Git commits |
+| [metadata/workloads_metadata.json](../../research_artifacts/metadata/workloads_metadata.json) | `8,051` | `6bd524e253088dad...8e2` | Workload fingerprints, overlap counts, sample fingerprints, Branch 09 cross-check |
+| [metadata/environment_metadata.json](../../research_artifacts/metadata/environment_metadata.json) | `4,004` | `6a84cbc0915e0b16...0c1` | Python/dependency versions, PG 16.8 settings & table stats, hardware specs, branch commits |
 | [metadata/published_summaries.json.gz](../../research_artifacts/metadata/published_summaries.json.gz) | `879,386` | `7cb83d083661dc7d...c35` | Canonical aggregate/stratified tables + paired statistical comparisons verified offline |
-| [evidence/test_execution_summary.json](../../research_artifacts/evidence/test_execution_summary.json) | `247` | `2c37ebae1bf9e9da...6dc` | Structured pytest summary (`102 passed, 0 failed, 0 skipped`) |
-| [evidence/test_execution.log](../../research_artifacts/evidence/test_execution.log) | `13,120` | `c8e0ef8299a8e0f8...bea` | Complete verbose pytest execution log |
-| [evidence/verification_report.json](../../research_artifacts/evidence/verification_report.json) | `2,313` | `ba09cacf5927d069...04c` | Machine-readable output of `scripts/verify_research_results.py --all` (`PASSED`, `89,352` checks) |
-| [evidence/verification_summary.md](../../research_artifacts/evidence/verification_summary.md) | `1,555` | `e25e0e80a536a984...423` | Human-readable offline verification summary |
+| [evidence/test_execution_summary.json](../../research_artifacts/evidence/test_execution_summary.json) | `237` | `5ac99029fae98d69...cfa` | Structured pytest summary (`102 passed, 0 failed, 0 skipped`) |
+| [evidence/test_execution.log](../../research_artifacts/evidence/test_execution.log) | `13,009` | `4e23324d58c45e59...49f` | Complete verbose pytest execution log |
+| [evidence/verification_report.json](../../research_artifacts/evidence/verification_report.json) | `2,227` | `58d43f75f86c2c78...de1` | Machine-readable output of `scripts/verify_research_results.py --all` (`PASSED`, `89,352` checks) |
+| [evidence/verification_summary.md](../../research_artifacts/evidence/verification_summary.md) | `1,515` | `02c008d8549fd535...baa` | Human-readable offline verification summary |
 | [artifact_inventory.json](../../research_artifacts/artifact_inventory.json) | — | *(self-manifest)* | Full machine-readable inventory with exact full 64-char SHA-256 checksums for every file above |
