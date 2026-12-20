@@ -1,0 +1,135 @@
+{
+  "format_version": 1,
+  "generated_utc": "2026-12-20T02:04:10.852397+00:00",
+  "root": "research_artifacts",
+  "file_count": 25,
+  "total_bytes": 5589549,
+  "total_mb": 5.331,
+  "files": [
+    {
+      "path": "evidence/test_execution.log",
+      "bytes": 13120,
+      "sha256": "c8e0ef8299a8e0f83f4e410952491af034a5dfaf07feb67fbb79097918137bea"
+    },
+    {
+      "path": "evidence/test_execution_summary.json",
+      "bytes": 247,
+      "sha256": "2c37ebae1bf9e9da6b9e72a7c404a4f3e73d42fe3d5f728405978dbb178126dc"
+    },
+    {
+      "path": "evidence/verification_report.json",
+      "bytes": 2313,
+      "sha256": "ba09cacf5927d069d02483fe155e32a7c5aea201ca2a9d002c2e5fbaf714d04c"
+    },
+    {
+      "path": "evidence/verification_summary.md",
+      "bytes": 1555,
+      "sha256": "e25e0e80a536a984d5e511b938683efc604fd646075ed349141eacb13bd18423"
+    },
+    {
+      "path": "metadata/environment_metadata.json",
+      "bytes": 4118,
+      "sha256": "61a6eb0f664fe48695388b14ceea911b1d0e15089d18639b0aaeaea460a3a61a"
+    },
+    {
+      "path": "metadata/models_metadata.json",
+      "bytes": 69006,
+      "sha256": "7825216afa0a48eda4decb2f04dcc6044f4bd5da81ff1a5baaea9a7e1337ebba"
+    },
+    {
+      "path": "metadata/published_summaries.json.gz",
+      "bytes": 879386,
+      "sha256": "7cb83d083661dc7dcd210a1d9b109b6b1500616384c7d6d7f7698648e7db6c35"
+    },
+    {
+      "path": "metadata/workloads_metadata.json",
+      "bytes": 8244,
+      "sha256": "e4ddd5110cf1eb4479e7f84ebf9bdd6ebdd1d8e617bd88518971170b6a9e68aa"
+    },
+    {
+      "path": "predictions/independent_dev.csv.gz",
+      "bytes": 135450,
+      "sha256": "c64cdf493f7ed8b75a607d0fb127a103278b4e246efedab9330a3b49fc1101ae"
+    },
+    {
+      "path": "predictions/independent_dev_zero.csv.gz",
+      "bytes": 6057,
+      "sha256": "447bd5d396b6e786b3b7354fe49f66875452d962359488467cc6a1dd8b424427"
+    },
+    {
+      "path": "predictions/independent_test.csv.gz",
+      "bytes": 646216,
+      "sha256": "7a7bad5319ea66a59fdd7dd8f8d3526c6ece3eac035828ff633237f4727865f0"
+    },
+    {
+      "path": "predictions/independent_test_zero.csv.gz",
+      "bytes": 11858,
+      "sha256": "59cc37d6e24ac780bc5bf78e697ae5fd94cc6d057af26a815724ba090e59df60"
+    },
+    {
+      "path": "predictions/job-light.csv.gz",
+      "bytes": 38201,
+      "sha256": "ab04cc23ee3250ff7cef1bdb2454bd3fe692bea4847dd8419c9419084b2fd336"
+    },
+    {
+      "path": "predictions/legacy_unseen.csv.gz",
+      "bytes": 87682,
+      "sha256": "86101148bd14ed39338e030a4110ccca68aa3d82835ed8ed177418f9f5ce5938"
+    },
+    {
+      "path": "predictions/legacy_unseen_branch01_baselines.csv.gz",
+      "bytes": 5297,
+      "sha256": "d518a09c1751af4ff541f6ed33e19ff558dd794367ce2768295246d0b447797e"
+    },
+    {
+      "path": "predictions/scale.csv.gz",
+      "bytes": 282041,
+      "sha256": "b72bcac7d275524b12f6eea01f58e574acc2a17bdf652ce992301d1192019ff3"
+    },
+    {
+      "path": "predictions/synthetic.csv.gz",
+      "bytes": 2984938,
+      "sha256": "6baee95546a9ddeb65152e61a70b43a0ebdd50d363b1272d73eca5a8f1cbc962"
+    },
+    {
+      "path": "workloads/independent_dev.json.gz",
+      "bytes": 16525,
+      "sha256": "af81a55e0fcca693e767ffb63a2aa8b14a05ff71f5c728386bb4df1df496c053"
+    },
+    {
+      "path": "workloads/independent_dev_zero.json.gz",
+      "bytes": 2562,
+      "sha256": "148870da6313236115e6dbcda45b7b828294fff058f6f84755a5793164f68a57"
+    },
+    {
+      "path": "workloads/independent_test.json.gz",
+      "bytes": 62862,
+      "sha256": "a029492514853420bbc54e1a415079205725f3ba1cb3e5da0521c0788b51e703"
+    },
+    {
+      "path": "workloads/independent_test_zero.json.gz",
+      "bytes": 4110,
+      "sha256": "ef5027ff73065004136d1626ee58f50d7f9d7616ff426199c2193196eeadfae3"
+    },
+    {
+      "path": "workloads/job-light.json.gz",
+      "bytes": 4326,
+      "sha256": "a0ea60f59e55273324df7e7cbdfa20e3d3671bc570dcd654d044a5a4c6f63686"
+    },
+    {
+      "path": "workloads/legacy_unseen.json.gz",
+      "bytes": 10893,
+      "sha256": "fb2029bb27da3b55b490f1dbdb1cfdf492d8b8822d5cf394ce2d8246bde994fb"
+    },
+    {
+      "path": "workloads/scale.json.gz",
+      "bytes": 31062,
+      "sha256": "631d45f32e7ae6f797b8032847dcc84c479506c085f39f5887c1ef5574de7d6a"
+    },
+    {
+      "path": "workloads/synthetic.json.gz",
+      "bytes": 281480,
+      "sha256": "d6e227647a0ad195ba71cc1f266f45daef2b1ba663129798410e0eea3e5906a5"
+    }
+  ]
+}

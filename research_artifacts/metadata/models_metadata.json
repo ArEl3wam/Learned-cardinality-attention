@@ -1,0 +1,2038 @@
+{
+  "E0_postgres": {
+    "model_id": "E0_postgres",
+    "label": "E0: PostgreSQL 16",
+    "family": "postgres",
+    "source_folder": "postgres",
+    "deterministic": true,
+    "checkpoint_selection_criterion": null,
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {},
+    "params": 0,
+    "postgres_server_version": "16.8",
+    "postgres_metadata_digest": "eadf876d89a69f9175614f3920fe3537244212cfb3619a76b92865c942cffcbe"
+  },
+  "E1_mscn_stable": {
+    "model_id": "E1_mscn_stable",
+    "label": "E1: MSCN-stable",
+    "family": "base",
+    "source_folder": "mscn-stable",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-stable/seed1.pt",
+        "checkpoint_sha256": "0d8f940c357e231879e03375d703a821c9d5a9ea09278603b3839673021e580e",
+        "checkpoint_bytes": 2637575,
+        "best_epoch": 97,
+        "train_seconds": 42.18,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.1471858172186638,
+          "p90": 3.940389016018313,
+          "p95": 8.641333333333314,
+          "p99": 37.0,
+          "max": 772.0,
+          "mean": 3.0197985210312197
+        },
+        "source_git": {
+          "branch": "02-controlled-baselines",
+          "commit": "cb70e51325b6741e555598d58bc167a4c8bee664",
+          "short_commit": "cb70e51"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-stable/seed2.pt",
+        "checkpoint_sha256": "df2ed40f880fe56d0305ef8afc55c132ae3317070cfd78596bc0dbe0bbf3a98b",
+        "checkpoint_bytes": 2637575,
+        "best_epoch": 98,
+        "train_seconds": 41.83,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.1472639831332045,
+          "p90": 3.9,
+          "p95": 8.666666666666666,
+          "p99": 36.0,
+          "max": 710.0,
+          "mean": 2.9997947318060825
+        },
+        "source_git": {
+          "branch": "02-controlled-baselines",
+          "commit": "cb70e51325b6741e555598d58bc167a4c8bee664",
+          "short_commit": "cb70e51"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-stable/seed3.pt",
+        "checkpoint_sha256": "01ca1b4f48830535e945061752444f3ad70561e2f53596410003b6850f444527",
+        "checkpoint_bytes": 2637575,
+        "best_epoch": 99,
+        "train_seconds": 41.32,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.1458291567613732,
+          "p90": 3.7832195621977776,
+          "p95": 8.666666666666666,
+          "p99": 36.928880308880316,
+          "max": 735.0,
+          "mean": 3.0304200469568108
+        },
+        "source_git": {
+          "branch": "02-controlled-baselines",
+          "commit": "cb70e51325b6741e555598d58bc167a4c8bee664",
+          "short_commit": "cb70e51"
+        }
+      }
+    },
+    "params": 657665,
+    "config": {
+      "model": "mscn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": true,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "dropout": 0.1
+    }
+  },
+  "E2_mscn_matched": {
+    "model_id": "E2_mscn_matched",
+    "label": "E2: MSCN-matched",
+    "family": "base",
+    "source_folder": "mscn-matched",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-matched/seed1.pt",
+        "checkpoint_sha256": "d41e8514b17b26cec166bf212d5738ce039593acf9cd3f32b2429f74bc5d3fa7",
+        "checkpoint_bytes": 4777671,
+        "best_epoch": 97,
+        "train_seconds": 42.93,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.1304874160120533,
+          "p90": 3.786344834543989,
+          "p95": 8.189444444444435,
+          "p99": 37.634705882353025,
+          "max": 646.8,
+          "mean": 2.956018676262257
+        },
+        "source_git": {
+          "branch": "02-controlled-baselines",
+          "commit": "cb70e51325b6741e555598d58bc167a4c8bee664",
+          "short_commit": "cb70e51"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-matched/seed2.pt",
+        "checkpoint_sha256": "a8d96c472b7ef25c3d3e65f185b27c48848f8c799ddd9019a861607c7f757748",
+        "checkpoint_bytes": 4777671,
+        "best_epoch": 98,
+        "train_seconds": 42.76,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.1351633225987081,
+          "p90": 3.7714915977355306,
+          "p95": 8.261141657121012,
+          "p99": 37.95285714285715,
+          "max": 844.3333333333334,
+          "mean": 3.01406111236121
+        },
+        "source_git": {
+          "branch": "02-controlled-baselines",
+          "commit": "cb70e51325b6741e555598d58bc167a4c8bee664",
+          "short_commit": "cb70e51"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-matched/seed3.pt",
+        "checkpoint_sha256": "c59db18cf31401ea06814a15fc49b2f2b97ca98e0733f554121b916492f54602",
+        "checkpoint_bytes": 4777671,
+        "best_epoch": 98,
+        "train_seconds": 41.99,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.1431497548523049,
+          "p90": 3.8221428571428597,
+          "p95": 8.501363636363617,
+          "p99": 36.41500000000013,
+          "max": 844.3333333333334,
+          "mean": 3.0530699466969105
+        },
+        "source_git": {
+          "branch": "02-controlled-baselines",
+          "commit": "cb70e51325b6741e555598d58bc167a4c8bee664",
+          "short_commit": "cb70e51"
+        }
+      }
+    },
+    "params": 1192689,
+    "config": {
+      "model": "mscn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 368,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": true,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "dropout": 0.1
+    }
+  },
+  "E3_attn_stable": {
+    "model_id": "E3_attn_stable",
+    "label": "E3: AttentionMSCN-stable",
+    "family": "base",
+    "source_folder": "attn-stable",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-stable/seed1.pt",
+        "checkpoint_sha256": "22bc90cd3003a862b0ceb470611a352f39b04a7cd2b91e6c9ae31eb697a8f308",
+        "checkpoint_bytes": 4752326,
+        "best_epoch": 99,
+        "train_seconds": 132.54,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0837833283928704,
+          "p90": 3.562891900547948,
+          "p95": 7.946226415094299,
+          "p99": 35.51583198051959,
+          "max": 829.0,
+          "mean": 2.86923546104778
+        },
+        "source_git": {
+          "branch": "02-controlled-baselines",
+          "commit": "cb70e51325b6741e555598d58bc167a4c8bee664",
+          "short_commit": "cb70e51"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-stable/seed2.pt",
+        "checkpoint_sha256": "3f199e5d0aa4047f950d85bc8a701bea41997ed37c89d19df8d2c7e76a16ffab",
+        "checkpoint_bytes": 4752326,
+        "best_epoch": 96,
+        "train_seconds": 132.58,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.088963046023544,
+          "p90": 3.5448759439050748,
+          "p95": 8.105058177116991,
+          "p99": 37.0,
+          "max": 553.6129032258065,
+          "mean": 2.862734695306586
+        },
+        "source_git": {
+          "branch": "02-controlled-baselines",
+          "commit": "cb70e51325b6741e555598d58bc167a4c8bee664",
+          "short_commit": "cb70e51"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-stable/seed3.pt",
+        "checkpoint_sha256": "8bcad68f5eb9852915b52db6f750194243f75fd08b1a685bfaac99f4f682b0fe",
+        "checkpoint_bytes": 4752326,
+        "best_epoch": 96,
+        "train_seconds": 132.69,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.084947425815296,
+          "p90": 3.5793859649122823,
+          "p95": 8.079785783836375,
+          "p99": 36.96040000000001,
+          "max": 729.0,
+          "mean": 2.9143709863227736
+        },
+        "source_git": {
+          "branch": "02-controlled-baselines",
+          "commit": "cb70e51325b6741e555598d58bc167a4c8bee664",
+          "short_commit": "cb70e51"
+        }
+      }
+    },
+    "params": 1185537,
+    "config": {
+      "model": "attn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": true,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "layers": 1,
+      "heads": 4,
+      "dropout": 0.1,
+      "scope": "all",
+      "pool": "mean"
+    }
+  },
+  "E3b_attn_unbounded": {
+    "model_id": "E3b_attn_unbounded",
+    "label": "E3b: Attn-unbounded (ctrl)",
+    "family": "base",
+    "source_folder": "attn-unbounded",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-unbounded/seed1.pt",
+        "checkpoint_sha256": "03f292cf010d250a72cd366814bdbacc27488f420c8b7b893efa877a6491a102",
+        "checkpoint_bytes": 4752326,
+        "best_epoch": 97,
+        "train_seconds": 134.5,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0814917711112342,
+          "p90": 3.500328947368422,
+          "p95": 7.480056603773584,
+          "p99": 41.86800000000003,
+          "max": 818.2,
+          "mean": 3.020656105639231
+        },
+        "source_git": {
+          "branch": "02-controlled-baselines",
+          "commit": "cb70e51325b6741e555598d58bc167a4c8bee664",
+          "short_commit": "cb70e51"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-unbounded/seed2.pt",
+        "checkpoint_sha256": "4c36386f5e5c4dda8a5fa7a179721f1efa8c4166d0c16cfc45be57d2185a8542",
+        "checkpoint_bytes": 4752326,
+        "best_epoch": 99,
+        "train_seconds": 132.85,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0821714646424017,
+          "p90": 3.440112478031635,
+          "p95": 7.778888888888873,
+          "p99": 40.00125000000003,
+          "max": 2389.0,
+          "mean": 3.2263965444463865
+        },
+        "source_git": {
+          "branch": "02-controlled-baselines",
+          "commit": "cb70e51325b6741e555598d58bc167a4c8bee664",
+          "short_commit": "cb70e51"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-unbounded/seed3.pt",
+        "checkpoint_sha256": "341dbb5fcf4da7e8cda9e8cc8a14b5ca9cff9dd13d92302978a0c79f9a60ad9e",
+        "checkpoint_bytes": 4752326,
+        "best_epoch": 99,
+        "train_seconds": 160.9,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0828247660178723,
+          "p90": 3.4742871498555483,
+          "p95": 7.8,
+          "p99": 39.00648648648663,
+          "max": 2503.0,
+          "mean": 3.197729220050196
+        },
+        "source_git": {
+          "branch": "02-controlled-baselines",
+          "commit": "cb70e51325b6741e555598d58bc167a4c8bee664",
+          "short_commit": "cb70e51"
+        }
+      }
+    },
+    "params": 1185537,
+    "config": {
+      "model": "attn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": true,
+      "loss": "logmse",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "layers": 1,
+      "heads": 4,
+      "dropout": 0.1,
+      "scope": "all",
+      "pool": "mean",
+      "output_act": "none"
+    }
+  },
+  "E4_stat_pairwise": {
+    "model_id": "E4_stat_pairwise",
+    "label": "E4: Statistical fanout",
+    "family": "stat",
+    "source_folder": "pairwise",
+    "deterministic": true,
+    "checkpoint_selection_criterion": null,
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {},
+    "params": 0,
+    "stat_mode": "pairwise",
+    "empty_alpha": 0.5,
+    "join_statistics_source": "train[:90000]+column_min_max_vals",
+    "join_statistics": {
+      "source": "train[:90000]+column_min_max_vals",
+      "table_cards": {
+        "title": 2528312,
+        "movie_companies": 2609129,
+        "cast_info": 36244344,
+        "movie_info": 14835720,
+        "movie_info_idx": 1380035,
+        "movie_keyword": 4523930
+      },
+      "one_join_cards": {
+        "movie_companies": 2609129,
+        "cast_info": 36244344,
+        "movie_keyword": 4523930,
+        "movie_info": 14835720,
+        "movie_info_idx": 1380035
+      },
+      "pairwise_cards": {
+        "cast_info+movie_companies": 80274241,
+        "cast_info+movie_info": 460456073,
+        "cast_info+movie_info_idx": 40911741,
+        "cast_info+movie_keyword": 215765477,
+        "movie_companies+movie_info": 67371414,
+        "movie_companies+movie_info_idx": 4073078,
+        "movie_companies+movie_keyword": 34863638,
+        "movie_info+movie_info_idx": 20885030,
+        "movie_info+movie_keyword": 235420417,
+        "movie_info_idx+movie_keyword": 10424626
+      }
+    }
+  },
+  "E4b_stat_indep": {
+    "model_id": "E4b_stat_indep",
+    "label": "E4b: Statistical indep (ctrl)",
+    "family": "stat",
+    "source_folder": "independence",
+    "deterministic": true,
+    "checkpoint_selection_criterion": null,
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {},
+    "params": 0,
+    "stat_mode": "independence",
+    "empty_alpha": 0.5,
+    "join_statistics_source": "train[:90000]+column_min_max_vals",
+    "join_statistics": {
+      "source": "train[:90000]+column_min_max_vals",
+      "table_cards": {
+        "title": 2528312,
+        "movie_companies": 2609129,
+        "cast_info": 36244344,
+        "movie_info": 14835720,
+        "movie_info_idx": 1380035,
+        "movie_keyword": 4523930
+      },
+      "one_join_cards": {
+        "movie_companies": 2609129,
+        "cast_info": 36244344,
+        "movie_keyword": 4523930,
+        "movie_info": 14835720,
+        "movie_info_idx": 1380035
+      },
+      "pairwise_cards": {
+        "cast_info+movie_companies": 80274241,
+        "cast_info+movie_info": 460456073,
+        "cast_info+movie_info_idx": 40911741,
+        "cast_info+movie_keyword": 215765477,
+        "movie_companies+movie_info": 67371414,
+        "movie_companies+movie_info_idx": 4073078,
+        "movie_companies+movie_keyword": 34863638,
+        "movie_info+movie_info_idx": 20885030,
+        "movie_info+movie_keyword": 235420417,
+        "movie_info_idx+movie_keyword": 10424626
+      }
+    }
+  },
+  "E5_stat_hybrid": {
+    "model_id": "E5_stat_hybrid",
+    "label": "E5: Statistical hybrid",
+    "family": "hybrid",
+    "source_folder": "E3_attn_stable",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "backed_by_checkpoint_sha256": "22bc90cd3003a862b0ceb470611a352f39b04a7cd2b91e6c9ae31eb697a8f308"
+      },
+      "2": {
+        "backed_by_checkpoint_sha256": "3f199e5d0aa4047f950d85bc8a701bea41997ed37c89d19df8d2c7e76a16ffab"
+      },
+      "3": {
+        "backed_by_checkpoint_sha256": "8bcad68f5eb9852915b52db6f750194243f75fd08b1a685bfaac99f4f682b0fe"
+      }
+    },
+    "params": 1185537,
+    "routing_rule": "Use E4_stat_pairwise when num_joins >= 3 and no empty 1k bitmap; else E3_attn_stable.",
+    "depends_on": [
+      "E4_stat_pairwise",
+      "E3_attn_stable"
+    ]
+  },
+  "E6_mscn_struct": {
+    "model_id": "E6_mscn_struct",
+    "label": "E6: MSCN + structural",
+    "family": "struct",
+    "source_folder": "mscn-struct",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-struct/seed1.pt",
+        "checkpoint_sha256": "017ab6c66cb26246f880b6103bd1330420983024a79c0ebf1b83276e14232c04",
+        "checkpoint_bytes": 2732403,
+        "best_epoch": 90,
+        "train_seconds": 47.3,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0810900641390337,
+          "p90": 3.572612278055012,
+          "p95": 8.000114678899081,
+          "p99": 35.50500000000011,
+          "max": 789.6,
+          "mean": 2.8067607498925993
+        },
+        "source_git": {
+          "branch": "04-structural-features",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-struct/seed2.pt",
+        "checkpoint_sha256": "947dc3ef5255f35a07d481dcc209bb6248bae95570013ceb98e0a3a4467cfaed",
+        "checkpoint_bytes": 2732403,
+        "best_epoch": 90,
+        "train_seconds": 47.89,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0853614016366873,
+          "p90": 3.57355809864286,
+          "p95": 7.775552922590793,
+          "p99": 35.0,
+          "max": 808.6,
+          "mean": 2.8363201423506106
+        },
+        "source_git": {
+          "branch": "04-structural-features",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-struct/seed3.pt",
+        "checkpoint_sha256": "76e7cbfcfcd1698fbf8da4eff2acede18c42a616e6c05df4c07fa8df622f8292",
+        "checkpoint_bytes": 2732403,
+        "best_epoch": 95,
+        "train_seconds": 47.31,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0865819086960478,
+          "p90": 3.625,
+          "p95": 8.034932533733128,
+          "p99": 34.82000000000004,
+          "max": 703.725,
+          "mean": 2.857831751433851
+        },
+        "source_git": {
+          "branch": "04-structural-features",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      }
+    },
+    "params": 680961,
+    "config": {
+      "model": "mscn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": false,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "dropout": 0.1,
+      "structural_groups": [
+        "query_counts",
+        "query_sel",
+        "table_struct",
+        "pred_struct"
+      ]
+    }
+  },
+  "E6b_mscn_matched_struct": {
+    "model_id": "E6b_mscn_matched_struct",
+    "label": "E6b: MSCN-M + structural (ctrl)",
+    "family": "struct",
+    "source_folder": "mscn-matched-struct",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-matched-struct/seed1.pt",
+        "checkpoint_sha256": "46459f85b1c4623be9c69b31e96d580136176d7a4ef25b2dd9e8f79927abc11c",
+        "checkpoint_bytes": 4904755,
+        "best_epoch": 97,
+        "train_seconds": 46.26,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0729120890620085,
+          "p90": 3.4978272640186594,
+          "p95": 7.995103092783501,
+          "p99": 34.50500000000011,
+          "max": 940.6,
+          "mean": 2.777440593358449
+        },
+        "source_git": {
+          "branch": "04-structural-features",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-matched-struct/seed2.pt",
+        "checkpoint_sha256": "a3ef9c7ed5aef1eb746f8809b4204cbbace852d4323e0e8838cd8fe7e03a2ffd",
+        "checkpoint_bytes": 4904755,
+        "best_epoch": 88,
+        "train_seconds": 46.53,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0729249891441357,
+          "p90": 3.506802902216604,
+          "p95": 7.693629807692289,
+          "p99": 37.000384615384625,
+          "max": 2010.642857142857,
+          "mean": 2.991029243993233
+        },
+        "source_git": {
+          "branch": "04-structural-features",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-matched-struct/seed3.pt",
+        "checkpoint_sha256": "affc9e9f9d2169195674ed22b93654783bf59e44f66223bdbb7a7d36e2b73335",
+        "checkpoint_bytes": 4904755,
+        "best_epoch": 99,
+        "train_seconds": 46.25,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0739692517121533,
+          "p90": 3.546861111111112,
+          "p95": 7.8877833530719155,
+          "p99": 37.00633333333347,
+          "max": 830.4,
+          "mean": 2.8360689528857876
+        },
+        "source_git": {
+          "branch": "04-structural-features",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      }
+    },
+    "params": 1224049,
+    "config": {
+      "model": "mscn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 368,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": false,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "dropout": 0.1,
+      "structural_groups": [
+        "query_counts",
+        "query_sel",
+        "table_struct",
+        "pred_struct"
+      ]
+    }
+  },
+  "E7_attn_struct": {
+    "model_id": "E7_attn_struct",
+    "label": "E7: Attn + structural",
+    "family": "struct",
+    "source_folder": "attn-struct",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-struct/seed1.pt",
+        "checkpoint_sha256": "20fae8cf4f396314156fef38d7f7329f31e2b9b425e9730478a111d0323285a3",
+        "checkpoint_bytes": 4847154,
+        "best_epoch": 97,
+        "train_seconds": 132.79,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0674892482561855,
+          "p90": 3.5268701443780572,
+          "p95": 8.167182890855448,
+          "p99": 38.053043478261074,
+          "max": 999.2,
+          "mean": 3.059133529016305
+        },
+        "source_git": {
+          "branch": "04-structural-features",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-struct/seed2.pt",
+        "checkpoint_sha256": "b453750c3ebde0405444649c8a7b25522b821d4576cd000789f944b9bf8b4d78",
+        "checkpoint_bytes": 4847154,
+        "best_epoch": 96,
+        "train_seconds": 131.15,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0685839221039453,
+          "p90": 3.5,
+          "p95": 7.916987179487175,
+          "p99": 38.43427631578957,
+          "max": 922.9180327868852,
+          "mean": 3.0641869015644683
+        },
+        "source_git": {
+          "branch": "04-structural-features",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-struct/seed3.pt",
+        "checkpoint_sha256": "4a27131c6f57f302ad1cd7e02c064a3eec7a5df5f922127a7a04a72e6121697d",
+        "checkpoint_bytes": 4847154,
+        "best_epoch": 99,
+        "train_seconds": 134.69,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0684914650545239,
+          "p90": 3.411977963390795,
+          "p95": 8.100046396535701,
+          "p99": 37.81161006803521,
+          "max": 908.8,
+          "mean": 2.8891666310377166
+        },
+        "source_git": {
+          "branch": "04-structural-features",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      }
+    },
+    "params": 1208833,
+    "config": {
+      "model": "attn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": true,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "layers": 1,
+      "heads": 4,
+      "dropout": 0.1,
+      "scope": "all",
+      "pool": "mean",
+      "structural_groups": [
+        "query_counts",
+        "query_sel",
+        "table_struct",
+        "pred_struct"
+      ]
+    }
+  },
+  "E8_attn_adaptive": {
+    "model_id": "E8_attn_adaptive",
+    "label": "E8: Attn + adaptive",
+    "family": "adaptive",
+    "source_folder": "attn-adaptive",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": "244e6fbf9245c38e7a2522e75b2631f82c40f48077decf0db600aa26f175a8d6",
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-adaptive/seed1.pt",
+        "checkpoint_sha256": "09ca60757ed71cbe3e54688bbdceda6e2ab7a9bca8baf24f6262a100077c6efc",
+        "checkpoint_bytes": 4761030,
+        "best_epoch": 94,
+        "train_seconds": 128.67,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0627749835703053,
+          "p90": 2.5,
+          "p95": 4.588348253367596,
+          "p99": 17.86800000000003,
+          "max": 967.5,
+          "mean": 2.128737761912775
+        },
+        "source_git": {
+          "branch": "05-adaptive-sampling",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-adaptive/seed2.pt",
+        "checkpoint_sha256": "e9ebb544daa7336fa4d1d795c9f00add9c1e483c8b58bfbd75c2c22d6e409895",
+        "checkpoint_bytes": 4761030,
+        "best_epoch": 97,
+        "train_seconds": 129.18,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0657287960731567,
+          "p90": 2.5,
+          "p95": 4.625325294934068,
+          "p99": 18.001666666666704,
+          "max": 429.7557251908397,
+          "mean": 2.0340022310596533
+        },
+        "source_git": {
+          "branch": "05-adaptive-sampling",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-adaptive/seed3.pt",
+        "checkpoint_sha256": "6519e47757e2ce516ba18ffd8b4e67beb35a1c300852cbe99b2c529b18e68a11",
+        "checkpoint_bytes": 4761030,
+        "best_epoch": 97,
+        "train_seconds": 128.34,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0662115739005837,
+          "p90": 2.446438623438085,
+          "p95": 4.6677083333333185,
+          "p99": 18.604000000000088,
+          "max": 673.0,
+          "mean": 2.0882487466201796
+        },
+        "source_git": {
+          "branch": "05-adaptive-sampling",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      }
+    },
+    "params": 1187585,
+    "config": {
+      "model": "attn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": true,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "layers": 1,
+      "heads": 4,
+      "dropout": 0.1,
+      "scope": "all",
+      "pool": "mean",
+      "adaptive_threshold": 0,
+      "adaptive_max_tier": 100000
+    }
+  },
+  "E8b_mscn_adaptive": {
+    "model_id": "E8b_mscn_adaptive",
+    "label": "E8b: MSCN + adaptive (ctrl)",
+    "family": "adaptive",
+    "source_folder": "mscn-adaptive",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": "244e6fbf9245c38e7a2522e75b2631f82c40f48077decf0db600aa26f175a8d6",
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-adaptive/seed1.pt",
+        "checkpoint_sha256": "5dabfa323ea1eeca5ec132e2c6cf8e569e6a346a25ef36b00d087fe75700bf06",
+        "checkpoint_bytes": 2646279,
+        "best_epoch": 99,
+        "train_seconds": 40.37,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.1178424932391744,
+          "p90": 2.6577356734018363,
+          "p95": 4.831071888654835,
+          "p99": 17.590063137445444,
+          "max": 574.0,
+          "mean": 2.0581262834687792
+        },
+        "source_git": {
+          "branch": "05-adaptive-sampling",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-adaptive/seed2.pt",
+        "checkpoint_sha256": "a1a9f5bd0e9e233f5ebecb6badf4e5adc538c6e26be80d7468fd4f19a4db1f7f",
+        "checkpoint_bytes": 2646279,
+        "best_epoch": 98,
+        "train_seconds": 40.49,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.1198548735000369,
+          "p90": 2.6041706922184487,
+          "p95": 5.0,
+          "p99": 17.710728793309464,
+          "max": 609.5,
+          "mean": 2.0803317715679377
+        },
+        "source_git": {
+          "branch": "05-adaptive-sampling",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-adaptive/seed3.pt",
+        "checkpoint_sha256": "060b40632fb8fe8a9b6fd17a432fdc2d9589dd1614be6a4440b19d604e9d1ac2",
+        "checkpoint_bytes": 2646279,
+        "best_epoch": 98,
+        "train_seconds": 40.08,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.1231334850018042,
+          "p90": 2.5835714285714295,
+          "p95": 4.858035714285701,
+          "p99": 19.0,
+          "max": 467.75,
+          "mean": 2.0698142159692274
+        },
+        "source_git": {
+          "branch": "05-adaptive-sampling",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      }
+    },
+    "params": 659713,
+    "config": {
+      "model": "mscn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": false,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "dropout": 0.1,
+      "adaptive_threshold": 0,
+      "adaptive_max_tier": 100000
+    }
+  },
+  "E9_attn_relbias": {
+    "model_id": "E9_attn_relbias",
+    "label": "E9: Relational Attn (bias)",
+    "family": "relational",
+    "source_folder": "attn-relbias",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-relbias/seed1.pt",
+        "checkpoint_sha256": "516d0383b68b08619c109a88febe8ec2d6d75d414bd253911146478179987763",
+        "checkpoint_bytes": 4753089,
+        "best_epoch": 95,
+        "train_seconds": 322.72,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0874727002799922,
+          "p90": 3.6188750378673147,
+          "p95": 8.333333333333334,
+          "p99": 34.00132075471701,
+          "max": 939.0,
+          "mean": 2.90851059832783
+        },
+        "source_git": {
+          "branch": "06-relational-attention",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-relbias/seed2.pt",
+        "checkpoint_sha256": "d68e84c56626e683783762a363f080ac68aca955b0fd3393b75a6ca8640c3ec1",
+        "checkpoint_bytes": 4753089,
+        "best_epoch": 96,
+        "train_seconds": 322.29,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0836310735032266,
+          "p90": 3.4960208930075822,
+          "p95": 7.836608946608942,
+          "p99": 38.524800000000106,
+          "max": 927.2,
+          "mean": 2.9450649009075263
+        },
+        "source_git": {
+          "branch": "06-relational-attention",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-relbias/seed3.pt",
+        "checkpoint_sha256": "ebd03c443951d8b380ab2e33e688f70cebf8f92ea0fe78f0dab1cd50dd60b8ff",
+        "checkpoint_bytes": 4753089,
+        "best_epoch": 99,
+        "train_seconds": 322.2,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0860746791724543,
+          "p90": 3.5341379460724975,
+          "p95": 7.982407407407394,
+          "p99": 36.286857142857166,
+          "max": 630.4,
+          "mean": 2.9028820417397747
+        },
+        "source_git": {
+          "branch": "06-relational-attention",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      }
+    },
+    "params": 1185581,
+    "config": {
+      "model": "attn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": true,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "layers": 1,
+      "heads": 4,
+      "dropout": 0.1,
+      "scope": "all",
+      "pool": "mean",
+      "rel_mode": "bias"
+    },
+    "rel_mode": "bias"
+  },
+  "E9b_attn_relmask": {
+    "model_id": "E9b_attn_relmask",
+    "label": "E9b: Relational Attn (mask ctrl)",
+    "family": "relational",
+    "source_folder": "attn-relmask",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-relmask/seed1.pt",
+        "checkpoint_sha256": "8c2528ede434ac885733ab2ce06f785d73472b89ceb120ebe351f54eebcfc210",
+        "checkpoint_bytes": 4752262,
+        "best_epoch": 97,
+        "train_seconds": 113.1,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.097488223346129,
+          "p90": 3.646489800123638,
+          "p95": 8.000555555555547,
+          "p99": 38.0,
+          "max": 819.0,
+          "mean": 2.987153866309628
+        },
+        "source_git": {
+          "branch": "06-relational-attention",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-relmask/seed2.pt",
+        "checkpoint_sha256": "14daf01e0f8be462cb54bb49fdaf03acc90af64a7322baab315d450352391d86",
+        "checkpoint_bytes": 4752262,
+        "best_epoch": 98,
+        "train_seconds": 112.63,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.091647200036507,
+          "p90": 3.5308953341740255,
+          "p95": 8.0,
+          "p99": 36.000285714285724,
+          "max": 798.0,
+          "mean": 2.9044143630009254
+        },
+        "source_git": {
+          "branch": "06-relational-attention",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-relmask/seed3.pt",
+        "checkpoint_sha256": "33b269c7b14539123e3caa141e763f02ec4759431d63848dad1cd7ae1857c359",
+        "checkpoint_bytes": 4752262,
+        "best_epoch": 99,
+        "train_seconds": 113.72,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0910625959716675,
+          "p90": 3.6799677809101907,
+          "p95": 8.294365035733916,
+          "p99": 36.433323490813656,
+          "max": 968.0,
+          "mean": 2.9342082125385938
+        },
+        "source_git": {
+          "branch": "06-relational-attention",
+          "commit": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+          "short_commit": "c2199de"
+        }
+      }
+    },
+    "params": 1185537,
+    "config": {
+      "model": "attn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": true,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "layers": 1,
+      "heads": 4,
+      "dropout": 0.1,
+      "scope": "all",
+      "pool": "mean",
+      "rel_mode": "hard_mask"
+    },
+    "rel_mode": "hard_mask"
+  },
+  "E10_mscn_residual": {
+    "model_id": "E10_mscn_residual",
+    "label": "E10: MSCN + residual fanout",
+    "family": "residual",
+    "source_folder": "mscn-residual",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-residual/seed1.pt",
+        "checkpoint_sha256": "1a7d0f802f6a108cc8a162d1ccfa3c0bf47a56066b5c5f5f3bce9c80475f3278",
+        "checkpoint_bytes": 2677555,
+        "best_epoch": 99,
+        "train_seconds": 42.05,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.05668860354769,
+          "p90": 3.3991233783236754,
+          "p95": 7.8126355288126526,
+          "p99": 44.162909090909096,
+          "max": 3160.6666666666665,
+          "mean": 3.3960421468635205
+        },
+        "source_git": {
+          "branch": "07-residual-learning",
+          "commit": "38c1057e3ac563c43b37be370ef4600248e3eb44",
+          "short_commit": "38c1057"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-residual/seed2.pt",
+        "checkpoint_sha256": "f3f4b0c16dd1b834fe7211bc094d5beb8acac76e61b64b9f43aa008398d90711",
+        "checkpoint_bytes": 2677555,
+        "best_epoch": 99,
+        "train_seconds": 41.56,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0580311908825428,
+          "p90": 3.4,
+          "p95": 7.775715800636262,
+          "p99": 42.160451807228945,
+          "max": 3727.3333333333335,
+          "mean": 3.4261201647082578
+        },
+        "source_git": {
+          "branch": "07-residual-learning",
+          "commit": "38c1057e3ac563c43b37be370ef4600248e3eb44",
+          "short_commit": "38c1057"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-residual/seed3.pt",
+        "checkpoint_sha256": "4e202624126cbc34e7e163dc684ef074140e2b3160d59efe78c2b1650ef04751",
+        "checkpoint_bytes": 2677555,
+        "best_epoch": 90,
+        "train_seconds": 42.2,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0568975003567862,
+          "p90": 3.5,
+          "p95": 7.706072106261857,
+          "p99": 45.00296774193555,
+          "max": 1237.6666666666667,
+          "mean": 3.1286808870729916
+        },
+        "source_git": {
+          "branch": "07-residual-learning",
+          "commit": "38c1057e3ac563c43b37be370ef4600248e3eb44",
+          "short_commit": "38c1057"
+        }
+      }
+    },
+    "params": 667105,
+    "config": {
+      "model": "mscn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": false,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "dropout": 0.1,
+      "residual_loss": "huber",
+      "huber_delta": 1.0,
+      "stat_context_mode": "full",
+      "empty_alpha": 0.5,
+      "output_act": "none"
+    }
+  },
+  "E10b_mscn_matched_residual": {
+    "model_id": "E10b_mscn_matched_residual",
+    "label": "E10b: MSCN-M + residual (ctrl)",
+    "family": "residual",
+    "source_folder": "mscn-matched-residual",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-matched-residual/seed1.pt",
+        "checkpoint_sha256": "f76ac40637e65b1411f71d3986e1fea75620f48315526652cdd9b9f1a8eac64c",
+        "checkpoint_bytes": 4831987,
+        "best_epoch": 91,
+        "train_seconds": 42.85,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0525502437242653,
+          "p90": 3.4410111262931897,
+          "p95": 7.54772727272724,
+          "p99": 46.0,
+          "max": 1743.6666666666667,
+          "mean": 3.2432832452310474
+        },
+        "source_git": {
+          "branch": "07-residual-learning",
+          "commit": "38c1057e3ac563c43b37be370ef4600248e3eb44",
+          "short_commit": "38c1057"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-matched-residual/seed2.pt",
+        "checkpoint_sha256": "f1561be6f28ab24798f8cc6caf43b3ad55f0f401be0f3dbba7869edf7e6e4a52",
+        "checkpoint_bytes": 4831987,
+        "best_epoch": 99,
+        "train_seconds": 42.53,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0525137408323242,
+          "p90": 3.368543383100709,
+          "p95": 7.666666666666667,
+          "p99": 44.96408333333346,
+          "max": 1611.0,
+          "mean": 3.174494015102065
+        },
+        "source_git": {
+          "branch": "07-residual-learning",
+          "commit": "38c1057e3ac563c43b37be370ef4600248e3eb44",
+          "short_commit": "38c1057"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/mscn-matched-residual/seed3.pt",
+        "checkpoint_sha256": "2e77fce9882ef8ba06d48de30722ed788a58bfe0ca4ec3241ab1c11506770de8",
+        "checkpoint_bytes": 4831987,
+        "best_epoch": 94,
+        "train_seconds": 42.57,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0519672342985484,
+          "p90": 3.4070778564206314,
+          "p95": 7.5569810962359565,
+          "p99": 46.01414454775998,
+          "max": 1583.0,
+          "mean": 3.320325894209811
+        },
+        "source_git": {
+          "branch": "07-residual-learning",
+          "commit": "38c1057e3ac563c43b37be370ef4600248e3eb44",
+          "short_commit": "38c1057"
+        }
+      }
+    },
+    "params": 1205713,
+    "config": {
+      "model": "mscn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 368,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": false,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "dropout": 0.1,
+      "residual_loss": "huber",
+      "huber_delta": 1.0,
+      "stat_context_mode": "full",
+      "empty_alpha": 0.5,
+      "output_act": "none"
+    }
+  },
+  "E11_attn_residual": {
+    "model_id": "E11_attn_residual",
+    "label": "E11: Attn + residual fanout",
+    "family": "residual",
+    "source_folder": "attn-residual",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": null,
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-residual/seed1.pt",
+        "checkpoint_sha256": "0b4f309d18fdbd12cd83f44d6d3c4e932eb5282f907dd642872d9214ee046f82",
+        "checkpoint_bytes": 4792242,
+        "best_epoch": 90,
+        "train_seconds": 130.39,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0501824335868835,
+          "p90": 3.3893617021276614,
+          "p95": 7.875317796610165,
+          "p99": 42.60400000000009,
+          "max": 2486.25,
+          "mean": 3.275477774914061
+        },
+        "source_git": {
+          "branch": "07-residual-learning",
+          "commit": "38c1057e3ac563c43b37be370ef4600248e3eb44",
+          "short_commit": "38c1057"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-residual/seed2.pt",
+        "checkpoint_sha256": "548066ef00d051bf4d20efef76f8c96862dc6b7bce81a758ac4548aa1d4aeacf",
+        "checkpoint_bytes": 4792242,
+        "best_epoch": 92,
+        "train_seconds": 129.83,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0483601658319217,
+          "p90": 3.3012738367658323,
+          "p95": 7.606776776360606,
+          "p99": 47.0,
+          "max": 2406.3333333333335,
+          "mean": 3.26538430379462
+        },
+        "source_git": {
+          "branch": "07-residual-learning",
+          "commit": "38c1057e3ac563c43b37be370ef4600248e3eb44",
+          "short_commit": "38c1057"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/attn-residual/seed3.pt",
+        "checkpoint_sha256": "706ebb59ba0387ef689982cc69e5c7315ea4d5c2306d4f70c2e5c9de3aeefb77",
+        "checkpoint_bytes": 4792242,
+        "best_epoch": 99,
+        "train_seconds": 129.68,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0495094817375525,
+          "p90": 3.3333333333333335,
+          "p95": 7.3948529411764685,
+          "p99": 47.5,
+          "max": 7758.666666666667,
+          "mean": 3.9310935263246973
+        },
+        "source_git": {
+          "branch": "07-residual-learning",
+          "commit": "38c1057e3ac563c43b37be370ef4600248e3eb44",
+          "short_commit": "38c1057"
+        }
+      }
+    },
+    "params": 1194977,
+    "config": {
+      "model": "attn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": true,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "layers": 1,
+      "heads": 4,
+      "dropout": 0.1,
+      "scope": "all",
+      "pool": "mean",
+      "residual_loss": "huber",
+      "huber_delta": 1.0,
+      "stat_context_mode": "full",
+      "empty_alpha": 0.5,
+      "output_act": "none"
+    }
+  },
+  "E12_comb_attn": {
+    "model_id": "E12_comb_attn",
+    "label": "E12: Best Combined (Attn)",
+    "family": "combined",
+    "source_folder": "comb-res-adapt",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": "244e6fbf9245c38e7a2522e75b2631f82c40f48077decf0db600aa26f175a8d6",
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/comb-res-adapt/seed1.pt",
+        "checkpoint_sha256": "29ff074329b19442577e7baf50e390fa3f81cb060ab9338fd1a70b450c45e7b2",
+        "checkpoint_bytes": 4801202,
+        "best_epoch": 89,
+        "train_seconds": 129.98,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0441788857056378,
+          "p90": 2.264618790507581,
+          "p95": 4.388343964132607,
+          "p99": 20.799836065573814,
+          "max": 1441.5,
+          "mean": 2.1523100495853376
+        },
+        "source_git": {
+          "branch": "08-combined-model",
+          "commit": "a337801e79dd496dee62d5434073e8bf8a540c32",
+          "short_commit": "a337801"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/comb-res-adapt/seed2.pt",
+        "checkpoint_sha256": "d84bcb80d4aa8964419a50d13dd7bfbe80c6b98bd1020454386178c76fe95b48",
+        "checkpoint_bytes": 4801202,
+        "best_epoch": 91,
+        "train_seconds": 130.73,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.04425124853752,
+          "p90": 2.3237851662404103,
+          "p95": 4.500165562913905,
+          "p99": 18.501666666666704,
+          "max": 470.5,
+          "mean": 2.1084121482014107
+        },
+        "source_git": {
+          "branch": "08-combined-model",
+          "commit": "a337801e79dd496dee62d5434073e8bf8a540c32",
+          "short_commit": "a337801"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/comb-res-adapt/seed3.pt",
+        "checkpoint_sha256": "c16127a4c7f5e982d10e5d747a10ab5c26c9591bb678ef4f32e0ce35a2ab7331",
+        "checkpoint_bytes": 4801202,
+        "best_epoch": 97,
+        "train_seconds": 131.04,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0458115548062008,
+          "p90": 2.3333333333333335,
+          "p95": 4.5,
+          "p99": 20.526521739130537,
+          "max": 822.75,
+          "mean": 2.159962539079267
+        },
+        "source_git": {
+          "branch": "08-combined-model",
+          "commit": "a337801e79dd496dee62d5434073e8bf8a540c32",
+          "short_commit": "a337801"
+        }
+      }
+    },
+    "params": 1197025,
+    "config": {
+      "model": "attn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": true,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "layers": 1,
+      "heads": 4,
+      "dropout": 0.1,
+      "scope": "all",
+      "pool": "mean",
+      "residual_loss": "huber",
+      "huber_delta": 1.0,
+      "output_act": "none"
+    },
+    "combined_config": {
+      "model": "attn",
+      "base_experiment": "attn-stable",
+      "use_structural_features": false,
+      "structural_groups": [
+        "table_struct",
+        "pred_struct"
+      ],
+      "use_pairwise_fanout": true,
+      "use_residual_learning": true,
+      "residual_loss": "huber",
+      "huber_delta": 1.0,
+      "stat_context_mode": "full",
+      "use_adaptive_sampling": true,
+      "adaptive_threshold": 0,
+      "adaptive_max_tier": 100000,
+      "use_relational_attention": false,
+      "rel_mode": "bias",
+      "empty_alpha": 0.5
+    }
+  },
+  "E12b_comb_mscn": {
+    "model_id": "E12b_comb_mscn",
+    "label": "E12b: Combined MSCN-M (ctrl)",
+    "family": "combined",
+    "source_folder": "comb-mscn-res-adapt",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": "244e6fbf9245c38e7a2522e75b2631f82c40f48077decf0db600aa26f175a8d6",
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/comb-mscn-res-adapt/seed1.pt",
+        "checkpoint_sha256": "51313dfd2ec716e434448db9419485b6013a619152a346c5e14905fde8ef9742",
+        "checkpoint_bytes": 4844531,
+        "best_epoch": 94,
+        "train_seconds": 42.98,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0457927293752989,
+          "p90": 2.286564720108833,
+          "p95": 4.310528069298682,
+          "p99": 18.0,
+          "max": 1016.3333333333334,
+          "mean": 2.1180306933427047
+        },
+        "source_git": {
+          "branch": "08-combined-model",
+          "commit": "a337801e79dd496dee62d5434073e8bf8a540c32",
+          "short_commit": "a337801"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/comb-mscn-res-adapt/seed2.pt",
+        "checkpoint_sha256": "3a833b328bcd65b068cfedefc4713fb27e36b556e183f2113f0f2baaf214c33b",
+        "checkpoint_bytes": 4844531,
+        "best_epoch": 99,
+        "train_seconds": 43.55,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.047172313520673,
+          "p90": 2.2818248497374216,
+          "p95": 4.300277777777773,
+          "p99": 18.774488888888914,
+          "max": 1278.0,
+          "mean": 2.1286611967486047
+        },
+        "source_git": {
+          "branch": "08-combined-model",
+          "commit": "a337801e79dd496dee62d5434073e8bf8a540c32",
+          "short_commit": "a337801"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/comb-mscn-res-adapt/seed3.pt",
+        "checkpoint_sha256": "c4f815c13f67b333fd1fda5daa2a8ab6a74f5d4605df3e848003d530125c5632",
+        "checkpoint_bytes": 4844531,
+        "best_epoch": 95,
+        "train_seconds": 44.48,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0459868038879936,
+          "p90": 2.29820337765002,
+          "p95": 4.336525101315024,
+          "p99": 18.333611111111114,
+          "max": 1284.25,
+          "mean": 2.1502615533671046
+        },
+        "source_git": {
+          "branch": "08-combined-model",
+          "commit": "a337801e79dd496dee62d5434073e8bf8a540c32",
+          "short_commit": "a337801"
+        }
+      }
+    },
+    "params": 1208657,
+    "config": {
+      "model": "mscn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 368,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": false,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "dropout": 0.1,
+      "residual_loss": "huber",
+      "huber_delta": 1.0,
+      "output_act": "none"
+    },
+    "combined_config": {
+      "model": "mscn",
+      "base_experiment": "mscn-matched",
+      "use_structural_features": false,
+      "structural_groups": [
+        "table_struct",
+        "pred_struct"
+      ],
+      "use_pairwise_fanout": true,
+      "use_residual_learning": true,
+      "residual_loss": "huber",
+      "huber_delta": 1.0,
+      "stat_context_mode": "full",
+      "use_adaptive_sampling": true,
+      "adaptive_threshold": 0,
+      "adaptive_max_tier": 100000,
+      "use_relational_attention": false,
+      "rel_mode": "bias",
+      "empty_alpha": 0.5
+    }
+  },
+  "E12c_comb_all5": {
+    "model_id": "E12c_comb_all5",
+    "label": "E12c: Combined All-5 (ctrl)",
+    "family": "combined",
+    "source_folder": "comb-all-5",
+    "deterministic": false,
+    "checkpoint_selection_criterion": "Lowest validation geometric-mean Q-error on data/train.csv[90000:100000] (best_val=True)",
+    "train_split": {
+      "file": "data/train.csv",
+      "train_rows": "0..89999 (90,000)",
+      "val_rows": "90000..99999 (10,000)"
+    },
+    "sample_seed": 42,
+    "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+    "nested_100k_fingerprint": "244e6fbf9245c38e7a2522e75b2631f82c40f48077decf0db600aa26f175a8d6",
+    "seeds": {
+      "1": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/comb-all-5/seed1.pt",
+        "checkpoint_sha256": "fc1ec111d69dea6784ae759e38ba7bf4bab6c34073463996f25b7487fdfa687f",
+        "checkpoint_bytes": 4810093,
+        "best_epoch": 95,
+        "train_seconds": 324.83,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0446237936873115,
+          "p90": 2.3117148157964484,
+          "p95": 4.310452586206895,
+          "p99": 19.00600000000013,
+          "max": 1009.5,
+          "mean": 2.187784322496626
+        },
+        "source_git": {
+          "branch": "08-combined-model",
+          "commit": "a337801e79dd496dee62d5434073e8bf8a540c32",
+          "short_commit": "a337801"
+        }
+      },
+      "2": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/comb-all-5/seed2.pt",
+        "checkpoint_sha256": "520531890004b09e93c642dd9f7693c8667b06f1df7bfb8788c4a669dd8a96ed",
+        "checkpoint_bytes": 4810093,
+        "best_epoch": 99,
+        "train_seconds": 324.95,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0446583390671638,
+          "p90": 2.2932048681541586,
+          "p95": 4.3364073532992,
+          "p99": 19.596842857142914,
+          "max": 615.0,
+          "mean": 2.059245334940601
+        },
+        "source_git": {
+          "branch": "08-combined-model",
+          "commit": "a337801e79dd496dee62d5434073e8bf8a540c32",
+          "short_commit": "a337801"
+        }
+      },
+      "3": {
+        "checkpoint_relpath": "db_artifacts/research_models/seed42/comb-all-5/seed3.pt",
+        "checkpoint_sha256": "74910ae44429c970726d8fb5fd664327adcd965533d06efbdf44c48be81c1f21",
+        "checkpoint_bytes": 4810093,
+        "best_epoch": 96,
+        "train_seconds": 324.81,
+        "validation_overall": {
+          "n": 10000,
+          "median": 1.0431382099626125,
+          "p90": 2.279020408163266,
+          "p95": 4.464417246299267,
+          "p99": 21.001500000000032,
+          "max": 722.5,
+          "mean": 2.1583131618606037
+        },
+        "source_git": {
+          "branch": "08-combined-model",
+          "commit": "a337801e79dd496dee62d5434073e8bf8a540c32",
+          "short_commit": "a337801"
+        }
+      }
+    },
+    "params": 1199117,
+    "config": {
+      "model": "attn",
+      "queries": 100000,
+      "epochs": 100,
+      "batch": 1024,
+      "hid": 256,
+      "lr": 0.001,
+      "lr_schedule": "cosine",
+      "clip": 1.0,
+      "warmup": 5,
+      "shuffle": true,
+      "best_val": true,
+      "save_ckpt": true,
+      "loss": "qerror",
+      "tail_frac": 0.1,
+      "tail_weight": 1.0,
+      "no_bitmaps": false,
+      "mc_samples": 0,
+      "layers": 1,
+      "heads": 4,
+      "dropout": 0.1,
+      "scope": "all",
+      "pool": "mean",
+      "residual_loss": "huber",
+      "huber_delta": 1.0,
+      "output_act": "none"
+    },
+    "combined_config": {
+      "model": "attn",
+      "base_experiment": "attn-stable",
+      "use_structural_features": true,
+      "structural_groups": [
+        "table_struct",
+        "pred_struct"
+      ],
+      "use_pairwise_fanout": true,
+      "use_residual_learning": true,
+      "residual_loss": "huber",
+      "huber_delta": 1.0,
+      "stat_context_mode": "full",
+      "use_adaptive_sampling": true,
+      "adaptive_threshold": 0,
+      "adaptive_max_tier": 100000,
+      "use_relational_attention": true,
+      "rel_mode": "bias",
+      "empty_alpha": 0.5
+    }
+  }
+}

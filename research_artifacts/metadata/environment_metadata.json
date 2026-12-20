@@ -1,0 +1,115 @@
+{
+  "exported_utc": "2026-12-20T01:57:04.336084+00:00",
+  "git_current": {
+    "branch": "11-reproducibility",
+    "commit": "ef57f781678c375973326888f63beb4fb1471274",
+    "short_commit": "ef57f78"
+  },
+  "branch_commits": {
+    "main": "aed02751a3921896b7386901b7253e602c89f773",
+    "lca_db_integration": "4af1fbfe339cb446579d8fea5dcebba6c34e440a",
+    "01-benchmark-corrections": "cb70e51325b6741e555598d58bc167a4c8bee664",
+    "02-controlled-baselines": "c2199de4aac0827cbf886ffb08f2916313056ddd",
+    "03-statistical-fanout": "38c1057e3ac563c43b37be370ef4600248e3eb44",
+    "04-structural-features": "989f5f56dc75aa1c7734e1077896b7884cda3d3f",
+    "05-adaptive-sampling": "d09e07cb22f93a5a770bab9da2b211e97f44ef2e",
+    "06-relational-attention": "338c81271b9aa3dce66387c0d28516198560a0ae",
+    "07-residual-learning": "88baf0235366ab536475e0b9e83f4845c88244ff",
+    "08-combined-model": "20c4e98e5e64c4637b121edd380059ab63645dd9",
+    "09-final-evaluation": "1e795bf3b6a400a91c318b7b7fc93e13c7dd0aa1",
+    "10-evaluation-corrections": "ef57f781678c375973326888f63beb4fb1471274"
+  },
+  "python_version": "3.12.11 (main, Aug 18 2025, 19:17:54) [MSC v.1944 64 bit (AMD64)]",
+  "dependencies": {
+    "torch": "2.14.1+cu126",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2",
+    "sqlglot": "30.41.0",
+    "psycopg": "3.3.10",
+    "psycopg-binary": "3.3.10",
+    "pytest": "9.2.0"
+  },
+  "hardware": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu_processor": "AMD64 Family 25 Model 33 Stepping 0, AuthenticAMD",
+    "cpu_logical_cores": 12,
+    "ram_gb": 31.95,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3060 Ti",
+      "vram_gb": 8.0,
+      "cuda_version": "12.6"
+    }
+  },
+  "postgres": {
+    "metadata_digest": "eadf876d89a69f9175614f3920fe3537244212cfb3619a76b92865c942cffcbe",
+    "server_version": "16.8",
+    "planner_settings": {
+      "default_statistics_target": "100",
+      "random_page_cost": "4",
+      "seq_page_cost": "1",
+      "effective_cache_size": "2GB",
+      "work_mem": "64MB",
+      "max_parallel_workers_per_gather": "2",
+      "enable_hashjoin": "on",
+      "enable_mergejoin": "on",
+      "enable_nestloop": "on"
+    },
+    "table_stats": {
+      "cast_info": {
+        "reltuples": 36220968,
+        "relpages": 252720,
+        "n_live_tup": 36220970,
+        "n_mod_since_analyze": 0,
+        "last_analyze": "2026-12-19 17:48:57.962325+02",
+        "last_autoanalyze": null
+      },
+      "movie_companies": {
+        "reltuples": 2819766,
+        "relpages": 18824,
+        "n_live_tup": 2819766,
+        "n_mod_since_analyze": 0,
+        "last_analyze": "2026-12-19 17:48:56.766243+02",
+        "last_autoanalyze": null
+      },
+      "movie_info": {
+        "reltuples": 14416810,
+        "relpages": 162032,
+        "n_live_tup": 14416810,
+        "n_mod_since_analyze": 0,
+        "last_analyze": "2026-12-19 17:48:59.139846+02",
+        "last_autoanalyze": null
+      },
+      "movie_info_idx": {
+        "reltuples": 1376889,
+        "relpages": 7968,
+        "n_live_tup": 1376889,
+        "n_mod_since_analyze": 0,
+        "last_analyze": "2026-12-19 17:49:00.208172+02",
+        "last_autoanalyze": null
+      },
+      "movie_keyword": {
+        "reltuples": 4523608,
+        "relpages": 24480,
+        "n_live_tup": 4523608,
+        "n_mod_since_analyze": 0,
+        "last_analyze": "2026-12-19 17:49:01.357735+02",
+        "last_autoanalyze": null
+      },
+      "title": {
+        "reltuples": 2528287,
+        "relpages": 36008,
+        "n_live_tup": 2528287,
+        "n_mod_since_analyze": 0,
+        "last_analyze": "2026-12-19 17:48:55.642675+02",
+        "last_autoanalyze": "2026-12-19 17:48:45.93441+02"
+      }
+    }
+  },
+  "reproduction_commands": {
+    "offline_verification": "python scripts/verify_research_results.py --all",
+    "full_test_suite": "pytest tests/ -v",
+    "branch10_corrections": "python -m lca.research.branch10_corrections",
+    "branch11_export": "python -m lca.research.branch11_export"
+  }
+}

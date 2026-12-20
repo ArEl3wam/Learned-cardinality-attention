@@ -1,0 +1,87 @@
+{
+  "status": "PASSED",
+  "verified_utc": "2026-12-20T02:04:00.987124+00:00",
+  "elapsed_seconds": 197.31,
+  "offline_dependencies": {
+    "python": "3.12.11",
+    "numpy": "2.5.5"
+  },
+  "tolerances": {
+    "metrics_abs": 0.001,
+    "metrics_rel": 0.0001,
+    "paired_ratio_abs": 0.005,
+    "paired_ci_abs": 0.02,
+    "paired_pval_abs": 0.002
+  },
+  "inventory_files_verified": 0,
+  "workloads_verified": {
+    "synthetic": {
+      "n_queries": 5000,
+      "fingerprint_verified": true,
+      "prediction_rows": 285000,
+      "metric_checks_passed": 12096
+    },
+    "scale": {
+      "n_queries": 500,
+      "fingerprint_verified": true,
+      "prediction_rows": 28500,
+      "metric_checks_passed": 15120
+    },
+    "job-light": {
+      "n_queries": 70,
+      "fingerprint_verified": true,
+      "prediction_rows": 3990,
+      "metric_checks_passed": 13608
+    },
+    "legacy_unseen": {
+      "n_queries": 162,
+      "fingerprint_verified": true,
+      "prediction_rows": 9234,
+      "metric_checks_passed": 14952
+    },
+    "independent_dev": {
+      "n_queries": 250,
+      "fingerprint_verified": true,
+      "prediction_rows": 14250,
+      "metric_checks_passed": 15120
+    },
+    "independent_dev_zero": {
+      "n_queries": 25,
+      "fingerprint_verified": true,
+      "prediction_rows": 1425,
+      "metric_checks_passed": 588
+    },
+    "independent_test": {
+      "n_queries": 1000,
+      "fingerprint_verified": true,
+      "prediction_rows": 57000,
+      "metric_checks_passed": 15120
+    },
+    "independent_test_zero": {
+      "n_queries": 50,
+      "fingerprint_verified": true,
+      "prediction_rows": 2850,
+      "metric_checks_passed": 588
+    }
+  },
+  "paired_checks_by_family": {
+    "synthetic": 108,
+    "scale": 396,
+    "job-light": 396,
+    "independent_dev": 396,
+    "independent_test": 396,
+    "strat/joins_3": 72,
+    "strat/joins_4": 72,
+    "strat/joins_3_and_4": 54,
+    "strat/beyond_train_max": 90,
+    "strat/empty_1k_bitmap": 72,
+    "strat/independent_test_zero_shifted": 108
+  },
+  "confirmation_verification": null,
+  "total_metric_checks": 87192,
+  "total_paired_checks": 2160,
+  "integrity_error_count": 0,
+  "discrepancy_count": 0,
+  "integrity_errors": [],
+  "discrepancies": []
+}

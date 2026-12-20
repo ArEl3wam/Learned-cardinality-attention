@@ -1,0 +1,194 @@
+{
+  "format_version": 1,
+  "train_max_cardinality": 460456073,
+  "train_split_size": 90000,
+  "val_split_size": 10000,
+  "sample_seed": 42,
+  "sample_1k_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+  "nested_100k_fingerprint": "244e6fbf9245c38e7a2522e75b2631f82c40f48077decf0db600aa26f175a8d6",
+  "nested_samples_tiers": [
+    1000,
+    10000,
+    100000
+  ],
+  "nested_samples_ram_mb": {
+    "1000": 0.217,
+    "10000": 2.174,
+    "100000": 21.744
+  },
+  "branch09_prediction_crosscheck": {
+    "synthetic": {
+      "max_abs_diff_vs_branch09_jsonl": 5e-05,
+      "max_rel_diff_vs_branch09_jsonl": 2.295e-05,
+      "mismatches_gt_tol": 0
+    },
+    "scale": {
+      "max_abs_diff_vs_branch09_jsonl": 5e-05,
+      "max_rel_diff_vs_branch09_jsonl": 1.655e-05,
+      "mismatches_gt_tol": 0
+    },
+    "job-light": {
+      "max_abs_diff_vs_branch09_jsonl": 4.9e-05,
+      "max_rel_diff_vs_branch09_jsonl": 1.38e-06,
+      "mismatches_gt_tol": 0
+    },
+    "independent_dev": {
+      "max_abs_diff_vs_branch09_jsonl": 5e-05,
+      "max_rel_diff_vs_branch09_jsonl": 2.925e-05,
+      "mismatches_gt_tol": 0
+    },
+    "independent_dev_zero": {
+      "max_abs_diff_vs_branch09_jsonl": 4.9e-05,
+      "max_rel_diff_vs_branch09_jsonl": 8.09e-06,
+      "mismatches_gt_tol": 0
+    },
+    "independent_test": {
+      "max_abs_diff_vs_branch09_jsonl": 5e-05,
+      "max_rel_diff_vs_branch09_jsonl": 3.276e-05,
+      "mismatches_gt_tol": 0
+    },
+    "independent_test_zero": {
+      "max_abs_diff_vs_branch09_jsonl": 4.9e-05,
+      "max_rel_diff_vs_branch09_jsonl": 3.347e-05,
+      "mismatches_gt_tol": 0
+    }
+  },
+  "workloads": {
+    "synthetic": {
+      "workload": "synthetic",
+      "n_queries": 5000,
+      "positive_queries": 5000,
+      "zero_cardinality_queries": 0,
+      "overlap_train_90k": 0,
+      "overlap_val_10k": 0,
+      "overlap_train_or_val": 0,
+      "leakage_free_queries": 5000,
+      "empty_1k_bitmap_queries": 1039,
+      "exceeds_train_max_queries": 0,
+      "fingerprint": "8d663893a70eac4048729eb68b314cba87e8c5a0df1d4c470dbfd3e3025cfd8b",
+      "is_original_frozen_workload": false,
+      "predictions_provenance": "Exact full-precision predictions regenerated from frozen Branches 02-08 checkpoints and cross-checked against Branch 09 JSONLs (0 mismatches).",
+      "workload_file": "workloads/synthetic.json.gz",
+      "predictions_file": "predictions/synthetic.csv.gz"
+    },
+    "scale": {
+      "workload": "scale",
+      "n_queries": 500,
+      "positive_queries": 500,
+      "zero_cardinality_queries": 0,
+      "overlap_train_90k": 181,
+      "overlap_val_10k": 0,
+      "overlap_train_or_val": 181,
+      "leakage_free_queries": 319,
+      "empty_1k_bitmap_queries": 62,
+      "exceeds_train_max_queries": 47,
+      "fingerprint": "da2f2536c3ea034d3a893f7ec191bfca8429c030d32541ecb28a87b9adfa6ae3",
+      "is_original_frozen_workload": false,
+      "predictions_provenance": "Exact full-precision predictions regenerated from frozen Branches 02-08 checkpoints and cross-checked against Branch 09 JSONLs (0 mismatches).",
+      "workload_file": "workloads/scale.json.gz",
+      "predictions_file": "predictions/scale.csv.gz"
+    },
+    "job-light": {
+      "workload": "job-light",
+      "n_queries": 70,
+      "positive_queries": 70,
+      "zero_cardinality_queries": 0,
+      "overlap_train_90k": 10,
+      "overlap_val_10k": 0,
+      "overlap_train_or_val": 10,
+      "leakage_free_queries": 60,
+      "empty_1k_bitmap_queries": 12,
+      "exceeds_train_max_queries": 5,
+      "fingerprint": "9a01a1a5b3c7fbf0a108a1ec4117bf6a1e816208b91d9f19eb6e9084bf03abd7",
+      "is_original_frozen_workload": false,
+      "predictions_provenance": "Exact full-precision predictions regenerated from frozen Branches 02-08 checkpoints and cross-checked against Branch 09 JSONLs (0 mismatches).",
+      "workload_file": "workloads/job-light.json.gz",
+      "predictions_file": "predictions/job-light.csv.gz"
+    },
+    "legacy_unseen": {
+      "workload": "legacy_unseen",
+      "n_queries": 162,
+      "positive_queries": 150,
+      "zero_cardinality_queries": 12,
+      "overlap_train_90k": 7,
+      "overlap_val_10k": 0,
+      "overlap_train_or_val": 7,
+      "leakage_free_queries": 155,
+      "empty_1k_bitmap_queries": 41,
+      "exceeds_train_max_queries": 0,
+      "fingerprint": "69ee4f2dbb0ff0a8fe90129fe7084ab2a8a46f31d6e6f2f107eccce41d1c415d",
+      "is_original_frozen_workload": false,
+      "predictions_provenance": "Evaluated on Branch 11 from identical frozen Branches 02-08 checkpoints + validated PG v2 cache (Branch 09 did not include legacy_unseen; Branch 01 legacy 3-baseline predictions also preserved separately).",
+      "workload_file": "workloads/legacy_unseen.json.gz",
+      "predictions_file": "predictions/legacy_unseen.csv.gz"
+    },
+    "independent_dev": {
+      "workload": "independent_dev",
+      "n_queries": 250,
+      "positive_queries": 250,
+      "zero_cardinality_queries": 0,
+      "overlap_train_90k": 0,
+      "overlap_val_10k": 0,
+      "overlap_train_or_val": 0,
+      "leakage_free_queries": 250,
+      "empty_1k_bitmap_queries": 68,
+      "exceeds_train_max_queries": 36,
+      "fingerprint": "928990cb81c4cdd195fa0927aea243184c28405c8f9a3f413341fc1c0978ad0e",
+      "is_original_frozen_workload": true,
+      "predictions_provenance": "Exact full-precision predictions regenerated from frozen Branches 02-08 checkpoints and cross-checked against Branch 09 JSONLs (0 mismatches).",
+      "workload_file": "workloads/independent_dev.json.gz",
+      "predictions_file": "predictions/independent_dev.csv.gz"
+    },
+    "independent_dev_zero": {
+      "workload": "independent_dev_zero",
+      "n_queries": 25,
+      "positive_queries": 0,
+      "zero_cardinality_queries": 25,
+      "overlap_train_90k": 0,
+      "overlap_val_10k": 0,
+      "overlap_train_or_val": 0,
+      "leakage_free_queries": 25,
+      "empty_1k_bitmap_queries": 24,
+      "exceeds_train_max_queries": 0,
+      "fingerprint": "cc28f2f5bb97c19ead547f29f337c493f68c1b792cdb68bf05511f11cb23db2f",
+      "is_original_frozen_workload": true,
+      "predictions_provenance": "Exact full-precision predictions regenerated from frozen Branches 02-08 checkpoints and cross-checked against Branch 09 JSONLs (0 mismatches).",
+      "workload_file": "workloads/independent_dev_zero.json.gz",
+      "predictions_file": "predictions/independent_dev_zero.csv.gz"
+    },
+    "independent_test": {
+      "workload": "independent_test",
+      "n_queries": 1000,
+      "positive_queries": 1000,
+      "zero_cardinality_queries": 0,
+      "overlap_train_90k": 0,
+      "overlap_val_10k": 0,
+      "overlap_train_or_val": 0,
+      "leakage_free_queries": 1000,
+      "empty_1k_bitmap_queries": 243,
+      "exceeds_train_max_queries": 135,
+      "fingerprint": "d759a46951a942fce37fa2694d1156a599cc331cefe61fb726e4d565f0600756",
+      "is_original_frozen_workload": true,
+      "predictions_provenance": "Exact full-precision predictions regenerated from frozen Branches 02-08 checkpoints and cross-checked against Branch 09 JSONLs (0 mismatches).",
+      "workload_file": "workloads/independent_test.json.gz",
+      "predictions_file": "predictions/independent_test.csv.gz"
+    },
+    "independent_test_zero": {
+      "workload": "independent_test_zero",
+      "n_queries": 50,
+      "positive_queries": 0,
+      "zero_cardinality_queries": 50,
+      "overlap_train_90k": 0,
+      "overlap_val_10k": 0,
+      "overlap_train_or_val": 0,
+      "leakage_free_queries": 50,
+      "empty_1k_bitmap_queries": 50,
+      "exceeds_train_max_queries": 0,
+      "fingerprint": "24629deb4c17656ff8ac45ecbec87f9464ae718f0876c5ed29dc9dc6b91965c8",
+      "is_original_frozen_workload": true,
+      "predictions_provenance": "Exact full-precision predictions regenerated from frozen Branches 02-08 checkpoints and cross-checked against Branch 09 JSONLs (0 mismatches).",
+      "workload_file": "workloads/independent_test_zero.json.gz",
+      "predictions_file": "predictions/independent_test_zero.csv.gz"
+    }
+  }
+}
