@@ -1,0 +1,506 @@
+{
+  "schema_train90_vs_train100_identical": true,
+  "sql_vs_csv_canonical_mismatches": {
+    "synthetic": 0,
+    "scale": 0,
+    "job-light": 0
+  },
+  "sample_bitmap_mismatches": {
+    "synthetic": 0,
+    "scale": 0,
+    "job-light": 0,
+    "independent_dev": 0,
+    "independent_dev_zero": 0,
+    "independent_test": 0,
+    "independent_test_zero": 0
+  },
+  "nested_store_prefix_verified": true,
+  "jsonl_query_alignment": {
+    "synthetic": {
+      "n_queries": 5000,
+      "alignment_mismatches": 0
+    },
+    "scale": {
+      "n_queries": 500,
+      "alignment_mismatches": 0
+    },
+    "job-light": {
+      "n_queries": 70,
+      "alignment_mismatches": 0
+    },
+    "independent_dev": {
+      "n_queries": 250,
+      "alignment_mismatches": 0
+    },
+    "independent_dev_zero": {
+      "n_queries": 25,
+      "alignment_mismatches": 0
+    },
+    "independent_test": {
+      "n_queries": 1000,
+      "alignment_mismatches": 0
+    },
+    "independent_test_zero": {
+      "n_queries": 50,
+      "alignment_mismatches": 0
+    }
+  },
+  "checkpoint_param_mismatches": 0,
+  "checkpoint_param_checks": {
+    "E0_postgres": {
+      "reported": 0,
+      "note": "deterministic_or_hybrid"
+    },
+    "E1_mscn_stable": {
+      "reported": 657665,
+      "state_dict_by_seed": [
+        657665,
+        657665,
+        657665
+      ],
+      "match": true
+    },
+    "E2_mscn_matched": {
+      "reported": 1192689,
+      "state_dict_by_seed": [
+        1192689,
+        1192689,
+        1192689
+      ],
+      "match": true
+    },
+    "E3_attn_stable": {
+      "reported": 1185537,
+      "state_dict_by_seed": [
+        1185537,
+        1185537,
+        1185537
+      ],
+      "match": true
+    },
+    "E3b_attn_unbounded": {
+      "reported": 1185537,
+      "state_dict_by_seed": [
+        1185537,
+        1185537,
+        1185537
+      ],
+      "match": true
+    },
+    "E4_stat_pairwise": {
+      "reported": 0,
+      "note": "deterministic_or_hybrid"
+    },
+    "E4b_stat_indep": {
+      "reported": 0,
+      "note": "deterministic_or_hybrid"
+    },
+    "E5_stat_hybrid": {
+      "reported": 1185537,
+      "note": "deterministic_or_hybrid"
+    },
+    "E6_mscn_struct": {
+      "reported": 680961,
+      "state_dict_by_seed": [
+        680961,
+        680961,
+        680961
+      ],
+      "match": true
+    },
+    "E6b_mscn_matched_struct": {
+      "reported": 1224049,
+      "state_dict_by_seed": [
+        1224049,
+        1224049,
+        1224049
+      ],
+      "match": true
+    },
+    "E7_attn_struct": {
+      "reported": 1208833,
+      "state_dict_by_seed": [
+        1208833,
+        1208833,
+        1208833
+      ],
+      "match": true
+    },
+    "E8_attn_adaptive": {
+      "reported": 1187585,
+      "state_dict_by_seed": [
+        1187585,
+        1187585,
+        1187585
+      ],
+      "match": true
+    },
+    "E8b_mscn_adaptive": {
+      "reported": 659713,
+      "state_dict_by_seed": [
+        659713,
+        659713,
+        659713
+      ],
+      "match": true
+    },
+    "E9_attn_relbias": {
+      "reported": 1185581,
+      "state_dict_by_seed": [
+        1185581,
+        1185581,
+        1185581
+      ],
+      "match": true
+    },
+    "E9b_attn_relmask": {
+      "reported": 1185537,
+      "state_dict_by_seed": [
+        1185537,
+        1185537,
+        1185537
+      ],
+      "match": true
+    },
+    "E10_mscn_residual": {
+      "reported": 667105,
+      "state_dict_by_seed": [
+        667105,
+        667105,
+        667105
+      ],
+      "match": true
+    },
+    "E10b_mscn_matched_residual": {
+      "reported": 1205713,
+      "state_dict_by_seed": [
+        1205713,
+        1205713,
+        1205713
+      ],
+      "match": true
+    },
+    "E11_attn_residual": {
+      "reported": 1194977,
+      "state_dict_by_seed": [
+        1194977,
+        1194977,
+        1194977
+      ],
+      "match": true
+    },
+    "E12_comb_attn": {
+      "reported": 1197025,
+      "state_dict_by_seed": [
+        1197025,
+        1197025,
+        1197025
+      ],
+      "match": true
+    },
+    "E12b_comb_mscn": {
+      "reported": 1208657,
+      "state_dict_by_seed": [
+        1208657,
+        1208657,
+        1208657
+      ],
+      "match": true
+    },
+    "E12c_comb_all5": {
+      "reported": 1199117,
+      "state_dict_by_seed": [
+        1199117,
+        1199117,
+        1199117
+      ],
+      "match": true
+    }
+  },
+  "pg_cache_v2_verification": {
+    "db_metadata_digest": "eadf876d89a69f9175614f3920fe3537244212cfb3619a76b92865c942cffcbe",
+    "db_metadata": {
+      "server_version": "16.8",
+      "planner_settings": {
+        "default_statistics_target": "100",
+        "random_page_cost": "4",
+        "seq_page_cost": "1",
+        "effective_cache_size": "2GB",
+        "work_mem": "64MB",
+        "max_parallel_workers_per_gather": "2",
+        "enable_hashjoin": "on",
+        "enable_mergejoin": "on",
+        "enable_nestloop": "on"
+      },
+      "table_stats": {
+        "cast_info": {
+          "reltuples": 36220968,
+          "relpages": 252720,
+          "n_live_tup": 36220970,
+          "n_mod_since_analyze": 0,
+          "last_analyze": "2026-12-19 17:48:57.962325+02",
+          "last_autoanalyze": null
+        },
+        "movie_companies": {
+          "reltuples": 2819766,
+          "relpages": 18824,
+          "n_live_tup": 2819766,
+          "n_mod_since_analyze": 0,
+          "last_analyze": "2026-12-19 17:48:56.766243+02",
+          "last_autoanalyze": null
+        },
+        "movie_info": {
+          "reltuples": 14416810,
+          "relpages": 162032,
+          "n_live_tup": 14416810,
+          "n_mod_since_analyze": 0,
+          "last_analyze": "2026-12-19 17:48:59.139846+02",
+          "last_autoanalyze": null
+        },
+        "movie_info_idx": {
+          "reltuples": 1376889,
+          "relpages": 7968,
+          "n_live_tup": 1376889,
+          "n_mod_since_analyze": 0,
+          "last_analyze": "2026-12-19 17:49:00.208172+02",
+          "last_autoanalyze": null
+        },
+        "movie_keyword": {
+          "reltuples": 4523608,
+          "relpages": 24480,
+          "n_live_tup": 4523608,
+          "n_mod_since_analyze": 0,
+          "last_analyze": "2026-12-19 17:49:01.357735+02",
+          "last_autoanalyze": null
+        },
+        "title": {
+          "reltuples": 2528287,
+          "relpages": 36008,
+          "n_live_tup": 2528287,
+          "n_mod_since_analyze": 0,
+          "last_analyze": "2026-12-19 17:48:55.642675+02",
+          "last_autoanalyze": "2026-12-19 17:48:45.93441+02"
+        }
+      }
+    },
+    "workloads": {
+      "synthetic": {
+        "n_queries": 5000,
+        "workload_fingerprint": "8d663893a70eac4048729eb68b314cba87e8c5a0df1d4c470dbfd3e3025cfd8b",
+        "previous_cache_version": 1,
+        "cache_stats": {
+          "format_version": 2,
+          "workload_name": "synthetic",
+          "workload_fingerprint": "8d663893a70eac4048729eb68b314cba87e8c5a0df1d4c470dbfd3e3025cfd8b",
+          "db_metadata_digest": "eadf876d89a69f9175614f3920fe3537244212cfb3619a76b92865c942cffcbe",
+          "invalidated": true,
+          "invalidated_reason": "legacy_or_unknown_cache_format",
+          "hits": 0,
+          "misses": 5000,
+          "entry_mismatches": 0
+        },
+        "drift_vs_previous_cache_count": 0,
+        "max_relative_diff": 0.0
+      },
+      "scale": {
+        "n_queries": 500,
+        "workload_fingerprint": "da2f2536c3ea034d3a893f7ec191bfca8429c030d32541ecb28a87b9adfa6ae3",
+        "previous_cache_version": 1,
+        "cache_stats": {
+          "format_version": 2,
+          "workload_name": "scale",
+          "workload_fingerprint": "da2f2536c3ea034d3a893f7ec191bfca8429c030d32541ecb28a87b9adfa6ae3",
+          "db_metadata_digest": "eadf876d89a69f9175614f3920fe3537244212cfb3619a76b92865c942cffcbe",
+          "invalidated": true,
+          "invalidated_reason": "legacy_or_unknown_cache_format",
+          "hits": 0,
+          "misses": 500,
+          "entry_mismatches": 0
+        },
+        "drift_vs_previous_cache_count": 0,
+        "max_relative_diff": 0.0
+      },
+      "job-light": {
+        "n_queries": 70,
+        "workload_fingerprint": "9a01a1a5b3c7fbf0a108a1ec4117bf6a1e816208b91d9f19eb6e9084bf03abd7",
+        "previous_cache_version": 1,
+        "cache_stats": {
+          "format_version": 2,
+          "workload_name": "job-light",
+          "workload_fingerprint": "9a01a1a5b3c7fbf0a108a1ec4117bf6a1e816208b91d9f19eb6e9084bf03abd7",
+          "db_metadata_digest": "eadf876d89a69f9175614f3920fe3537244212cfb3619a76b92865c942cffcbe",
+          "invalidated": true,
+          "invalidated_reason": "legacy_or_unknown_cache_format",
+          "hits": 0,
+          "misses": 70,
+          "entry_mismatches": 0
+        },
+        "drift_vs_previous_cache_count": 0,
+        "max_relative_diff": 0.0
+      },
+      "independent_dev": {
+        "n_queries": 250,
+        "workload_fingerprint": "928990cb81c4cdd195fa0927aea243184c28405c8f9a3f413341fc1c0978ad0e",
+        "previous_cache_version": 1,
+        "cache_stats": {
+          "format_version": 2,
+          "workload_name": "independent_dev",
+          "workload_fingerprint": "928990cb81c4cdd195fa0927aea243184c28405c8f9a3f413341fc1c0978ad0e",
+          "db_metadata_digest": "eadf876d89a69f9175614f3920fe3537244212cfb3619a76b92865c942cffcbe",
+          "invalidated": true,
+          "invalidated_reason": "legacy_or_unknown_cache_format",
+          "hits": 0,
+          "misses": 250,
+          "entry_mismatches": 0
+        },
+        "drift_vs_previous_cache_count": 0,
+        "max_relative_diff": 0.0
+      },
+      "independent_dev_zero": {
+        "n_queries": 25,
+        "workload_fingerprint": "cc28f2f5bb97c19ead547f29f337c493f68c1b792cdb68bf05511f11cb23db2f",
+        "previous_cache_version": 1,
+        "cache_stats": {
+          "format_version": 2,
+          "workload_name": "independent_dev_zero",
+          "workload_fingerprint": "cc28f2f5bb97c19ead547f29f337c493f68c1b792cdb68bf05511f11cb23db2f",
+          "db_metadata_digest": "eadf876d89a69f9175614f3920fe3537244212cfb3619a76b92865c942cffcbe",
+          "invalidated": true,
+          "invalidated_reason": "legacy_or_unknown_cache_format",
+          "hits": 0,
+          "misses": 25,
+          "entry_mismatches": 0
+        },
+        "drift_vs_previous_cache_count": 0,
+        "max_relative_diff": 0.0
+      },
+      "independent_test": {
+        "n_queries": 1000,
+        "workload_fingerprint": "d759a46951a942fce37fa2694d1156a599cc331cefe61fb726e4d565f0600756",
+        "previous_cache_version": 1,
+        "cache_stats": {
+          "format_version": 2,
+          "workload_name": "independent_test",
+          "workload_fingerprint": "d759a46951a942fce37fa2694d1156a599cc331cefe61fb726e4d565f0600756",
+          "db_metadata_digest": "eadf876d89a69f9175614f3920fe3537244212cfb3619a76b92865c942cffcbe",
+          "invalidated": true,
+          "invalidated_reason": "legacy_or_unknown_cache_format",
+          "hits": 0,
+          "misses": 1000,
+          "entry_mismatches": 0
+        },
+        "drift_vs_previous_cache_count": 0,
+        "max_relative_diff": 0.0
+      },
+      "independent_test_zero": {
+        "n_queries": 50,
+        "workload_fingerprint": "24629deb4c17656ff8ac45ecbec87f9464ae718f0876c5ed29dc9dc6b91965c8",
+        "previous_cache_version": 1,
+        "cache_stats": {
+          "format_version": 2,
+          "workload_name": "independent_test_zero",
+          "workload_fingerprint": "24629deb4c17656ff8ac45ecbec87f9464ae718f0876c5ed29dc9dc6b91965c8",
+          "db_metadata_digest": "eadf876d89a69f9175614f3920fe3537244212cfb3619a76b92865c942cffcbe",
+          "invalidated": true,
+          "invalidated_reason": "legacy_or_unknown_cache_format",
+          "hits": 0,
+          "misses": 50,
+          "entry_mismatches": 0
+        },
+        "drift_vs_previous_cache_count": 0,
+        "max_relative_diff": 0.0
+      },
+      "legacy_unseen": {
+        "n_queries": 162,
+        "workload_fingerprint": "69ee4f2dbb0ff0a8fe90129fe7084ab2a8a46f31d6e6f2f107eccce41d1c415d",
+        "previous_cache_version": 1,
+        "cache_stats": {
+          "format_version": 2,
+          "workload_name": "legacy_unseen",
+          "workload_fingerprint": "69ee4f2dbb0ff0a8fe90129fe7084ab2a8a46f31d6e6f2f107eccce41d1c415d",
+          "db_metadata_digest": "eadf876d89a69f9175614f3920fe3537244212cfb3619a76b92865c942cffcbe",
+          "invalidated": true,
+          "invalidated_reason": "legacy_or_unknown_cache_format",
+          "hits": 0,
+          "misses": 162,
+          "entry_mismatches": 0
+        },
+        "drift_vs_previous_cache_count": 0,
+        "max_relative_diff": 0.0
+      }
+    }
+  },
+  "branch_test_set_access_history": {
+    "01-benchmark-corrections": {
+      "evaluated_independent_test": true,
+      "evaluated_independent_test_zero": true,
+      "estimators_evaluated_on_test": [
+        "attn_s1",
+        "mscn_s1",
+        "postgres"
+      ]
+    },
+    "02-controlled-baselines": {
+      "evaluated_independent_test": false,
+      "evaluated_independent_test_zero": false,
+      "estimators_evaluated_on_test": []
+    },
+    "03-statistical-fanout": {
+      "evaluated_independent_test": false,
+      "evaluated_independent_test_zero": false,
+      "estimators_evaluated_on_test": []
+    },
+    "04-structural-features": {
+      "evaluated_independent_test": false,
+      "evaluated_independent_test_zero": false,
+      "estimators_evaluated_on_test": []
+    },
+    "05-adaptive-sampling": {
+      "evaluated_independent_test": false,
+      "evaluated_independent_test_zero": false,
+      "estimators_evaluated_on_test": []
+    },
+    "06-relational-attention": {
+      "evaluated_independent_test": false,
+      "evaluated_independent_test_zero": false,
+      "estimators_evaluated_on_test": []
+    },
+    "07-residual-learning": {
+      "evaluated_independent_test": false,
+      "evaluated_independent_test_zero": false,
+      "estimators_evaluated_on_test": []
+    },
+    "08-combined-model": {
+      "evaluated_independent_test": false,
+      "evaluated_independent_test_zero": false,
+      "estimators_evaluated_on_test": []
+    },
+    "09-final-evaluation": {
+      "evaluated_independent_test": true,
+      "evaluated_independent_test_zero": true,
+      "estimators_evaluated_on_test": [
+        "E0_postgres",
+        "E10_mscn_residual",
+        "E10b_mscn_matched_residual",
+        "E11_attn_residual",
+        "E12_comb_attn",
+        "E12b_comb_mscn",
+        "E12c_comb_all5",
+        "E1_mscn_stable",
+        "E2_mscn_matched",
+        "E3_attn_stable",
+        "E3b_attn_unbounded",
+        "E4_stat_pairwise",
+        "E4b_stat_indep",
+        "E5_stat_hybrid",
+        "E6_mscn_struct",
+        "E6b_mscn_matched_struct",
+        "E7_attn_struct",
+        "E8_attn_adaptive",
+        "E8b_mscn_adaptive",
+        "E9_attn_relbias",
+        "E9b_attn_relmask"
+      ]
+    }
+  }
+}

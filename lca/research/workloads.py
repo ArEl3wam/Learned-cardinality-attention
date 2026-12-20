@@ -107,13 +107,16 @@ class GroupedStarCountCache:
         key = (base_table, local_preds)
         if key not in self._child_counts:
             counts = np.zeros(self.max_title_id + 1, dtype=np.int64)
-            where = f" WHERE {' AND '.join(local_preds)}" if local_preds else ""
+            clauses = ["movie_id IS NOT NULL", *local_preds]
+            where = f" WHERE {' AND '.join(clauses)}"
             with pg_conn.cursor() as cur:
                 cur.execute(f"SELECT movie_id, COUNT(*) FROM {base_table}{where} GROUP BY movie_id;")
                 rows = cur.fetchall()
             if rows:
                 arr = np.asarray(rows, dtype=np.int64)
-                counts[arr[:, 0]] = arr[:, 1]
+                valid = (arr[:, 0] >= 0) & (arr[:, 0] <= self.max_title_id)
+                if np.any(valid):
+                    counts[arr[valid, 0]] = arr[valid, 1]
             # Cache unfiltered tables and frequent single-predicate tables (bounded to ~32 arrays = ~640 MB).
             if len(local_preds) == 0 or (len(local_preds) == 1 and len(self._child_counts) < 32):
                 self._child_counts[key] = counts

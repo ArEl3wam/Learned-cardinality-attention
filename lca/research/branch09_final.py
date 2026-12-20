@@ -1,8 +1,9 @@
 """Branch 09: Final controlled 3-seed evaluation (E0-E12 + controls), failure analysis, and runtime benchmarks.
 
-Unseals the frozen `independent_test` (n=1,000) and `independent_test_zero` (n=50) workloads
-for the first and only time alongside `synthetic`, `scale`, `job-light`, `independent_dev`,
-and `independent_dev_zero`.
+Evaluates all 21 estimators across 3 seeds on `synthetic`, `scale`, `job-light`,
+`independent_dev`, `independent_dev_zero`, `independent_test` (n=1,000), and
+`independent_test_zero` (n=50). (Note: Branch 01 previously evaluated 3 baseline
+estimators on `independent_test` and `independent_test_zero`; see Branch 10 audit.)
 """
 from __future__ import annotations
 
@@ -56,10 +57,17 @@ from lca.research.branch06_relational import load_relational_checkpoint
 from lca.research.branch07_residual import load_residual_checkpoint, predict_residual_ckpt
 from lca.research.canonicalize import canonicalize_parsed, load_train_val_signatures
 from lca.research.combined import (
+    encode_combined_batch,
     estimate_stat_batch_flexible,
     extract_adaptive_detailed,
     load_combined_checkpoint,
     predict_combined_loaded,
+)
+from lca.research.counterfactuals import (
+    build_incremental_join_chain,
+    build_predicate_counterfactuals,
+    build_single_table_queries,
+    build_unfiltered_join_sql,
 )
 from lca.research.fanout import (
     StatisticalFanoutEstimator,
@@ -67,7 +75,10 @@ from lca.research.fanout import (
     hybrid_combine,
 )
 from lca.research.metrics import (
+    DEFAULT_BOOTSTRAP_RESAMPLES,
+    DEFAULT_PERMUTATIONS,
     aggregate_seed_dicts,
+    annotate_family_multiple_comparisons,
     compute_qerror,
     error_direction,
     paired_bootstrap_comparison,
@@ -80,7 +91,7 @@ from lca.research.relational_attention import build_relation_batch, build_relati
 from lca.research.residual import build_stat_context_features, invert_residual_prediction
 from lca.research.runner import git_metadata, make_postgres_estimator, predict_tensors
 from lca.research.structural_features import encode_with_structural_features
-from lca.research.workloads import load_workload_queries, verify_frozen_workloads
+from lca.research.workloads import compute_workload_fingerprint, load_workload_queries, verify_frozen_workloads
 
 BRANCH_ID = "09-final-evaluation"
 
@@ -287,11 +298,17 @@ def run_final_evaluation(
             preds_list = [pq.predicates for pq in parsed]
             n_joins = np.array([pq.num_joins for pq in parsed])
 
-            # PostgreSQL (cached per workload)
-            pg_est = make_postgres_estimator(conn, name="E0_postgres", cache_path=pg_cache_dir / f"{w}.json")
+            # PostgreSQL (validated v2 cache per workload)
+            pg_est = make_postgres_estimator(
+                conn,
+                name="E0_postgres",
+                cache_path=pg_cache_dir / f"{w}.json",
+                workload_name=w,
+                workload_fingerprint=compute_workload_fingerprint(queries),
+            )
             pg_preds = np.array(
-                [max(float(pg_est.predict_single(pq, bm, {"query_id": q["query_id"]})[0]), 1.0)
-                 for q, pq, bm in zip(queries, parsed, bms)],
+                [max(float(pg_est.predict_single(pq, bm, {"query_id": q["query_id"], "canonical_query": cq})[0]), 1.0)
+                 for q, pq, cq, bm in zip(queries, parsed, canons, bms)],
                 dtype=np.float64,
             )
             if pg_est.metadata and callable(pg_est.metadata.get("flush_cache")):
@@ -480,9 +497,22 @@ def run_final_evaluation(
         paired[w] = {}
         clean_idx = [i for i, r in enumerate(per_seed_records[seeds[0]][w]) if r["actual"] >= 1 and not r["in_train_or_val"]]
         for a, b in comparison_pairs:
-            qa = [float(np.exp(np.mean([np.log(per_seed_records[s][w][i]["qerrors"][a]) for s in seeds]))) for i in clean_idx]
-            qb = [float(np.exp(np.mean([np.log(per_seed_records[s][w][i]["qerrors"][b]) for s in seeds]))) for i in clean_idx]
-            paired[w][f"{a}__vs__{b}"] = paired_bootstrap_comparison(qa, qb, n_bootstrap=2000, seed=42)
+            qa_mat = np.array(
+                [[float(per_seed_records[s][w][i]["qerrors"][a]) for i in clean_idx] for s in seeds],
+                dtype=np.float64,
+            )
+            qb_mat = np.array(
+                [[float(per_seed_records[s][w][i]["qerrors"][b]) for i in clean_idx] for s in seeds],
+                dtype=np.float64,
+            )
+            paired[w][f"{a}__vs__{b}"] = paired_bootstrap_comparison(
+                qa_mat,
+                qb_mat,
+                n_bootstrap=DEFAULT_BOOTSTRAP_RESAMPLES,
+                n_permutations=DEFAULT_PERMUTATIONS,
+                seed=42,
+            )
+        annotate_family_multiple_comparisons(paired[w])
 
     wl_manifest = json.loads((MANIFESTS_DIR / "workloads_manifest.json").read_text(encoding="utf-8"))
     summary = {
@@ -577,64 +607,78 @@ def run_failure_analysis(
     nearest_mc_eq = sorted(set(mc_eq_vals), key=lambda x: abs(x - 22956))[:5] if mc_eq_vals else []
 
     # 1b. Exact full-IMDb ground truth single-table counts & incremental join chain via read-only PG
+    # Generated programmatically from the parsed JOB-light #59 SQL (never hardcoded predicates).
     pg_facts: dict[str, Any] = {}
+    single_tbl_specs = build_single_table_queries(pq59)
+    chain_specs = build_incremental_join_chain(pq59, child_order=("mc", "mi", "ci", "mk"))
+    unfilt_sql = build_unfiltered_join_sql(pq59)
+
     with connect_pg(cfg, readonly=True, timeout_ms=60_000) as conn:
         with conn.cursor() as cur:
-            table_queries = {
-                "title": ("SELECT COUNT(*) FROM title t", "SELECT COUNT(*) FROM title t WHERE t.production_year > 2000 AND t.production_year < 2005"),
-                "movie_info": ("SELECT COUNT(*) FROM movie_info mi", "SELECT COUNT(*) FROM movie_info mi WHERE mi.info_type_id = 16"),
-                "movie_companies": ("SELECT COUNT(*) FROM movie_companies mc", "SELECT COUNT(*) FROM movie_companies mc WHERE mc.company_id = 22956"),
-                "cast_info": ("SELECT COUNT(*) FROM cast_info ci", "SELECT COUNT(*) FROM cast_info ci WHERE ci.role_id = 2"),
-                "movie_keyword": ("SELECT COUNT(*) FROM movie_keyword mk", "SELECT COUNT(*) FROM movie_keyword mk"),
-            }
             tbl_truth: dict[str, Any] = {}
-            for tbl, (q_tot, q_flt) in table_queries.items():
-                cur.execute(q_tot)
+            for tbl, spec in single_tbl_specs.items():
+                cur.execute(spec["unfiltered_sql"])
                 tot = int(cur.fetchone()[0])
-                cur.execute(q_flt)
+                cur.execute(spec["filtered_sql"])
                 flt = int(cur.fetchone()[0])
-                tbl_truth[tbl] = {"total_rows": tot, "filtered_rows": flt, "true_selectivity": flt / tot}
+                tbl_truth[tbl] = {
+                    "table": spec["table"],
+                    "predicates": spec["predicates"],
+                    "filtered_sql": spec["filtered_sql"],
+                    "total_rows": tot,
+                    "filtered_rows": flt,
+                    "true_selectivity": flt / tot,
+                }
             pg_facts["table_ground_truth"] = tbl_truth
 
             # Exact incremental filtered join chain + exact unfiltered 5-way star join via grouped count
-            chain_sqls = {
-                "t_join_mc": "SELECT COUNT(*) FROM title t, movie_companies mc WHERE t.id=mc.movie_id AND t.production_year>2000 AND t.production_year<2005 AND mc.company_id=22956",
-                "t_join_mc_mi": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_info mi WHERE t.id=mc.movie_id AND t.id=mi.movie_id AND t.production_year>2000 AND t.production_year<2005 AND mc.company_id=22956 AND mi.info_type_id=16",
-                "t_join_mc_mi_ci": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_info mi, cast_info ci WHERE t.id=mc.movie_id AND t.id=mi.movie_id AND t.id=ci.movie_id AND t.production_year>2000 AND t.production_year<2005 AND mc.company_id=22956 AND mi.info_type_id=16 AND ci.role_id=2",
-                "full_5way_filtered": q59_sql,
-            }
             chain_counts: dict[str, int] = {}
-            for cname, csql in chain_sqls.items():
-                cur.execute(csql)
-                chain_counts[cname] = int(cur.fetchone()[0])
+            chain_sqls_recorded: dict[str, str] = {}
+            chain_multipliers: dict[str, float] = {}
+            prev_cnt: int | None = None
+            for step in chain_specs:
+                cur.execute(step["sql"])
+                cnt = int(cur.fetchone()[0])
+                chain_counts[step["step_key"]] = cnt
+                chain_sqls_recorded[step["step_key"]] = step["sql"]
+                if prev_cnt is not None and prev_cnt > 0:
+                    chain_multipliers[step["step_key"]] = round(cnt / prev_cnt, 4)
+                prev_cnt = cnt
+            cur.execute(q59_sql)
+            full_cnt = int(cur.fetchone()[0])
+            assert full_cnt == chain_counts[chain_specs[-1]["step_key"]] == 191935
+            chain_counts["full_5way_filtered"] = full_cnt
 
             # Exact unfiltered 5-way star join cardinality using grouped star count
-            unfilt_sql = (
-                "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, cast_info ci, movie_keyword mk "
-                "WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND t.id=mk.movie_id"
-            )
             cur.execute(_grouped_star_count_sql(unfilt_sql))
             exact_unfilt_5way = int(cur.fetchone()[0])
             chain_counts["unfiltered_5way_exact"] = exact_unfilt_5way
             pg_facts["join_chain_counts"] = chain_counts
+            pg_facts["join_chain_sqls"] = chain_sqls_recorded
+            pg_facts["join_chain_multipliers"] = chain_multipliers
 
-            # Exact independence-under-true-selectivities vs actual -> true cross-table join correlation multiplier!
+            # Exact independence-under-true-selectivities vs actual -> true cross-table join correlation multiplier
             true_sel_prod = 1.0
             for td in tbl_truth.values():
                 true_sel_prod *= td["true_selectivity"]
             indep_true_est = exact_unfilt_5way * true_sel_prod
             pg_facts["true_selectivity_product"] = true_sel_prod
             pg_facts["exact_unfiltered_times_true_sels"] = round(indep_true_est, 2)
-            pg_facts["true_cross_table_correlation_factor"] = round(191935.0 / max(indep_true_est, 1e-9), 4)
+            pg_facts["true_cross_table_correlation_factor"] = round(float(full_cnt) / max(indep_true_est, 1e-9), 4)
 
     # 1c. Sample matches at 1k, 10k, 100k tiers and statistical base estimates
     join_stats = extract_join_statistics_from_training()
     stat_pair = StatisticalFanoutEstimator(join_stats, mode="pairwise", empty_alpha=0.5)
     stat_indep = StatisticalFanoutEstimator(join_stats, mode="independence", empty_alpha=0.5)
     tier_matches: dict[str, dict[str, int]] = {}
+    tier_sample_sizes: dict[str, dict[str, int]] = {}
     for tier in (1_000, 10_000, 100_000):
         ev_t = evaluate_adaptive_query(pq59.tables, pq59.predicates, nested_store, threshold=10**9, max_tier=tier)
-        tier_matches[str(tier)] = {tbl: int(c) for tbl, c in zip(pq59.tables, ev_t.refined_counts)}
+        tier_matches[str(tier)] = {
+            tbl: (tier if int(n_u) < tier and int(c) == int(n_u) else int(c))
+            for tbl, c, n_u in zip(pq59.tables, ev_t.refined_counts, ev_t.sample_sizes_used)
+        }
+        tier_sample_sizes[str(tier)] = {tbl: tier for tbl in pq59.tables}
 
     ev_tau0 = evaluate_adaptive_query(pq59.tables, pq59.predicates, nested_store, threshold=0, max_tier=100_000)
     ev_100k = evaluate_adaptive_query(pq59.tables, pq59.predicates, nested_store, threshold=10**9, max_tier=100_000)
@@ -662,36 +706,10 @@ def run_failure_analysis(
             "qerror_geo_mean": round(float(np.exp(np.mean(np.log(qs)))), 2),
         }
 
-    # 1e. Individual predicate counterfactuals on JOB-light #59 (seed 1)
-    cf_sqls = {
-        "full_query": q59_sql,
-        "drop_mc_company_id": (
-            "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, cast_info ci, movie_keyword mk "
-            "WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND t.id=mk.movie_id "
-            "AND ci.role_id=2 AND mi.info_type_id=16 AND t.production_year>2000 AND t.production_year<2005"
-        ),
-        "drop_ci_role_id": (
-            "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, cast_info ci, movie_keyword mk "
-            "WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND t.id=mk.movie_id "
-            "AND mi.info_type_id=16 AND t.production_year>2000 AND t.production_year<2005 AND mc.company_id=22956"
-        ),
-        "drop_mi_info_type": (
-            "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, cast_info ci, movie_keyword mk "
-            "WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND t.id=mk.movie_id "
-            "AND ci.role_id=2 AND t.production_year>2000 AND t.production_year<2005 AND mc.company_id=22956"
-        ),
-        "drop_title_year": (
-            "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, cast_info ci, movie_keyword mk "
-            "WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND t.id=mk.movie_id "
-            "AND ci.role_id=2 AND mi.info_type_id=16 AND mc.company_id=22956"
-        ),
-        "drop_mk_table_3joins": (
-            "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, cast_info ci "
-            "WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id "
-            "AND ci.role_id=2 AND mi.info_type_id=16 AND t.production_year>2000 AND t.production_year<2005 AND mc.company_id=22956"
-        ),
-    }
-    cf_parsed = [parse_sql(s) for s in cf_sqls.values()]
+    # 1e. Individual predicate counterfactuals generated programmatically from parsed JOB-light #59
+    cf_specs = build_predicate_counterfactuals(pq59, drop_tables=("movie_keyword mk",))
+    cf_names = list(cf_specs.keys())
+    cf_parsed = [cf_specs[k]["parsed"] for k in cf_names]
     cf_bms = [generate_bitmaps_for_parsed(pq, store) for pq in cf_parsed]
     m_e3, sc_e3, _ = load_checkpoint_model(models_root / "attn-stable" / "seed1.pt", store, dev)
     m_e8, sc_e8, norm_e8, _ = load_adaptive_checkpoint(models_root / "attn-adaptive" / "seed1.pt", nested_store, dev)
@@ -708,8 +726,12 @@ def run_failure_analysis(
     cf_p_e12b, cf_aux12b = predict_combined_loaded(b_e12b, cf_parsed, store, dev, nested_store=nested_store, bitmaps_list=cf_bms)
 
     counterfactuals: dict[str, Any] = {}
-    for idx, cname in enumerate(cf_sqls.keys()):
+    for idx, cname in enumerate(cf_names):
         counterfactuals[cname] = {
+            "kind": cf_specs[cname]["kind"],
+            "dropped": cf_specs[cname]["dropped"],
+            "sql": cf_specs[cname]["sql"],
+            "canonical_sql": cf_specs[cname]["canonical_sql"],
             "E3_attn_stable": round(float(cf_p_e3[idx]), 1),
             "E4_stat_pairwise_1k": round(float(stat_pair.estimate_query(cf_parsed[idx].tables, cf_bms[idx]).cardinality), 1),
             "E8_attn_adaptive": round(float(cf_p_e8[idx]), 1),
@@ -739,7 +761,6 @@ def run_failure_analysis(
     m_e11, sc_e11, _, _, _ = load_residual_checkpoint(models_root / "attn-residual" / "seed1.pt", store, dev)
     w_e11 = _extract_standard_attn_weights(m_e11, b6_59)
 
-    from lca.research.combined import encode_combined_batch
     t_e12, _ = encode_combined_batch(
         [pq59.tables], [pq59.joins], [pq59.predicates], b_e12["schema"], store, b_e12["combined_config"],
         nested_store=nested_store, adapt_norm=b_e12["adapt_norm"], stat_norm=b_e12["stat_norm"],
@@ -1017,21 +1038,26 @@ def run_runtime_benchmark(
         ("E8_attn_adaptive", "adaptive", "attn-adaptive"),
         ("E9_attn_relbias", "relational", "attn-relbias"),
         ("E10_mscn_residual", "residual", "mscn-residual"),
+        ("E10b_mscn_matched_residual", "residual", "mscn-matched-residual"),
         ("E11_attn_residual", "residual", "attn-residual"),
         ("E12_comb_attn", "combined", "comb-res-adapt"),
         ("E12b_comb_mscn", "combined", "comb-mscn-res-adapt"),
         ("E12c_comb_all5", "combined", "comb-all-5"),
     )
 
+    e3_per_query_no_parse: list[float] = []
+    warmup_parsed = [parse_sql(wq["raw_sql"]) for wq in warmup_qs[:5]]
+    warmup_bms = [generate_bitmaps_for_parsed(pqw, store) for pqw in warmup_parsed]
+    warmup_evs = [evaluate_adaptive_query(pqw.tables, pqw.predicates, nested_store, threshold=0, max_tier=100_000) for pqw in warmup_parsed]
+
     for key, fam, folder in timed_neural_specs:
         ckpt = models_root / folder / "seed1.pt"
         enc_t, inf_t, no_parse_t, e2e_t = [], [], [], []
         if fam == "base":
             m, sc, _ = load_checkpoint_model(ckpt, store, cpu)
-            for wq in warmup_qs[:5]:
-                pqw = parse_sql(wq["raw_sql"])
+            for pqw, bmw in zip(warmup_parsed, warmup_bms):
                 with torch.no_grad():
-                    _ = m(*encode_parsed_queries([pqw], [generate_bitmaps_for_parsed(pqw, store)], sc))
+                    _ = m(*encode_parsed_queries([pqw], [bmw], sc))
             for i, (pq, bm) in enumerate(zip(parsed_warm, bms_warm)):
                 t0 = time.perf_counter()
                 ts = encode_parsed_queries([pq], [bm], sc)
@@ -1045,9 +1071,14 @@ def run_runtime_benchmark(
                 np_m = bm1k_ms[i] + em + im
                 no_parse_t.append(np_m)
                 e2e_t.append(parse_ms[i] + np_m)
+            if key == "E3_attn_stable":
+                e3_per_query_no_parse = list(no_parse_t)
 
         elif fam == "struct":
             m, sc, norm, _ = load_structural_checkpoint(ckpt, store, cpu)
+            for pqw, bmw in zip(warmup_parsed, warmup_bms):
+                with torch.no_grad():
+                    _ = m(*encode_with_structural_features([pqw.tables], [pqw.joins], [pqw.predicates], [bmw], sc, store, norm))
             for i, (pq, bm) in enumerate(zip(parsed_warm, bms_warm)):
                 t0 = time.perf_counter()
                 ts = encode_with_structural_features([pq.tables], [pq.joins], [pq.predicates], [bm], sc, store, norm)
@@ -1064,6 +1095,9 @@ def run_runtime_benchmark(
 
         elif fam == "adaptive":
             m, sc, norm, _ = load_adaptive_checkpoint(ckpt, nested_store, cpu)
+            for pqw, evw in zip(warmup_parsed, warmup_evs):
+                with torch.no_grad():
+                    _ = m(*encode_with_adaptive_features([pqw.tables], [pqw.joins], [pqw.predicates], [evw.base_bitmaps], [evw.table_features], sc, norm))
             for i, (pq, ev) in enumerate(zip(parsed_warm, evs_warm)):
                 t0 = time.perf_counter()
                 ts = encode_with_adaptive_features([pq.tables], [pq.joins], [pq.predicates], [ev.base_bitmaps], [ev.table_features], sc, norm)
@@ -1080,6 +1114,11 @@ def run_runtime_benchmark(
 
         elif fam == "relational":
             m, sc, _ = load_relational_checkpoint(ckpt, store, cpu)
+            for pqw, bmw in zip(warmup_parsed, warmup_bms):
+                b6w = encode_parsed_queries([pqw], [bmw], sc)
+                rtw = build_relation_batch([pqw.tables], [pqw.predicates], [pqw.joins], b6w[0].shape[1], b6w[1].shape[1], b6w[2].shape[1])
+                with torch.no_grad():
+                    _ = m(*b6w, rtw)
             for i, (pq, bm) in enumerate(zip(parsed_warm, bms_warm)):
                 t0 = time.perf_counter()
                 b6 = encode_parsed_queries([pq], [bm], sc)
@@ -1098,6 +1137,11 @@ def run_runtime_benchmark(
         elif fam == "residual":
             m, sc, sn, js, _ = load_residual_checkpoint(ckpt, store, cpu)
             se = StatisticalFanoutEstimator(js, mode="pairwise", empty_alpha=0.5)
+            for pqw, bmw in zip(warmup_parsed, warmup_bms):
+                sbw = se.estimate_batch([pqw.tables], [bmw])
+                ctxw = torch.from_numpy(sn.transform(build_stat_context_features(sbw, [pqw.tables], mode=sn.mode)))
+                with torch.no_grad():
+                    _ = m(*encode_parsed_queries([pqw], [bmw], sc), ctxw)
             for i, (pq, bm) in enumerate(zip(parsed_warm, bms_warm)):
                 t0 = time.perf_counter()
                 sb = se.estimate_batch([pq.tables], [bm])
@@ -1116,9 +1160,18 @@ def run_runtime_benchmark(
 
         elif fam == "combined":
             bundle = load_combined_checkpoint(ckpt, store, cpu, nested_store=nested_store)
+            for pqw, evw in zip(warmup_parsed, warmup_evs):
+                tsw, _ = encode_combined_batch(
+                    [pqw.tables], [pqw.joins], [pqw.predicates], bundle["schema"], store, bundle["combined_config"],
+                    nested_store=nested_store, struct_norm=bundle["struct_norm"], adapt_norm=bundle["adapt_norm"],
+                    stat_norm=bundle["stat_norm"], join_stats=bundle["join_stats"],
+                    bitmaps_list=[evw.base_bitmaps],
+                    pre_adaptive=([evw.table_features], [evw.refined_counts], [evw.sample_sizes_used]),
+                )
+                with torch.no_grad():
+                    _ = bundle["model"](*tsw)
             for i, (pq, ev) in enumerate(zip(parsed_warm, evs_warm)):
                 t0 = time.perf_counter()
-                from lca.research.combined import encode_combined_batch
                 ts, _ = encode_combined_batch(
                     [pq.tables], [pq.joins], [pq.predicates], bundle["schema"], store, bundle["combined_config"],
                     nested_store=nested_store, struct_norm=bundle["struct_norm"], adapt_norm=bundle["adapt_norm"],
@@ -1144,14 +1197,14 @@ def run_runtime_benchmark(
             "end_to_end_ms": timing_metrics(e2e_t),
         }
 
-    # E5 hybrid warm single-query timing (runs E4 when joins>=3 & non-empty else E3)
+    # E5 hybrid warm single-query timing (runs E4 when joins>=3 & non-empty else actual per-query E3 timing)
     e5_no_parse, e5_e2e = [], []
     for i, (pq, bm) in enumerate(zip(parsed_warm, bms_warm)):
         any_emp = any(int(bm[ti].sum()) == 0 for ti in range(bm.shape[0]))
         if pq.num_joins >= 3 and not any_emp:
             np_m = e4_no_parse[i]
         else:
-            np_m = bm1k_ms[i] + warm_models["E3_attn_stable"]["encode_ms"]["mean_ms"] + warm_models["E3_attn_stable"]["nn_infer_ms"]["mean_ms"]
+            np_m = e3_per_query_no_parse[i]
         e5_no_parse.append(np_m)
         e5_e2e.append(parse_ms[i] + np_m)
     warm_models["E5_stat_hybrid"] = {
@@ -1189,7 +1242,6 @@ def run_runtime_benchmark(
             else:
                 bundle = load_combined_checkpoint(ckpt, store, dev_obj, nested_store=nested_store)
                 m = bundle["model"]
-                from lca.research.combined import encode_combined_batch
                 ts_all, _ = encode_combined_batch(
                     [pq.tables for pq in all_parsed_test], [pq.joins for pq in all_parsed_test], [pq.predicates for pq in all_parsed_test],
                     bundle["schema"], store, bundle["combined_config"],
@@ -1487,7 +1539,8 @@ def plot_branch09(
     w_prd = [attn_m[k]["mc_pred_received_mass"] for k in a_keys]
     axes[1].bar(xa - 0.18, w_tbl, 0.35, label="Attention received by T:mc (empty 1k)", color="#e67e22")
     axes[1].bar(xa + 0.18, w_prd, 0.35, label="Attention received by P:mc.company_id=22956", color="#2c7fb8")
-    axes[1].axhline(1.0 / len(failure_data["job_light_q59"]["attention_analysis_seed1"]["token_labels"]), color="#444", linestyle=":", label="Uniform (1/14)")
+    n_tokens_q59 = len(failure_data["job_light_q59"]["attention_analysis_seed1"]["token_labels"])
+    axes[1].axhline(1.0 / n_tokens_q59, color="#444", linestyle=":", label=f"Uniform (1/{n_tokens_q59})")
     axes[1].set_xticks(xa, a_lbls, fontsize=8.5)
     axes[1].set(ylabel="Mean incoming attention weight", title="(b) JOB-light #59: Attention mass on movie_companies tokens")
     axes[1].legend(loc="upper right", fontsize=8)

@@ -1,6 +1,7 @@
 """Shared experimental training, evaluation, JSONL persistence, and comparison runner."""
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import subprocess
@@ -27,6 +28,7 @@ from lca.data import (
 from lca.db import (
     DEFAULT_DATASETS_DIR,
     DEFAULT_SAMPLES_DIR,
+    IMDB_TABLES,
     PGConfig,
     connect_pg,
 )
@@ -55,6 +57,8 @@ from lca.research.canonicalize import (
     load_train_val_signatures,
 )
 from lca.research.metrics import (
+    DEFAULT_BOOTSTRAP_RESAMPLES,
+    DEFAULT_PERMUTATIONS,
     compute_qerror,
     error_direction,
     paired_bootstrap_comparison,
@@ -62,7 +66,7 @@ from lca.research.metrics import (
     summarize_per_query_records,
     timing_metrics,
 )
-from lca.research.workloads import load_workload_queries
+from lca.research.workloads import compute_workload_fingerprint, load_workload_queries
 from lca.run import epoch_lr
 
 
@@ -414,35 +418,159 @@ def make_neural_estimator(
     )
 
 
+PG_CACHE_FORMAT_VERSION: int = 2
+PG_CACHE_PLANNER_SETTINGS: tuple[str, ...] = (
+    "default_statistics_target",
+    "random_page_cost",
+    "seq_page_cost",
+    "effective_cache_size",
+    "work_mem",
+    "max_parallel_workers_per_gather",
+    "enable_hashjoin",
+    "enable_mergejoin",
+    "enable_nestloop",
+)
+
+
+def compute_pg_metadata_digest(db_metadata: dict[str, Any]) -> str:
+    """Deterministic SHA-256 digest over PostgreSQL version, planner settings, and table stats."""
+    payload = json.dumps(db_metadata, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def collect_pg_cache_metadata(pg_conn) -> dict[str, Any]:
+    """Query live PostgreSQL version, planner settings, and IMDb catalog statistics for cache validation."""
+    planner_settings: dict[str, str] = {}
+    table_stats: dict[str, dict[str, Any]] = {}
+    with pg_conn.cursor() as cur:
+        cur.execute("SHOW server_version;")
+        server_version = str(cur.fetchone()[0])
+
+        for setting in PG_CACHE_PLANNER_SETTINGS:
+            cur.execute(f"SHOW {setting};")
+            planner_settings[setting] = str(cur.fetchone()[0])
+
+        cur.execute(
+            """
+            SELECT c.relname,
+                   c.reltuples::bigint,
+                   c.relpages::bigint,
+                   COALESCE(s.n_live_tup, 0)::bigint,
+                   COALESCE(s.n_mod_since_analyze, 0)::bigint,
+                   s.last_analyze::text,
+                   s.last_autoanalyze::text
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            LEFT JOIN pg_stat_user_tables s ON s.relid = c.oid
+            WHERE n.nspname = 'public' AND c.relname = ANY(%s)
+            ORDER BY c.relname;
+            """,
+            (list(IMDB_TABLES),),
+        )
+        for relname, reltuples, relpages, n_live, n_mod, last_a, last_aa in cur.fetchall():
+            table_stats[str(relname)] = {
+                "reltuples": int(reltuples),
+                "relpages": int(relpages),
+                "n_live_tup": int(n_live),
+                "n_mod_since_analyze": int(n_mod),
+                "last_analyze": last_a,
+                "last_autoanalyze": last_aa,
+            }
+
+    return {
+        "server_version": server_version,
+        "planner_settings": planner_settings,
+        "table_stats": table_stats,
+    }
+
+
 def make_postgres_estimator(
     pg_conn,
     *,
     name: str = "postgres",
     cache_path: Path | None = None,
+    workload_name: str | None = None,
+    workload_fingerprint: str | None = None,
+    db_metadata: dict[str, Any] | None = None,
 ) -> EstimatorSpec:
-    """Create an EstimatorSpec querying PostgreSQL EXPLAIN (with optional read/write cache)."""
-    cache: dict[str, dict[str, float | None]] = {}
+    """Create an EstimatorSpec querying PostgreSQL EXPLAIN with validated v2 cache invalidation.
+
+    Cache entries are validated against:
+      1. Cache format version (`cache_format_version == 2`).
+      2. Live PostgreSQL metadata digest (server version, planner settings, and table statistics).
+      3. Workload fingerprint (when provided).
+      4. Per-query `canonical_sql`, `canonical_hash`, and `explain_sql`.
+    Any mismatch automatically invalidates the stale cache or entry and queries live PostgreSQL.
+    """
+    live_meta = db_metadata if db_metadata is not None else (collect_pg_cache_metadata(pg_conn) if pg_conn is not None else {})
+    live_digest = compute_pg_metadata_digest(live_meta)
+
+    entries: dict[str, dict[str, Any]] = {}
+    cache_stats: dict[str, Any] = {
+        "format_version": PG_CACHE_FORMAT_VERSION,
+        "workload_name": workload_name,
+        "workload_fingerprint": workload_fingerprint,
+        "db_metadata_digest": live_digest,
+        "invalidated": False,
+        "invalidated_reason": None,
+        "hits": 0,
+        "misses": 0,
+        "entry_mismatches": 0,
+    }
+
     if cache_path is not None and cache_path.exists():
-        cache = json.loads(cache_path.read_text(encoding="utf-8"))
+        raw = json.loads(cache_path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict) or raw.get("cache_format_version") != PG_CACHE_FORMAT_VERSION:
+            cache_stats["invalidated"] = True
+            cache_stats["invalidated_reason"] = "legacy_or_unknown_cache_format"
+        elif workload_fingerprint is not None and raw.get("workload_fingerprint") != workload_fingerprint:
+            cache_stats["invalidated"] = True
+            cache_stats["invalidated_reason"] = "workload_fingerprint_mismatch"
+        elif raw.get("db_metadata_digest") != live_digest:
+            cache_stats["invalidated"] = True
+            cache_stats["invalidated_reason"] = "db_metadata_digest_mismatch"
+        else:
+            raw_entries = raw.get("entries")
+            if isinstance(raw_entries, dict):
+                entries = dict(raw_entries)
+            else:
+                cache_stats["invalidated"] = True
+                cache_stats["invalidated_reason"] = "malformed_entries"
 
     def _predict_one(parsed: ParsedQuery, _bitmaps: np.ndarray, ctx: dict[str, Any]) -> tuple[float, dict[str, float]]:
-        key = ctx.get("query_id") or parsed.explain_sql
-        if cache_path is not None and key in cache:
-            entry = cache[key]
-            timings: dict[str, float] = {}
-            if entry.get("pg_explain_wall") is not None:
-                timings["pg_explain_wall"] = float(entry["pg_explain_wall"])
-            if entry.get("pg_planning_reported") is not None:
-                timings["pg_planning_reported"] = float(entry["pg_planning_reported"])
-            return float(entry["estimate"]), timings
+        cq = ctx.get("canonical_query") or canonicalize_parsed(parsed)
+        qid = ctx.get("query_id") or cq.query_hash
+        key = str(qid)
 
+        if cache_path is not None and key in entries:
+            entry = entries[key]
+            sql_match = (
+                entry.get("canonical_sql") == cq.canonical_sql
+                and entry.get("canonical_hash") == cq.query_hash
+                and entry.get("explain_sql") == parsed.explain_sql
+            )
+            if sql_match:
+                cache_stats["hits"] += 1
+                timings: dict[str, float] = {}
+                if entry.get("pg_explain_wall") is not None:
+                    timings["pg_explain_wall"] = float(entry["pg_explain_wall"])
+                if entry.get("pg_planning_reported") is not None:
+                    timings["pg_planning_reported"] = float(entry["pg_planning_reported"])
+                return float(entry["estimate"]), timings
+            cache_stats["entry_mismatches"] += 1
+
+        cache_stats["misses"] += 1
         est, wall_ms, plan_ms = estimate_pg_cardinality(pg_conn, parsed)
         timings = {"pg_explain_wall": round(wall_ms, 4)}
         if plan_ms is not None:
             timings["pg_planning_reported"] = round(plan_ms, 4)
         if cache_path is not None:
-            cache[key] = {
-                "estimate": est,
+            entries[key] = {
+                "query_id": key,
+                "canonical_sql": cq.canonical_sql,
+                "canonical_hash": cq.query_hash,
+                "explain_sql": parsed.explain_sql,
+                "estimate": float(est),
                 "pg_explain_wall": timings["pg_explain_wall"],
                 "pg_planning_reported": timings.get("pg_planning_reported"),
             }
@@ -451,9 +579,29 @@ def make_postgres_estimator(
     def _flush_cache() -> None:
         if cache_path is not None:
             cache_path.parent.mkdir(parents=True, exist_ok=True)
-            cache_path.write_text(json.dumps(cache, indent=2), encoding="utf-8")
+            payload = {
+                "cache_format_version": PG_CACHE_FORMAT_VERSION,
+                "updated_utc": datetime.now(timezone.utc).isoformat(),
+                "workload_name": workload_name,
+                "workload_fingerprint": workload_fingerprint,
+                "db_metadata_digest": live_digest,
+                "db_metadata": live_meta,
+                "entries": entries,
+            }
+            cache_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
-    spec = EstimatorSpec(name=name, predict_single=_predict_one, train_seed=None, params=0, metadata={"flush_cache": _flush_cache})
+    spec = EstimatorSpec(
+        name=name,
+        predict_single=_predict_one,
+        train_seed=None,
+        params=0,
+        metadata={
+            "flush_cache": _flush_cache,
+            "cache_stats": cache_stats,
+            "db_metadata": live_meta,
+            "db_metadata_digest": live_digest,
+        },
+    )
     return spec
 
 
@@ -611,10 +759,11 @@ def paired_compare_from_records(
     baseline_est: str,
     *,
     leakage_filtered: bool = False,
-    n_bootstrap: int = 2000,
+    n_bootstrap: int = DEFAULT_BOOTSTRAP_RESAMPLES,
+    n_permutations: int = DEFAULT_PERMUTATIONS,
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Run paired bootstrap comparison between two estimators on shared per-query records."""
+    """Run paired bootstrap + permutation comparison between two estimators on shared per-query records."""
     subset = [
         r for r in records
         if int(r["actual"]) >= 1
@@ -624,7 +773,9 @@ def paired_compare_from_records(
     ]
     q_m = [float(r["qerrors"][model_est]) for r in subset]
     q_b = [float(r["qerrors"][baseline_est]) for r in subset]
-    return paired_bootstrap_comparison(q_m, q_b, n_bootstrap=n_bootstrap, seed=seed)
+    return paired_bootstrap_comparison(
+        q_m, q_b, n_bootstrap=n_bootstrap, n_permutations=n_permutations, seed=seed
+    )
 
 
 def write_experiment_manifest(

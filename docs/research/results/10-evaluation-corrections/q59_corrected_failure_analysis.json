@@ -1,0 +1,2140 @@
+{
+  "query_id": "job-light_0059",
+  "one_based_index": 59,
+  "raw_sql": "SELECT COUNT(*) FROM title t,movie_info mi,movie_companies mc,cast_info ci,movie_keyword mk WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND t.id=mk.movie_id AND ci.role_id=2 AND mi.info_type_id=16 AND t.production_year>2010 AND mc.company_id=22956;",
+  "canonical_sql": "SELECT COUNT(*) FROM cast_info ci, movie_companies mc, movie_info mi, movie_keyword mk, title t WHERE t.id=ci.movie_id AND t.id=mc.movie_id AND t.id=mi.movie_id AND t.id=mk.movie_id AND ci.role_id = 2 AND mc.company_id = 22956 AND mi.info_type_id = 16 AND t.production_year > 2010;",
+  "actual": 191935,
+  "token_count": 13,
+  "uniform_attention_baseline": 0.076923,
+  "token_labels": [
+    "T:t",
+    "T:mi",
+    "T:mc",
+    "T:ci",
+    "T:mk",
+    "P:ci.role_id=2",
+    "P:mi.info_type_id=16",
+    "P:t.production_year>2010",
+    "P:mc.company_id=22956",
+    "J:t.id=mi.movie_id",
+    "J:t.id=mc.movie_id",
+    "J:t.id=ci.movie_id",
+    "J:t.id=mk.movie_id"
+  ],
+  "mc_table_idx": 2,
+  "mc_pred_idx": 8,
+  "causality_caveat": "Attention weights are observational model-internal diagnostics and do NOT prove causality. Causal attribution relies on explicit interventions: predicate-removal counterfactuals and architectural interventions (hard connectivity masking E9b vs unrestricted E3, and MSCN vs Attention).",
+  "pg_ground_truth": {
+    "table_ground_truth": {
+      "title": {
+        "table": "title t",
+        "predicates": [
+          [
+            "t.production_year",
+            ">",
+            "2010"
+          ]
+        ],
+        "filtered_sql": "SELECT COUNT(*) FROM title t WHERE t.production_year>2010;",
+        "total_rows": 2528312,
+        "filtered_rows": 391666,
+        "true_selectivity": 0.15491205199358307
+      },
+      "movie_info": {
+        "table": "movie_info mi",
+        "predicates": [
+          [
+            "mi.info_type_id",
+            "=",
+            "16"
+          ]
+        ],
+        "filtered_sql": "SELECT COUNT(*) FROM movie_info mi WHERE mi.info_type_id=16;",
+        "total_rows": 14835720,
+        "filtered_rows": 3036719,
+        "true_selectivity": 0.20468969487156674
+      },
+      "movie_companies": {
+        "table": "movie_companies mc",
+        "predicates": [
+          [
+            "mc.company_id",
+            "=",
+            "22956"
+          ]
+        ],
+        "filtered_sql": "SELECT COUNT(*) FROM movie_companies mc WHERE mc.company_id=22956;",
+        "total_rows": 2609129,
+        "filtered_rows": 99,
+        "true_selectivity": 3.7943696919546716e-05
+      },
+      "cast_info": {
+        "table": "cast_info ci",
+        "predicates": [
+          [
+            "ci.role_id",
+            "=",
+            "2"
+          ]
+        ],
+        "filtered_sql": "SELECT COUNT(*) FROM cast_info ci WHERE ci.role_id=2;",
+        "total_rows": 36244344,
+        "filtered_rows": 7451973,
+        "true_selectivity": 0.20560374882216106
+      },
+      "movie_keyword": {
+        "table": "movie_keyword mk",
+        "predicates": [],
+        "filtered_sql": "SELECT COUNT(*) FROM movie_keyword mk;",
+        "total_rows": 4523930,
+        "filtered_rows": 4523930,
+        "true_selectivity": 1.0
+      }
+    },
+    "join_chain_counts": {
+      "t_join_mc": 37,
+      "t_join_mc_mi": 430,
+      "t_join_mc_mi_ci": 2967,
+      "t_join_mc_mi_ci_mk": 191935,
+      "full_5way_filtered": 191935,
+      "unfiltered_5way_exact": 674076224290
+    },
+    "join_chain_sqls": {
+      "t_join_mc": "SELECT COUNT(*) FROM title t, movie_companies mc WHERE t.id=mc.movie_id AND t.production_year>2010 AND mc.company_id=22956;",
+      "t_join_mc_mi": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_info mi WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND mi.info_type_id=16 AND t.production_year>2010 AND mc.company_id=22956;",
+      "t_join_mc_mi_ci": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_info mi, cast_info ci WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND ci.role_id=2 AND mi.info_type_id=16 AND t.production_year>2010 AND mc.company_id=22956;",
+      "t_join_mc_mi_ci_mk": "SELECT COUNT(*) FROM title t, movie_companies mc, movie_info mi, cast_info ci, movie_keyword mk WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND t.id=mk.movie_id AND ci.role_id=2 AND mi.info_type_id=16 AND t.production_year>2010 AND mc.company_id=22956;"
+    },
+    "join_chain_multipliers": {
+      "t_join_mc_mi": 11.6216,
+      "t_join_mc_mi_ci": 6.9,
+      "t_join_mc_mi_ci_mk": 64.6899
+    },
+    "true_selectivity_product": 2.47372749953631e-07,
+    "exact_unfiltered_times_true_sels": 166748.09,
+    "true_cross_table_correlation_factor": 1.151,
+    "t_mc_independence_expected": 15.34,
+    "t_mc_correlation_factor": 2.4126
+  },
+  "sample_matches_by_tier": {
+    "1000": {
+      "title t": {
+        "matches": 155,
+        "sample_size": 1000,
+        "selectivity": 0.155,
+        "unfiltered_table": false
+      },
+      "movie_info mi": {
+        "matches": 195,
+        "sample_size": 1000,
+        "selectivity": 0.195,
+        "unfiltered_table": false
+      },
+      "movie_companies mc": {
+        "matches": 0,
+        "sample_size": 1000,
+        "selectivity": 0.0,
+        "unfiltered_table": false
+      },
+      "cast_info ci": {
+        "matches": 217,
+        "sample_size": 1000,
+        "selectivity": 0.217,
+        "unfiltered_table": false
+      },
+      "movie_keyword mk": {
+        "matches": 1000,
+        "sample_size": 1000,
+        "selectivity": 1.0,
+        "unfiltered_table": false
+      }
+    },
+    "10000": {
+      "title t": {
+        "matches": 1503,
+        "sample_size": 10000,
+        "selectivity": 0.1503,
+        "unfiltered_table": false
+      },
+      "movie_info mi": {
+        "matches": 2083,
+        "sample_size": 10000,
+        "selectivity": 0.2083,
+        "unfiltered_table": false
+      },
+      "movie_companies mc": {
+        "matches": 1,
+        "sample_size": 10000,
+        "selectivity": 0.0001,
+        "unfiltered_table": false
+      },
+      "cast_info ci": {
+        "matches": 2158,
+        "sample_size": 10000,
+        "selectivity": 0.2158,
+        "unfiltered_table": false
+      },
+      "movie_keyword mk": {
+        "matches": 10000,
+        "sample_size": 10000,
+        "selectivity": 1.0,
+        "unfiltered_table": true
+      }
+    },
+    "100000": {
+      "title t": {
+        "matches": 15321,
+        "sample_size": 100000,
+        "selectivity": 0.15321,
+        "unfiltered_table": false
+      },
+      "movie_info mi": {
+        "matches": 20594,
+        "sample_size": 100000,
+        "selectivity": 0.20594,
+        "unfiltered_table": false
+      },
+      "movie_companies mc": {
+        "matches": 5,
+        "sample_size": 100000,
+        "selectivity": 5e-05,
+        "unfiltered_table": false
+      },
+      "cast_info ci": {
+        "matches": 20821,
+        "sample_size": 100000,
+        "selectivity": 0.20821,
+        "unfiltered_table": false
+      },
+      "movie_keyword mk": {
+        "matches": 100000,
+        "sample_size": 100000,
+        "selectivity": 1.0,
+        "unfiltered_table": true
+      }
+    }
+  },
+  "statistical_estimates": {
+    "pairwise_unfiltered_5way": 6486079804.8,
+    "indep_unfiltered_5way": 392706692.25,
+    "pairwise_1k_fallback": 21270.53,
+    "indep_1k_fallback": 1287.85,
+    "pairwise_adaptive_tau0": 4254.11,
+    "pairwise_all_100k": 2130.5,
+    "tau0_counts": {
+      "title t": 155,
+      "movie_info mi": 195,
+      "movie_companies mc": 1,
+      "cast_info ci": 217,
+      "movie_keyword mk": 1000
+    },
+    "tau0_sizes": {
+      "title t": 1000,
+      "movie_info mi": 1000,
+      "movie_companies mc": 10000,
+      "cast_info ci": 1000,
+      "movie_keyword mk": 1000
+    }
+  },
+  "all_models_3seed": {
+    "E0_postgres": {
+      "label": "E0: PostgreSQL 16",
+      "pred_by_seed": [
+        106.0,
+        106.0,
+        106.0
+      ],
+      "pred_mean": 106.0,
+      "pred_geo_mean": 106.0,
+      "qerror_by_seed": [
+        1810.71,
+        1810.71,
+        1810.71
+      ],
+      "qerror_geo_mean": 1810.71
+    },
+    "E1_mscn_stable": {
+      "label": "E1: MSCN-stable",
+      "pred_by_seed": [
+        315.0,
+        199.0,
+        223.0
+      ],
+      "pred_mean": 245.67,
+      "pred_geo_mean": 240.89,
+      "qerror_by_seed": [
+        609.32,
+        964.5,
+        860.7
+      ],
+      "qerror_geo_mean": 796.77
+    },
+    "E2_mscn_matched": {
+      "label": "E2: MSCN-matched",
+      "pred_by_seed": [
+        227.0,
+        227.0,
+        283.0
+      ],
+      "pred_mean": 245.67,
+      "pred_geo_mean": 244.31,
+      "qerror_by_seed": [
+        845.53,
+        845.53,
+        678.22
+      ],
+      "qerror_geo_mean": 785.61
+    },
+    "E3_attn_stable": {
+      "label": "E3: AttentionMSCN-stable",
+      "pred_by_seed": [
+        42.0,
+        31.0,
+        51.0
+      ],
+      "pred_mean": 41.33,
+      "pred_geo_mean": 40.49,
+      "qerror_by_seed": [
+        4569.88,
+        6191.45,
+        3763.43
+      ],
+      "qerror_geo_mean": 4739.8
+    },
+    "E3b_attn_unbounded": {
+      "label": "E3b: Attn-unbounded (ctrl)",
+      "pred_by_seed": [
+        159.0,
+        157.0,
+        82.0
+      ],
+      "pred_mean": 132.67,
+      "pred_geo_mean": 126.97,
+      "qerror_by_seed": [
+        1207.14,
+        1222.52,
+        2340.67
+      ],
+      "qerror_geo_mean": 1511.65
+    },
+    "E4_stat_pairwise": {
+      "label": "E4: Statistical fanout",
+      "pred_by_seed": [
+        21270.53,
+        21270.53,
+        21270.53
+      ],
+      "pred_mean": 21270.53,
+      "pred_geo_mean": 21270.53,
+      "qerror_by_seed": [
+        9.02,
+        9.02,
+        9.02
+      ],
+      "qerror_geo_mean": 9.02
+    },
+    "E4b_stat_indep": {
+      "label": "E4b: Statistical indep (ctrl)",
+      "pred_by_seed": [
+        1287.85,
+        1287.85,
+        1287.85
+      ],
+      "pred_mean": 1287.85,
+      "pred_geo_mean": 1287.85,
+      "qerror_by_seed": [
+        149.04,
+        149.04,
+        149.04
+      ],
+      "qerror_geo_mean": 149.04
+    },
+    "E5_stat_hybrid": {
+      "label": "E5: Statistical hybrid",
+      "pred_by_seed": [
+        42.0,
+        31.0,
+        51.0
+      ],
+      "pred_mean": 41.33,
+      "pred_geo_mean": 40.49,
+      "qerror_by_seed": [
+        4569.88,
+        6191.45,
+        3763.43
+      ],
+      "qerror_geo_mean": 4739.8
+    },
+    "E6_mscn_struct": {
+      "label": "E6: MSCN + structural",
+      "pred_by_seed": [
+        567.0,
+        1763.0,
+        365.0
+      ],
+      "pred_mean": 898.33,
+      "pred_geo_mean": 714.57,
+      "qerror_by_seed": [
+        338.51,
+        108.87,
+        525.85
+      ],
+      "qerror_geo_mean": 268.6
+    },
+    "E6b_mscn_matched_struct": {
+      "label": "E6b: MSCN-M + structural (ctrl)",
+      "pred_by_seed": [
+        1266.0,
+        511.0,
+        421.0
+      ],
+      "pred_mean": 732.67,
+      "pred_geo_mean": 648.2,
+      "qerror_by_seed": [
+        151.61,
+        375.61,
+        455.9
+      ],
+      "qerror_geo_mean": 296.1
+    },
+    "E7_attn_struct": {
+      "label": "E7: Attn + structural",
+      "pred_by_seed": [
+        215.0,
+        263.0,
+        151.0
+      ],
+      "pred_mean": 209.67,
+      "pred_geo_mean": 204.39,
+      "qerror_by_seed": [
+        892.72,
+        729.79,
+        1271.09
+      ],
+      "qerror_geo_mean": 939.07
+    },
+    "E8_attn_adaptive": {
+      "label": "E8: Attn + adaptive",
+      "pred_by_seed": [
+        486.0,
+        207.0,
+        391.0
+      ],
+      "pred_mean": 361.33,
+      "pred_geo_mean": 340.09,
+      "qerror_by_seed": [
+        394.93,
+        927.22,
+        490.88
+      ],
+      "qerror_geo_mean": 564.36
+    },
+    "E8b_mscn_adaptive": {
+      "label": "E8b: MSCN + adaptive (ctrl)",
+      "pred_by_seed": [
+        1289.0,
+        1144.0,
+        1059.0
+      ],
+      "pred_mean": 1164.0,
+      "pred_geo_mean": 1160.18,
+      "qerror_by_seed": [
+        148.9,
+        167.78,
+        181.24
+      ],
+      "qerror_geo_mean": 165.44
+    },
+    "E9_attn_relbias": {
+      "label": "E9: Relational Attn (bias)",
+      "pred_by_seed": [
+        91.0,
+        111.0,
+        47.0
+      ],
+      "pred_mean": 83.0,
+      "pred_geo_mean": 78.01,
+      "qerror_by_seed": [
+        2109.18,
+        1729.14,
+        4083.72
+      ],
+      "qerror_geo_mean": 2460.37
+    },
+    "E9b_attn_relmask": {
+      "label": "E9b: Relational Attn (mask ctrl)",
+      "pred_by_seed": [
+        295.0,
+        677.0,
+        117.0
+      ],
+      "pred_mean": 363.0,
+      "pred_geo_mean": 285.89,
+      "qerror_by_seed": [
+        650.63,
+        283.51,
+        1640.47
+      ],
+      "qerror_geo_mean": 671.36
+    },
+    "E10_mscn_residual": {
+      "label": "E10: MSCN + residual fanout",
+      "pred_by_seed": [
+        154.0,
+        56.0,
+        178.0
+      ],
+      "pred_mean": 129.33,
+      "pred_geo_mean": 115.36,
+      "qerror_by_seed": [
+        1246.33,
+        3427.41,
+        1078.29
+      ],
+      "qerror_geo_mean": 1663.84
+    },
+    "E10b_mscn_matched_residual": {
+      "label": "E10b: MSCN-M + residual (ctrl)",
+      "pred_by_seed": [
+        42.0,
+        137.0,
+        195.0
+      ],
+      "pred_mean": 124.67,
+      "pred_geo_mean": 103.91,
+      "qerror_by_seed": [
+        4569.88,
+        1400.99,
+        984.28
+      ],
+      "qerror_geo_mean": 1847.08
+    },
+    "E11_attn_residual": {
+      "label": "E11: Attn + residual fanout",
+      "pred_by_seed": [
+        180.0,
+        75.0,
+        47.0
+      ],
+      "pred_mean": 100.67,
+      "pred_geo_mean": 85.93,
+      "qerror_by_seed": [
+        1066.31,
+        2559.13,
+        4083.72
+      ],
+      "qerror_geo_mean": 2233.63
+    },
+    "E12_comb_attn": {
+      "label": "E12: Best Combined (Attn)",
+      "pred_by_seed": [
+        153.0,
+        92.0,
+        220.0
+      ],
+      "pred_mean": 155.0,
+      "pred_geo_mean": 145.76,
+      "qerror_by_seed": [
+        1254.48,
+        2086.25,
+        872.43
+      ],
+      "qerror_geo_mean": 1316.8
+    },
+    "E12b_comb_mscn": {
+      "label": "E12b: Combined MSCN-M (ctrl)",
+      "pred_by_seed": [
+        703.0,
+        634.0,
+        229.0
+      ],
+      "pred_mean": 522.0,
+      "pred_geo_mean": 467.33,
+      "qerror_by_seed": [
+        273.02,
+        302.74,
+        838.14
+      ],
+      "qerror_geo_mean": 410.7
+    },
+    "E12c_comb_all5": {
+      "label": "E12c: Combined All-5 (ctrl)",
+      "pred_by_seed": [
+        168.0,
+        205.0,
+        131.0
+      ],
+      "pred_mean": 168.0,
+      "pred_geo_mean": 165.24,
+      "qerror_by_seed": [
+        1142.47,
+        936.27,
+        1465.15
+      ],
+      "qerror_geo_mean": 1161.56
+    }
+  },
+  "predicate_counterfactuals": {
+    "full_query": {
+      "kind": "original",
+      "dropped": null,
+      "sql": "SELECT COUNT(*) FROM title t,movie_info mi,movie_companies mc,cast_info ci,movie_keyword mk WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND t.id=mk.movie_id AND ci.role_id=2 AND mi.info_type_id=16 AND t.production_year>2010 AND mc.company_id=22956;",
+      "canonical_sql": "SELECT COUNT(*) FROM cast_info ci, movie_companies mc, movie_info mi, movie_keyword mk, title t WHERE t.id=ci.movie_id AND t.id=mc.movie_id AND t.id=mi.movie_id AND t.id=mk.movie_id AND ci.role_id = 2 AND mc.company_id = 22956 AND mi.info_type_id = 16 AND t.production_year > 2010;",
+      "actual": 191935,
+      "ground_truth_method": "direct_count_star",
+      "E0_postgres": 106.0,
+      "E4_stat_pairwise_1k": 21270.5,
+      "seed1": {
+        "E3_attn_stable": 42.0,
+        "E8_attn_adaptive": 486.0,
+        "E11_attn_residual": 180.0,
+        "E12_comb_attn": 153.0,
+        "E12b_comb_mscn": 703.0,
+        "E11_residual_log": -4.772,
+        "E12_residual_log": -3.323,
+        "E12b_residual_log": -1.8
+      },
+      "seed_mean": {
+        "E3_attn_stable": 41.3,
+        "E8_attn_adaptive": 361.3,
+        "E11_attn_residual": 100.7,
+        "E12_comb_attn": 155.0,
+        "E12b_comb_mscn": 522.0,
+        "E11_residual_log": -5.509,
+        "E12_residual_log": -3.372,
+        "E12b_residual_log": -2.208
+      }
+    },
+    "drop_ci_role_id": {
+      "kind": "drop_predicate",
+      "dropped": "ci.role_id=2",
+      "sql": "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, cast_info ci, movie_keyword mk WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND t.id=mk.movie_id AND mi.info_type_id=16 AND t.production_year>2010 AND mc.company_id=22956;",
+      "canonical_sql": "SELECT COUNT(*) FROM cast_info ci, movie_companies mc, movie_info mi, movie_keyword mk, title t WHERE t.id=ci.movie_id AND t.id=mc.movie_id AND t.id=mi.movie_id AND t.id=mk.movie_id AND mc.company_id = 22956 AND mi.info_type_id = 16 AND t.production_year > 2010;",
+      "actual": 3075560,
+      "ground_truth_method": "direct_count_star",
+      "E0_postgres": 514.0,
+      "E4_stat_pairwise_1k": 98020.9,
+      "seed1": {
+        "E3_attn_stable": 225.0,
+        "E8_attn_adaptive": 2568.0,
+        "E11_attn_residual": 2416.0,
+        "E12_comb_attn": 1641.0,
+        "E12b_comb_mscn": 5527.0,
+        "E11_residual_log": -3.703,
+        "E12_residual_log": -2.48,
+        "E12b_residual_log": -1.266
+      },
+      "seed_mean": {
+        "E3_attn_stable": 396.3,
+        "E8_attn_adaptive": 2754.3,
+        "E11_attn_residual": 1403.0,
+        "E12_comb_attn": 1797.0,
+        "E12b_comb_mscn": 4240.7,
+        "E11_residual_log": -4.371,
+        "E12_residual_log": -2.658,
+        "E12b_residual_log": -1.636
+      }
+    },
+    "drop_mi_info_type_id": {
+      "kind": "drop_predicate",
+      "dropped": "mi.info_type_id=16",
+      "sql": "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, cast_info ci, movie_keyword mk WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND t.id=mk.movie_id AND ci.role_id=2 AND t.production_year>2010 AND mc.company_id=22956;",
+      "canonical_sql": "SELECT COUNT(*) FROM cast_info ci, movie_companies mc, movie_info mi, movie_keyword mk, title t WHERE t.id=ci.movie_id AND t.id=mc.movie_id AND t.id=mi.movie_id AND t.id=mk.movie_id AND ci.role_id = 2 AND mc.company_id = 22956 AND t.production_year > 2010;",
+      "actual": 683030,
+      "ground_truth_method": "direct_count_star",
+      "E0_postgres": 526.0,
+      "E4_stat_pairwise_1k": 109079.6,
+      "seed1": {
+        "E3_attn_stable": 235.0,
+        "E8_attn_adaptive": 2095.0,
+        "E11_attn_residual": 2003.0,
+        "E12_comb_attn": 1497.0,
+        "E12b_comb_mscn": 2606.0,
+        "E11_residual_log": -3.998,
+        "E12_residual_log": -2.679,
+        "E12b_residual_log": -2.125
+      },
+      "seed_mean": {
+        "E3_attn_stable": 197.0,
+        "E8_attn_adaptive": 2272.0,
+        "E11_attn_residual": 929.3,
+        "E12_comb_attn": 1248.7,
+        "E12b_comb_mscn": 2286.0,
+        "E11_residual_log": -5.084,
+        "E12_residual_log": -2.872,
+        "E12b_residual_log": -2.32
+      }
+    },
+    "drop_t_production_year": {
+      "kind": "drop_predicate",
+      "dropped": "t.production_year>2010",
+      "sql": "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, cast_info ci, movie_keyword mk WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND t.id=mk.movie_id AND ci.role_id=2 AND mi.info_type_id=16 AND mc.company_id=22956;",
+      "canonical_sql": "SELECT COUNT(*) FROM cast_info ci, movie_companies mc, movie_info mi, movie_keyword mk, title t WHERE t.id=ci.movie_id AND t.id=mc.movie_id AND t.id=mi.movie_id AND t.id=mk.movie_id AND ci.role_id = 2 AND mc.company_id = 22956 AND mi.info_type_id = 16;",
+      "actual": 1135407,
+      "ground_truth_method": "direct_count_star",
+      "E0_postgres": 696.0,
+      "E4_stat_pairwise_1k": 137229.2,
+      "seed1": {
+        "E3_attn_stable": 272.0,
+        "E8_attn_adaptive": 2766.0,
+        "E11_attn_residual": 71.0,
+        "E12_comb_attn": 616.0,
+        "E12b_comb_mscn": 4887.0,
+        "E11_residual_log": -7.568,
+        "E12_residual_log": -3.796,
+        "E12b_residual_log": -1.726
+      },
+      "seed_mean": {
+        "E3_attn_stable": 228.0,
+        "E8_attn_adaptive": 2260.7,
+        "E11_attn_residual": 152.3,
+        "E12_comb_attn": 369.0,
+        "E12b_comb_mscn": 4435.3,
+        "E11_residual_log": -7.151,
+        "E12_residual_log": -4.879,
+        "E12b_residual_log": -1.957
+      }
+    },
+    "drop_mc_company_id": {
+      "kind": "drop_predicate",
+      "dropped": "mc.company_id=22956",
+      "sql": "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, cast_info ci, movie_keyword mk WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND t.id=mk.movie_id AND ci.role_id=2 AND mi.info_type_id=16 AND t.production_year>2010;",
+      "canonical_sql": "SELECT COUNT(*) FROM cast_info ci, movie_companies mc, movie_info mi, movie_keyword mk, title t WHERE t.id=ci.movie_id AND t.id=mc.movie_id AND t.id=mi.movie_id AND t.id=mk.movie_id AND ci.role_id = 2 AND mi.info_type_id = 16 AND t.production_year > 2010;",
+      "actual": 1352809555,
+      "ground_truth_method": "exact_grouped_star_count",
+      "E0_postgres": 2726390.0,
+      "E4_stat_pairwise_1k": 42541062.4,
+      "seed1": {
+        "E3_attn_stable": 5476182.0,
+        "E8_attn_adaptive": 4758180.0,
+        "E11_attn_residual": 15258116.0,
+        "E12_comb_attn": 20447015.0,
+        "E12b_comb_mscn": 21389304.0,
+        "E11_residual_log": -1.025,
+        "E12_residual_log": -0.733,
+        "E12b_residual_log": -0.688
+      },
+      "seed_mean": {
+        "E3_attn_stable": 5150659.3,
+        "E8_attn_adaptive": 5107310.0,
+        "E11_attn_residual": 14416447.3,
+        "E12_comb_attn": 19391562.3,
+        "E12b_comb_mscn": 18793849.3,
+        "E11_residual_log": -1.087,
+        "E12_residual_log": -0.792,
+        "E12b_residual_log": -0.823
+      }
+    },
+    "drop_mk_table_3joins": {
+      "kind": "drop_table",
+      "dropped": "movie_keyword mk",
+      "sql": "SELECT COUNT(*) FROM title t, movie_info mi, movie_companies mc, cast_info ci WHERE t.id=mi.movie_id AND t.id=mc.movie_id AND t.id=ci.movie_id AND ci.role_id=2 AND mi.info_type_id=16 AND t.production_year>2010 AND mc.company_id=22956;",
+      "canonical_sql": "SELECT COUNT(*) FROM cast_info ci, movie_companies mc, movie_info mi, title t WHERE t.id=ci.movie_id AND t.id=mc.movie_id AND t.id=mi.movie_id AND ci.role_id = 2 AND mc.company_id = 22956 AND mi.info_type_id = 16 AND t.production_year > 2010;",
+      "actual": 2967,
+      "ground_truth_method": "direct_count_star",
+      "E0_postgres": 59.0,
+      "E4_stat_pairwise_1k": 3254.6,
+      "seed1": {
+        "E3_attn_stable": 9.0,
+        "E8_attn_adaptive": 276.0,
+        "E11_attn_residual": 65.0,
+        "E12_comb_attn": 90.0,
+        "E12b_comb_mscn": 120.0,
+        "E11_residual_log": -3.915,
+        "E12_residual_log": -1.98,
+        "E12b_residual_log": -1.694
+      },
+      "seed_mean": {
+        "E3_attn_stable": 18.0,
+        "E8_attn_adaptive": 119.7,
+        "E11_attn_residual": 36.3,
+        "E12_comb_attn": 82.7,
+        "E12b_comb_mscn": 104.7,
+        "E11_residual_log": -4.639,
+        "E12_residual_log": -2.104,
+        "E12b_residual_log": -1.86
+      }
+    }
+  },
+  "attention_analysis_3seed": {
+    "E3_attn_stable": {
+      "seed1_received_mass_by_token": {
+        "T:t": 0.0021,
+        "T:mi": 0.0018,
+        "T:mc": 0.5462,
+        "T:ci": 0.0028,
+        "T:mk": 0.0016,
+        "P:ci.role_id=2": 0.0015,
+        "P:mi.info_type_id=16": 0.0016,
+        "P:t.production_year>2010": 0.0295,
+        "P:mc.company_id=22956": 0.2325,
+        "J:t.id=mi.movie_id": 0.0251,
+        "J:t.id=mc.movie_id": 0.0522,
+        "J:t.id=ci.movie_id": 0.0467,
+        "J:t.id=mk.movie_id": 0.0563
+      },
+      "mean_received_mass_by_token_3seed": {
+        "T:t": 0.0257,
+        "T:mi": 0.0124,
+        "T:mc": 0.4799,
+        "T:ci": 0.0013,
+        "T:mk": 0.0092,
+        "P:ci.role_id=2": 0.0017,
+        "P:mi.info_type_id=16": 0.0008,
+        "P:t.production_year>2010": 0.0106,
+        "P:mc.company_id=22956": 0.2136,
+        "J:t.id=mi.movie_id": 0.0361,
+        "J:t.id=mc.movie_id": 0.0615,
+        "J:t.id=ci.movie_id": 0.0496,
+        "J:t.id=mk.movie_id": 0.0975
+      },
+      "std_received_mass_by_token_3seed": {
+        "T:t": 0.031,
+        "T:mi": 0.0161,
+        "T:mc": 0.0659,
+        "T:ci": 0.0013,
+        "T:mk": 0.0076,
+        "P:ci.role_id=2": 0.0015,
+        "P:mi.info_type_id=16": 0.0007,
+        "P:t.production_year>2010": 0.0165,
+        "P:mc.company_id=22956": 0.0352,
+        "J:t.id=mi.movie_id": 0.0304,
+        "J:t.id=mc.movie_id": 0.0087,
+        "J:t.id=ci.movie_id": 0.0092,
+        "J:t.id=mk.movie_id": 0.0374
+      },
+      "mc_table_received_mass_by_seed": [
+        0.5462,
+        0.4792,
+        0.4144
+      ],
+      "mc_table_received_mass_mean": 0.4799,
+      "mc_table_received_mass_std": 0.0659,
+      "mc_pred_received_mass_by_seed": [
+        0.2325,
+        0.173,
+        0.2352
+      ],
+      "mc_pred_received_mass_mean": 0.2136,
+      "mc_pred_received_mass_std": 0.0352,
+      "mc_combined_received_mass_mean": 0.6935,
+      "seed1_mean_attn_matrix": [
+        [
+          0.0019000000320374966,
+          0.00019999999494757503,
+          0.2727999985218048,
+          9.999999747378752e-05,
+          0.002899999963119626,
+          0.002300000051036477,
+          0.006200000178068876,
+          0.12540000677108765,
+          0.37209999561309814,
+          0.005499999970197678,
+          0.0015999999595806003,
+          0.20589999854564667,
+          0.003000000026077032
+        ],
+        [
+          0.0019000000320374966,
+          9.999999747378752e-05,
+          0.9319000244140625,
+          9.999999747378752e-05,
+          0.00019999999494757503,
+          0.0005000000237487257,
+          0.0008999999845400453,
+          0.000699999975040555,
+          0.04800000041723251,
+          0.000699999975040555,
+          0.0044999998062849045,
+          0.009999999776482582,
+          0.000699999975040555
+        ],
+        [
+          0.002300000051036477,
+          0.0,
+          0.5917999744415283,
+          0.0013000000035390258,
+          0.004600000102072954,
+          0.0031999999191612005,
+          0.003800000064074993,
+          0.25380000472068787,
+          0.12290000170469284,
+          0.007699999958276749,
+          0.00019999999494757503,
+          0.0071000000461936,
+          0.0013000000035390258
+        ],
+        [
+          0.00139999995008111,
+          0.0,
+          0.9904000163078308,
+          0.00019999999494757503,
+          0.00019999999494757503,
+          9.999999747378752e-05,
+          0.00019999999494757503,
+          9.999999747378752e-05,
+          0.0013000000035390258,
+          0.0052999998442828655,
+          9.999999747378752e-05,
+          0.00019999999494757503,
+          0.0005000000237487257
+        ],
+        [
+          0.004000000189989805,
+          0.0006000000284984708,
+          0.7372000217437744,
+          0.0013000000035390258,
+          0.0005000000237487257,
+          0.0005000000237487257,
+          0.0003000000142492354,
+          0.0003000000142492354,
+          0.24330000579357147,
+          0.007899999618530273,
+          0.0012000000569969416,
+          0.002099999925121665,
+          0.0007999999797903001
+        ],
+        [
+          0.007799999788403511,
+          0.00039999998989515007,
+          0.5037000179290771,
+          0.00039999998989515007,
+          0.0,
+          0.0,
+          0.0,
+          0.00019999999494757503,
+          0.01119999960064888,
+          0.00039999998989515007,
+          9.999999747378752e-05,
+          0.0,
+          0.4756999909877777
+        ],
+        [
+          0.0027000000700354576,
+          9.999999747378752e-05,
+          0.501800000667572,
+          0.0020000000949949026,
+          0.000699999975040555,
+          9.999999747378752e-05,
+          0.0003000000142492354,
+          0.0007999999797903001,
+          0.4650999903678894,
+          0.00019999999494757503,
+          9.999999747378752e-05,
+          0.0,
+          0.026100000366568565
+        ],
+        [
+          0.0,
+          0.0,
+          0.41499999165534973,
+          0.00019999999494757503,
+          0.00019999999494757503,
+          0.00019999999494757503,
+          0.00039999998989515007,
+          0.00019999999494757503,
+          0.5080999732017517,
+          0.0003000000142492354,
+          0.0003000000142492354,
+          0.07509999722242355,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.26820001006126404,
+          0.00039999998989515007,
+          0.004900000058114529,
+          0.0,
+          0.0,
+          9.999999747378752e-05,
+          0.4832000136375427,
+          0.06310000270605087,
+          9.999999747378752e-05,
+          0.18000000715255737,
+          0.0
+        ],
+        [
+          0.0,
+          0.021800000220537186,
+          0.4832000136375427,
+          0.00039999998989515007,
+          0.00019999999494757503,
+          0.000699999975040555,
+          0.0003000000142492354,
+          0.0003000000142492354,
+          0.24650000035762787,
+          0.0,
+          0.10930000245571136,
+          0.09480000287294388,
+          0.042399998754262924
+        ],
+        [
+          0.0010999999940395355,
+          0.0,
+          0.4902999997138977,
+          0.003599999938160181,
+          0.00419999985024333,
+          0.004699999932199717,
+          0.006300000008195639,
+          0.0010999999940395355,
+          0.26969999074935913,
+          0.17030000686645508,
+          9.999999747378752e-05,
+          0.024399999529123306,
+          0.02410000003874302
+        ],
+        [
+          0.0027000000700354576,
+          0.0003000000142492354,
+          0.47369998693466187,
+          0.0017000000225380063,
+          0.0010999999940395355,
+          0.006000000052154064,
+          0.0019000000320374966,
+          0.000699999975040555,
+          0.0010000000474974513,
+          0.05530000105500221,
+          0.2948000133037567,
+          0.0031999999191612005,
+          0.15760000050067902
+        ],
+        [
+          0.001500000013038516,
+          9.999999747378752e-05,
+          0.4410000145435333,
+          0.024700000882148743,
+          0.0005000000237487257,
+          0.000699999975040555,
+          0.0005000000237487257,
+          0.0005000000237487257,
+          0.2498999983072281,
+          0.00989999994635582,
+          0.2660999894142151,
+          0.004399999976158142,
+          0.0
+        ]
+      ]
+    },
+    "E9_attn_relbias": {
+      "seed1_received_mass_by_token": {
+        "T:t": 0.0286,
+        "T:mi": 0.0022,
+        "T:mc": 0.4563,
+        "T:ci": 0.0237,
+        "T:mk": 0.0773,
+        "P:ci.role_id=2": 0.0042,
+        "P:mi.info_type_id=16": 0.0022,
+        "P:t.production_year>2010": 0.0069,
+        "P:mc.company_id=22956": 0.1411,
+        "J:t.id=mi.movie_id": 0.042,
+        "J:t.id=mc.movie_id": 0.0666,
+        "J:t.id=ci.movie_id": 0.0931,
+        "J:t.id=mk.movie_id": 0.0559
+      },
+      "mean_received_mass_by_token_3seed": {
+        "T:t": 0.0289,
+        "T:mi": 0.0134,
+        "T:mc": 0.4555,
+        "T:ci": 0.0147,
+        "T:mk": 0.0566,
+        "P:ci.role_id=2": 0.0135,
+        "P:mi.info_type_id=16": 0.0123,
+        "P:t.production_year>2010": 0.013,
+        "P:mc.company_id=22956": 0.1498,
+        "J:t.id=mi.movie_id": 0.0427,
+        "J:t.id=mc.movie_id": 0.0408,
+        "J:t.id=ci.movie_id": 0.0677,
+        "J:t.id=mk.movie_id": 0.0912
+      },
+      "std_received_mass_by_token_3seed": {
+        "T:t": 0.0168,
+        "T:mi": 0.0176,
+        "T:mc": 0.0044,
+        "T:ci": 0.0118,
+        "T:mk": 0.0361,
+        "P:ci.role_id=2": 0.0116,
+        "P:mi.info_type_id=16": 0.0161,
+        "P:t.production_year>2010": 0.0058,
+        "P:mc.company_id=22956": 0.0261,
+        "J:t.id=mi.movie_id": 0.0351,
+        "J:t.id=mc.movie_id": 0.0228,
+        "J:t.id=ci.movie_id": 0.0226,
+        "J:t.id=mk.movie_id": 0.032
+      },
+      "mc_table_received_mass_by_seed": [
+        0.4563,
+        0.4507,
+        0.4594
+      ],
+      "mc_table_received_mass_mean": 0.4555,
+      "mc_table_received_mass_std": 0.0044,
+      "mc_pred_received_mass_by_seed": [
+        0.1411,
+        0.1792,
+        0.1292
+      ],
+      "mc_pred_received_mass_mean": 0.1498,
+      "mc_pred_received_mass_std": 0.0261,
+      "mc_combined_received_mass_mean": 0.6053,
+      "seed1_mean_attn_matrix": [
+        [
+          0.0020000000949949026,
+          0.000699999975040555,
+          0.3991999924182892,
+          0.17509999871253967,
+          0.004100000020116568,
+          0.050700001418590546,
+          0.015399999916553497,
+          0.004600000102072954,
+          0.02710000053048134,
+          0.010200000368058681,
+          0.023000000044703484,
+          0.288100004196167,
+          0.0
+        ],
+        [
+          0.07660000026226044,
+          9.999999747378752e-05,
+          0.7343999743461609,
+          0.12700000405311584,
+          0.0003000000142492354,
+          0.00019999999494757503,
+          0.0007999999797903001,
+          0.0015999999595806003,
+          0.056299999356269836,
+          0.0017000000225380063,
+          0.00019999999494757503,
+          9.999999747378752e-05,
+          0.000699999975040555
+        ],
+        [
+          0.08389999717473984,
+          0.026100000366568565,
+          0.5514000058174133,
+          0.0003000000142492354,
+          0.0,
+          0.0017000000225380063,
+          0.002199999988079071,
+          0.011500000022351742,
+          0.13220000267028809,
+          0.17350000143051147,
+          0.006200000178068876,
+          0.010599999688565731,
+          0.00039999998989515007
+        ],
+        [
+          0.1356000006198883,
+          0.0008999999845400453,
+          0.5820000171661377,
+          0.0006000000284984708,
+          0.0,
+          9.999999747378752e-05,
+          0.00019999999494757503,
+          0.053300000727176666,
+          0.026000000536441803,
+          0.1664000004529953,
+          0.00559999980032444,
+          0.0013000000035390258,
+          0.02800000086426735
+        ],
+        [
+          0.003100000089034438,
+          0.0,
+          0.7235000133514404,
+          0.0034000000450760126,
+          0.0,
+          0.0,
+          9.999999747378752e-05,
+          0.0007999999797903001,
+          0.2590999901294708,
+          0.007400000002235174,
+          0.0003000000142492354,
+          0.0006000000284984708,
+          0.0017000000225380063
+        ],
+        [
+          0.02539999969303608,
+          0.0,
+          0.2500999867916107,
+          0.0,
+          0.24979999661445618,
+          0.0003000000142492354,
+          0.0007999999797903001,
+          0.009600000455975533,
+          0.2897999882698059,
+          0.017799999564886093,
+          0.00019999999494757503,
+          9.999999747378752e-05,
+          0.15620000660419464
+        ],
+        [
+          0.017999999225139618,
+          0.0,
+          0.3012000024318695,
+          9.999999747378752e-05,
+          0.25,
+          9.999999747378752e-05,
+          0.000699999975040555,
+          0.007899999618530273,
+          0.2768000066280365,
+          0.0551999993622303,
+          0.002099999925121665,
+          9.999999747378752e-05,
+          0.08780000358819962
+        ],
+        [
+          0.0,
+          0.0,
+          0.25110000371932983,
+          0.0,
+          0.25,
+          0.0,
+          0.0,
+          0.0,
+          0.25,
+          0.0,
+          0.0,
+          0.24879999458789825,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.2502000033855438,
+          0.0,
+          0.25,
+          0.0,
+          0.0,
+          0.0,
+          0.25,
+          0.0007999999797903001,
+          0.0,
+          0.24899999797344208,
+          0.0
+        ],
+        [
+          0.0,
+          0.00019999999494757503,
+          0.46619999408721924,
+          0.00039999998989515007,
+          9.999999747378752e-05,
+          0.0003000000142492354,
+          0.0005000000237487257,
+          0.00039999998989515007,
+          0.0003000000142492354,
+          0.01209999993443489,
+          0.3179999887943268,
+          0.05590000003576279,
+          0.14550000429153442
+        ],
+        [
+          9.999999747378752e-05,
+          0.00019999999494757503,
+          0.44130000472068787,
+          0.0003000000142492354,
+          0.00039999998989515007,
+          0.00019999999494757503,
+          0.0003000000142492354,
+          0.0003000000142492354,
+          0.25040000677108765,
+          0.07090000063180923,
+          0.002199999988079071,
+          0.16279999911785126,
+          0.0706000030040741
+        ],
+        [
+          0.026399999856948853,
+          0.0,
+          0.48260000348091125,
+          0.000699999975040555,
+          0.0003000000142492354,
+          0.0007999999797903001,
+          0.007400000002235174,
+          9.999999747378752e-05,
+          0.011699999682605267,
+          0.011599999852478504,
+          0.2223999947309494,
+          9.999999747378752e-05,
+          0.23589999973773956
+        ],
+        [
+          0.0,
+          0.0,
+          0.49880000948905945,
+          0.00019999999494757503,
+          9.999999747378752e-05,
+          9.999999747378752e-05,
+          0.0,
+          9.999999747378752e-05,
+          0.0044999998062849045,
+          0.018200000748038292,
+          0.2856000065803528,
+          0.1923999935388565,
+          0.0
+        ]
+      ]
+    },
+    "E9b_attn_relmask": {
+      "seed1_received_mass_by_token": {
+        "T:t": 0.2213,
+        "T:mi": 0.0666,
+        "T:mc": 0.0697,
+        "T:ci": 0.0534,
+        "T:mk": 0.0621,
+        "P:ci.role_id=2": 0.083,
+        "P:mi.info_type_id=16": 0.1075,
+        "P:t.production_year>2010": 0.0961,
+        "P:mc.company_id=22956": 0.1078,
+        "J:t.id=mi.movie_id": 0.0084,
+        "J:t.id=mc.movie_id": 0.0347,
+        "J:t.id=ci.movie_id": 0.0397,
+        "J:t.id=mk.movie_id": 0.0495
+      },
+      "mean_received_mass_by_token_3seed": {
+        "T:t": 0.1465,
+        "T:mi": 0.0418,
+        "T:mc": 0.1323,
+        "T:ci": 0.0439,
+        "T:mk": 0.0372,
+        "P:ci.role_id=2": 0.0613,
+        "P:mi.info_type_id=16": 0.0762,
+        "P:t.production_year>2010": 0.1132,
+        "P:mc.company_id=22956": 0.0809,
+        "J:t.id=mi.movie_id": 0.0692,
+        "J:t.id=mc.movie_id": 0.0487,
+        "J:t.id=ci.movie_id": 0.0713,
+        "J:t.id=mk.movie_id": 0.0776
+      },
+      "std_received_mass_by_token_3seed": {
+        "T:t": 0.0702,
+        "T:mi": 0.0215,
+        "T:mc": 0.0613,
+        "T:ci": 0.0197,
+        "T:mk": 0.0233,
+        "P:ci.role_id=2": 0.0206,
+        "P:mi.info_type_id=16": 0.0322,
+        "P:t.production_year>2010": 0.0341,
+        "P:mc.company_id=22956": 0.0372,
+        "J:t.id=mi.movie_id": 0.0527,
+        "J:t.id=mc.movie_id": 0.0214,
+        "J:t.id=ci.movie_id": 0.0495,
+        "J:t.id=mk.movie_id": 0.0312
+      },
+      "mc_table_received_mass_by_seed": [
+        0.0697,
+        0.1349,
+        0.1922
+      ],
+      "mc_table_received_mass_mean": 0.1323,
+      "mc_table_received_mass_std": 0.0613,
+      "mc_pred_received_mass_by_seed": [
+        0.1078,
+        0.0962,
+        0.0385
+      ],
+      "mc_pred_received_mass_mean": 0.0809,
+      "mc_pred_received_mass_std": 0.0372,
+      "mc_combined_received_mass_mean": 0.2131,
+      "seed1_mean_attn_matrix": [
+        [
+          0.020899999886751175,
+          0.013100000098347664,
+          0.25049999356269836,
+          0.0038999998942017555,
+          0.2303999960422516,
+          0.0,
+          0.0,
+          0.26109999418258667,
+          0.0,
+          0.007300000172108412,
+          0.15770000219345093,
+          0.05339999869465828,
+          0.0017999999690800905
+        ],
+        [
+          0.19910000264644623,
+          0.3043000102043152,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.4950000047683716,
+          0.0,
+          0.0,
+          0.0015999999595806003,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.32739999890327454,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.4999000132083893,
+          0.0,
+          0.17270000278949738,
+          0.0,
+          0.0
+        ],
+        [
+          0.48170000314712524,
+          0.0,
+          0.0,
+          0.007199999876320362,
+          0.0,
+          0.49810001254081726,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.013000000268220901,
+          0.0
+        ],
+        [
+          0.6732000112533569,
+          0.0,
+          0.0,
+          0.0,
+          0.32350000739097595,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0032999999821186066
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.4251999855041504,
+          0.0,
+          0.5723999738693237,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.002300000051036477,
+          0.0
+        ],
+        [
+          0.0,
+          0.29170000553131104,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.6104999780654907,
+          0.0,
+          0.0,
+          0.09780000150203705,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.251800000667572,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.002899999963119626,
+          0.023099999874830246,
+          0.24619999527931213,
+          0.47600001096725464
+        ],
+        [
+          0.0,
+          0.0,
+          0.4927000105381012,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.4106000065803528,
+          0.0,
+          0.09669999778270721,
+          0.0,
+          0.0
+        ],
+        [
+          0.2168000042438507,
+          0.2563999891281128,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.2924000024795532,
+          0.18880000710487366,
+          0.0,
+          0.0,
+          0.00019999999494757503,
+          0.0,
+          0.04540000110864639
+        ],
+        [
+          0.2551000118255615,
+          0.0,
+          0.1632000058889389,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.00930000003427267,
+          0.49140000343322754,
+          0.0,
+          0.0,
+          0.0,
+          0.08100000023841858
+        ],
+        [
+          0.2053000032901764,
+          0.0,
+          0.0,
+          0.25850000977516174,
+          0.0,
+          0.008100000210106373,
+          0.0,
+          0.492000013589859,
+          0.0,
+          0.0,
+          0.0005000000237487257,
+          0.0,
+          0.035599999129772186
+        ],
+        [
+          0.24619999527931213,
+          0.0,
+          0.0,
+          0.0,
+          0.2533999979496002,
+          0.0,
+          0.0,
+          0.29820001125335693,
+          0.0,
+          9.999999747378752e-05,
+          0.00019999999494757503,
+          0.20100000500679016,
+          0.0008999999845400453
+        ]
+      ]
+    },
+    "E11_attn_residual": {
+      "seed1_received_mass_by_token": {
+        "T:t": 0.1371,
+        "T:mi": 0.013,
+        "T:mc": 0.317,
+        "T:ci": 0.0081,
+        "T:mk": 0.0009,
+        "P:ci.role_id=2": 0.0176,
+        "P:mi.info_type_id=16": 0.0022,
+        "P:t.production_year>2010": 0.0374,
+        "P:mc.company_id=22956": 0.2147,
+        "J:t.id=mi.movie_id": 0.0194,
+        "J:t.id=mc.movie_id": 0.0166,
+        "J:t.id=ci.movie_id": 0.0171,
+        "J:t.id=mk.movie_id": 0.199
+      },
+      "mean_received_mass_by_token_3seed": {
+        "T:t": 0.1219,
+        "T:mi": 0.0334,
+        "T:mc": 0.2866,
+        "T:ci": 0.0069,
+        "T:mk": 0.0007,
+        "P:ci.role_id=2": 0.0155,
+        "P:mi.info_type_id=16": 0.0078,
+        "P:t.production_year>2010": 0.0556,
+        "P:mc.company_id=22956": 0.2028,
+        "J:t.id=mi.movie_id": 0.011,
+        "J:t.id=mc.movie_id": 0.0246,
+        "J:t.id=ci.movie_id": 0.0266,
+        "J:t.id=mk.movie_id": 0.2065
+      },
+      "std_received_mass_by_token_3seed": {
+        "T:t": 0.017,
+        "T:mi": 0.0469,
+        "T:mc": 0.0595,
+        "T:ci": 0.0048,
+        "T:mk": 0.0006,
+        "P:ci.role_id=2": 0.0143,
+        "P:mi.info_type_id=16": 0.0106,
+        "P:t.production_year>2010": 0.0159,
+        "P:mc.company_id=22956": 0.0666,
+        "J:t.id=mi.movie_id": 0.0092,
+        "J:t.id=mc.movie_id": 0.0099,
+        "J:t.id=ci.movie_id": 0.011,
+        "J:t.id=mk.movie_id": 0.089
+      },
+      "mc_table_received_mass_by_seed": [
+        0.317,
+        0.3248,
+        0.218
+      ],
+      "mc_table_received_mass_mean": 0.2866,
+      "mc_table_received_mass_std": 0.0595,
+      "mc_pred_received_mass_by_seed": [
+        0.2147,
+        0.131,
+        0.2627
+      ],
+      "mc_pred_received_mass_mean": 0.2028,
+      "mc_pred_received_mass_std": 0.0666,
+      "mc_combined_received_mass_mean": 0.4894,
+      "seed1_mean_attn_matrix": [
+        [
+          0.25,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.25,
+          0.0038999998942017555,
+          0.0,
+          0.0,
+          0.4961000084877014
+        ],
+        [
+          0.16220000386238098,
+          0.0,
+          0.24390000104904175,
+          0.02070000022649765,
+          0.0013000000035390258,
+          0.03280000016093254,
+          0.00039999998989515007,
+          0.0003000000142492354,
+          0.25,
+          0.004800000227987766,
+          0.0003000000142492354,
+          0.0013000000035390258,
+          0.28189998865127563
+        ],
+        [
+          0.24819999933242798,
+          0.0,
+          0.0017999999690800905,
+          0.0,
+          0.0,
+          0.0,
+          9.999999747378752e-05,
+          0.13740000128746033,
+          0.35440000891685486,
+          0.0,
+          0.0,
+          0.0,
+          0.257999986410141
+        ],
+        [
+          0.47609999775886536,
+          0.0017000000225380063,
+          9.999999747378752e-05,
+          0.018699999898672104,
+          0.0012000000569969416,
+          0.000699999975040555,
+          0.0,
+          0.0,
+          0.25,
+          0.0010000000474974513,
+          0.0,
+          0.0005000000237487257,
+          0.2498999983072281
+        ],
+        [
+          0.2800000011920929,
+          0.0003000000142492354,
+          0.05889999866485596,
+          0.022099999710917473,
+          0.006500000134110451,
+          0.0071000000461936,
+          0.0013000000035390258,
+          0.002199999988079071,
+          0.3684999942779541,
+          0.0,
+          0.0,
+          0.0031999999191612005,
+          0.25
+        ],
+        [
+          0.011900000274181366,
+          0.0,
+          0.48429998755455017,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0035000001080334187,
+          0.2500999867916107,
+          0.0,
+          0.0,
+          9.999999747378752e-05,
+          0.25
+        ],
+        [
+          0.13740000128746033,
+          0.0,
+          0.3237000107765198,
+          0.0,
+          0.0,
+          0.0,
+          0.0003000000142492354,
+          0.02800000086426735,
+          0.2605000138282776,
+          0.0,
+          0.0,
+          0.0,
+          0.25
+        ],
+        [
+          9.999999747378752e-05,
+          0.0,
+          0.2883000075817108,
+          0.0,
+          0.0,
+          0.0,
+          0.0007999999797903001,
+          0.156700000166893,
+          0.30410000681877136,
+          0.0,
+          0.0,
+          0.0,
+          0.24979999661445618
+        ],
+        [
+          0.21649999916553497,
+          0.0,
+          0.2847000062465668,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0008999999845400453,
+          0.2500999867916107,
+          0.0,
+          0.0003000000142492354,
+          0.0005000000237487257,
+          0.24699999392032623
+        ],
+        [
+          0.0,
+          0.1670999974012375,
+          0.5034000277519226,
+          0.005100000184029341,
+          0.002199999988079071,
+          0.14920000731945038,
+          0.00839999970048666,
+          0.08269999921321869,
+          0.0032999999821186066,
+          0.0008999999845400453,
+          0.01510000042617321,
+          0.06239999830722809,
+          0.0
+        ],
+        [
+          0.0003000000142492354,
+          9.999999747378752e-05,
+          0.5720999836921692,
+          0.00039999998989515007,
+          0.0,
+          0.038600001484155655,
+          0.01549999974668026,
+          0.07329999655485153,
+          9.999999747378752e-05,
+          0.1785999983549118,
+          0.013199999928474426,
+          0.05350000038743019,
+          0.05429999902844429
+        ],
+        [
+          0.0,
+          0.00019999999494757503,
+          0.7347000241279602,
+          0.012900000438094139,
+          9.999999747378752e-05,
+          0.00019999999494757503,
+          0.0013000000035390258,
+          0.0005000000237487257,
+          0.2498999983072281,
+          9.999999747378752e-05,
+          0.0,
+          0.00019999999494757503,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.6248000264167786,
+          0.02459999918937683,
+          0.0003000000142492354,
+          0.00039999998989515007,
+          0.0,
+          0.0,
+          0.0,
+          0.06270000338554382,
+          0.18709999322891235,
+          0.10010000318288803,
+          0.0
+        ]
+      ]
+    },
+    "E12_comb_attn": {
+      "seed1_received_mass_by_token": {
+        "T:t": 0.0894,
+        "T:mi": 0.0019,
+        "T:mc": 0.4474,
+        "T:ci": 0.0161,
+        "T:mk": 0.0006,
+        "P:ci.role_id=2": 0.0044,
+        "P:mi.info_type_id=16": 0.0008,
+        "P:t.production_year>2010": 0.0731,
+        "P:mc.company_id=22956": 0.1255,
+        "J:t.id=mi.movie_id": 0.0556,
+        "J:t.id=mc.movie_id": 0.0103,
+        "J:t.id=ci.movie_id": 0.0744,
+        "J:t.id=mk.movie_id": 0.1007
+      },
+      "mean_received_mass_by_token_3seed": {
+        "T:t": 0.0897,
+        "T:mi": 0.0467,
+        "T:mc": 0.4645,
+        "T:ci": 0.0187,
+        "T:mk": 0.0188,
+        "P:ci.role_id=2": 0.0026,
+        "P:mi.info_type_id=16": 0.0006,
+        "P:t.production_year>2010": 0.0552,
+        "P:mc.company_id=22956": 0.1086,
+        "J:t.id=mi.movie_id": 0.0263,
+        "J:t.id=mc.movie_id": 0.0284,
+        "J:t.id=ci.movie_id": 0.0387,
+        "J:t.id=mk.movie_id": 0.101
+      },
+      "std_received_mass_by_token_3seed": {
+        "T:t": 0.0089,
+        "T:mi": 0.0669,
+        "T:mc": 0.0274,
+        "T:ci": 0.0171,
+        "T:mk": 0.0287,
+        "P:ci.role_id=2": 0.0023,
+        "P:mi.info_type_id=16": 0.0003,
+        "P:t.production_year>2010": 0.0162,
+        "P:mc.company_id=22956": 0.0185,
+        "J:t.id=mi.movie_id": 0.0258,
+        "J:t.id=mc.movie_id": 0.0162,
+        "J:t.id=ci.movie_id": 0.0309,
+        "J:t.id=mk.movie_id": 0.08
+      },
+      "mc_table_received_mass_by_seed": [
+        0.4474,
+        0.4961,
+        0.4501
+      ],
+      "mc_table_received_mass_mean": 0.4645,
+      "mc_table_received_mass_std": 0.0274,
+      "mc_pred_received_mass_by_seed": [
+        0.1255,
+        0.0889,
+        0.1115
+      ],
+      "mc_pred_received_mass_mean": 0.1086,
+      "mc_pred_received_mass_std": 0.0185,
+      "mc_combined_received_mass_mean": 0.5731,
+      "seed1_mean_attn_matrix": [
+        [
+          0.008500000461935997,
+          0.000699999975040555,
+          0.5885000228881836,
+          0.00039999998989515007,
+          0.00019999999494757503,
+          0.0017000000225380063,
+          0.00139999995008111,
+          0.004399999976158142,
+          0.07639999687671661,
+          0.12120000272989273,
+          0.01549999974668026,
+          0.18000000715255737,
+          0.0013000000035390258
+        ],
+        [
+          0.00039999998989515007,
+          0.0,
+          0.7142999768257141,
+          0.0,
+          0.0,
+          0.00019999999494757503,
+          0.00559999980032444,
+          0.000699999975040555,
+          0.026200000196695328,
+          0.040699999779462814,
+          0.02199999988079071,
+          0.18860000371932983,
+          0.0013000000035390258
+        ],
+        [
+          0.25,
+          0.0,
+          0.25,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0005000000237487257,
+          0.16590000689029694,
+          0.24709999561309814,
+          0.0,
+          0.005200000014156103,
+          0.0812000036239624
+        ],
+        [
+          0.24140000343322754,
+          9.999999747378752e-05,
+          0.5058000087738037,
+          0.0003000000142492354,
+          0.0,
+          9.999999747378752e-05,
+          9.999999747378752e-05,
+          0.00019999999494757503,
+          0.0003000000142492354,
+          0.24950000643730164,
+          0.00039999998989515007,
+          0.00139999995008111,
+          0.0005000000237487257
+        ],
+        [
+          0.2498999983072281,
+          0.0,
+          0.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          9.999999747378752e-05,
+          0.020600000396370888,
+          0.0,
+          0.22939999401569366,
+          0.0
+        ],
+        [
+          0.013700000010430813,
+          0.0,
+          0.25,
+          0.0,
+          0.00019999999494757503,
+          0.0,
+          0.00019999999494757503,
+          0.25,
+          0.27880001068115234,
+          0.003700000001117587,
+          0.04039999842643738,
+          0.16269999742507935,
+          0.00019999999494757503
+        ],
+        [
+          0.00570000009611249,
+          0.0,
+          0.25290000438690186,
+          0.000699999975040555,
+          0.0008999999845400453,
+          9.999999747378752e-05,
+          0.000699999975040555,
+          0.25040000677108765,
+          0.35910001397132874,
+          0.006899999920278788,
+          0.016499999910593033,
+          0.10189999639987946,
+          0.00430000014603138
+        ],
+        [
+          0.0,
+          0.0,
+          0.25,
+          0.0,
+          0.0,
+          0.0,
+          9.999999747378752e-05,
+          0.25,
+          0.4977000057697296,
+          9.999999747378752e-05,
+          9.999999747378752e-05,
+          0.0010000000474974513,
+          0.0010000000474974513
+        ],
+        [
+          0.14499999582767487,
+          0.00039999998989515007,
+          0.2533999979496002,
+          0.004600000102072954,
+          0.0027000000700354576,
+          0.0,
+          0.0015999999595806003,
+          0.19380000233650208,
+          0.22709999978542328,
+          0.03290000185370445,
+          0.038600001484155655,
+          0.09679999947547913,
+          0.0032999999821186066
+        ],
+        [
+          0.0,
+          0.004399999976158142,
+          0.6068999767303467,
+          0.0020000000949949026,
+          0.0019000000320374966,
+          0.006200000178068876,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.3785000145435333
+        ],
+        [
+          0.0957999974489212,
+          0.00039999998989515007,
+          0.6304000020027161,
+          0.0007999999797903001,
+          9.999999747378752e-05,
+          0.012500000186264515,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.25999999046325684
+        ],
+        [
+          0.00559999980032444,
+          9.999999747378752e-05,
+          0.5024999976158142,
+          0.1565999984741211,
+          0.0,
+          0.008200000040233135,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.32690000534057617
+        ],
+        [
+          0.14659999310970306,
+          0.018400000408291817,
+          0.5109000205993652,
+          0.04399999976158142,
+          0.0013000000035390258,
+          0.02800000086426735,
+          0.0003000000142492354,
+          0.00039999998989515007,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.25
+        ]
+      ]
+    }
+  },
+  "before_branch09_reference": {
+    "wrong_predicate_used": "t.production_year > 2000 AND t.production_year < 2005",
+    "title_filtered_rows": 273528,
+    "title_true_selectivity": 0.10818601501713396,
+    "join_chain_counts": {
+      "t_join_mc": 10,
+      "t_join_mc_mi": 277,
+      "t_join_mc_mi_ci": 1752,
+      "full_5way_filtered": 191935,
+      "unfiltered_5way_exact": 674076224290
+    },
+    "exact_unfiltered_times_true_sels": 116451.95,
+    "true_cross_table_correlation_factor": 1.6482,
+    "claimed_token_count_in_prose_and_plot": 14,
+    "actual_token_count_in_json": 13,
+    "counterfactuals_seed1": {
+      "full_query": {
+        "E3_attn_stable": 42.0,
+        "E4_stat_pairwise_1k": 21270.5,
+        "E8_attn_adaptive": 486.0,
+        "E11_attn_residual": 180.0,
+        "E11_residual_log": -4.772,
+        "E12_comb_attn": 153.0,
+        "E12_residual_log": -3.323,
+        "E12b_comb_mscn": 703.0,
+        "E12b_residual_log": -1.8
+      },
+      "drop_mc_company_id": {
+        "E3_attn_stable": 7102088.0,
+        "E4_stat_pairwise_1k": 30739348.3,
+        "E8_attn_adaptive": 6192648.0,
+        "E11_attn_residual": 29595816.0,
+        "E11_residual_log": -0.038,
+        "E12_comb_attn": 34813293.0,
+        "E12_residual_log": 0.124,
+        "E12b_comb_mscn": 38358420.0,
+        "E12b_residual_log": 0.221
+      },
+      "drop_ci_role_id": {
+        "E3_attn_stable": 222.0,
+        "E4_stat_pairwise_1k": 70828.0,
+        "E8_attn_adaptive": 1450.0,
+        "E11_attn_residual": 66.0,
+        "E11_residual_log": -6.985,
+        "E12_comb_attn": 1551.0,
+        "E12_residual_log": -2.212,
+        "E12b_comb_mscn": 10352.0,
+        "E12b_residual_log": -0.314
+      },
+      "drop_mi_info_type": {
+        "E3_attn_stable": 167.0,
+        "E4_stat_pairwise_1k": 78818.8,
+        "E8_attn_adaptive": 889.0,
+        "E11_attn_residual": 46.0,
+        "E11_residual_log": -7.445,
+        "E12_comb_attn": 800.0,
+        "E12_residual_log": -2.981,
+        "E12b_comb_mscn": 3826.0,
+        "E12b_residual_log": -1.416
+      },
+      "drop_title_year": {
+        "E3_attn_stable": 272.0,
+        "E4_stat_pairwise_1k": 137229.2,
+        "E8_attn_adaptive": 2766.0,
+        "E11_attn_residual": 71.0,
+        "E11_residual_log": -7.568,
+        "E12_comb_attn": 616.0,
+        "E12_residual_log": -3.796,
+        "E12b_comb_mscn": 4887.0,
+        "E12b_residual_log": -1.726
+      },
+      "drop_mk_table_3joins": {
+        "E3_attn_stable": 4.0,
+        "E4_stat_pairwise_1k": 2351.7,
+        "E8_attn_adaptive": 7.0,
+        "E11_attn_residual": 1.0,
+        "E11_residual_log": -7.669,
+        "E12_comb_attn": 16.0,
+        "E12_residual_log": -3.398,
+        "E12b_comb_mscn": 69.0,
+        "E12b_residual_log": -1.92
+      }
+    }
+  }
+}
