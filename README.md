@@ -11,25 +11,43 @@ Our original question was whether letting query elements interact before pooling
 
 ## A two-minute demo
 
-Run the first command in this folder. It uses standard Python and the included prediction records, works offline and never starts training.
+Run commands from the project root. Start with the archived report. It works offline with Python 3.12 alone.
 
 ```sh
-python -m lca.report
+python -m evaluation.report
 ```
 
-Start at **Scale query 54**. Its actual count is over a thousand times the largest training label. Then read the two result blocks separately. They use different samples and seed counts.
+Read **Scale query 54** first. Its actual count is over a thousand times the largest training label. Then compare the three estimates on the 250 positive development queries. Use the original packed-bitmap results and the seed-42 results as separate comparisons.
 
-With Python 3.12 and `uv`, prepare the CPU environment once. The first sync downloads dependencies. The following commands inspect the network, calculate a real statistical estimate and run the checks.
+For a live demonstration, prepare the locked CPU environment with `uv`. The first sync downloads dependencies. These commands display the proposed architecture, predict one row, evaluate the statistical base and run the tests. They require no trained weights and never start training.
 
 ```sh
 uv sync --locked
-uv run --locked python -m lca.run --list
-uv run --locked python -m lca.run attn-simple-residual
-uv run --locked python -m lca.run simple_stat --workload scale --row 54
+uv run --locked python -m training.train --model attn-simple-residual --describe
+uv run --locked python -m inference.predict --model simple_stat --dataset scale --row 54
+uv run --locked python -m evaluation.evaluate --model simple_stat --dataset independent_dev
 uv run --locked python -m unittest discover -s tests -v
 ```
 
-The included data support training and live statistical inference. Historical trained weights were unavailable. The report replays saved neural predictions. See [validation and scope](VALIDATION.md) for the distinction and the Git import instructions.
+Expect **255,474,055.84** rows on Scale 54 from the statistical estimator. The evaluation command writes a new run directory and prints the path. The original trained checkpoints were unavailable. All historical neural results come from saved predictions. See the [workflow](#running-the-project) and [validation notes](VALIDATION.md).
+
+## How V3 is organized
+
+| Folder | What you will find |
+|---|---|
+| `data/training_data/` | The original 100,000 queries and packed bitmaps, kept in the original order |
+| `data/evaluation_data/` | Five named workloads, packed bitmaps where applicable, canonical IDs and overlap flags |
+| `data/` | Shared catalog, fixed seed-42 samples and a frozen vocabulary for older checkpoints |
+| `common/` | Typed query representation, encoder, experiment settings and statistical estimator |
+| `models/` | Three neural classes and a small factory function |
+| `training/` | Targets, losses, training, validation, checkpoint selection and serialization |
+| `inference/` | Loading weights and predicting counts, including reconstruction from a log correction |
+| `evaluation/` | Labeled evaluation, metrics and reporting |
+| `artifacts/` | Locally generated model weights, preprocessing metadata and training histories |
+| `results/archived/` | Frozen per-query records from the original experiments |
+| `results/runs/` | New evaluation outputs, separated by model, sample source, training seed and timestamp |
+
+**Follow a query through the project.** `read_queries` splits a row into a `Query` and a separate label. The predictor receives only query objects and bitmaps. Evaluation calls the predictor and uses the labels to score its output. Reporting can read those saved scores later without importing PyTorch.
 
 ## 1. Understanding MSCN
 
@@ -65,7 +83,7 @@ A role filter can have a different effect depending on which other tables are jo
 
 A larger model may improve simply because it has more parameters. Widening plain MSCN from 256 to 368 gives us a close capacity comparison under the same stabilized training schedule.
 
-### The six models and two supporting controls
+### Six neural configurations and one statistical baseline
 
 | Role | Repository ID | Width | Parameters | Training target and loss | Head |
 |---|---|---:|---:|---|---|
@@ -75,12 +93,10 @@ A larger model may improve simply because it has more parameters. Widening plain
 | Unbounded MSCN | `mscn-unbounded` | 256 | 657,665 | Normalized log count, MSE | Linear |
 | Unbounded AttentionMSCN | `attn-unbounded` | 256 | 1,185,537 | Normalized log count, MSE | Linear |
 | Attention-Based Cardinality Correction MSCN | `attn-simple-residual` | 256 | 1,194,977 | Log correction, Huber | Linear |
-| Bounded MSCN control | `mscn-logmse` | 256 | 657,665 | Normalized log count, MSE | Sigmoid |
-| Bounded attention control | `attn-logmse` | 256 | 1,185,537 | Normalized log count, MSE | Sigmoid |
 
-`simple_stat` exposes the statistical part of the last approach with zero trainable parameters. All eight neural configurations share one `MSCN` class.
+`simple_stat` exposes the statistical part of the last approach with zero trainable parameters. The six configurations share three classes. `MSCN` implements independent token processing. `AttentionMSCN` extends it by applying attention before the shared means. `CardinalityCorrectionMSCN` extends attention with five statistical inputs and a linear log-correction head. The output head is constructed once per model.
 
-**Training.** The first 90,000 rows of `data/train.csv` train the model. The last 10,000 form the validation set. Runs use Adam, batch size 1,024 and 100 epochs. The original `mscn` uses fixed learning rate 0.001, fixed order, no dropout, no gradient clipping and the last epoch. The repository's separate `mscn-stable` uses width 256 with stabilized training. It is omitted here. The matched model uses width 368.
+**Training.** The first 90,000 rows of `data/training_data/train_100000.csv` train the model. The last 10,000 form the validation set. Runs use Adam, batch size 1,024 and 100 epochs. The original `mscn` uses fixed learning rate 0.001, fixed order, no dropout, no gradient clipping and the last epoch. The repository's separate `mscn-stable` uses width 256 with stabilized training. It is omitted here. The matched model uses width 368.
 
 All other retained neural runs shuffle, warm up for five epochs to 0.001, use cosine decay to 0.00001, clip the gradient norm at 1 and restore the best validation geometric mean Q-error. Dropout is 0.1 in the stabilized head and in either the plain MSCN token MLPs or the Transformer. The direct Q-error objective uses the mean exponential of absolute log error, capped at 30 before exponentiation.
 
@@ -128,18 +144,20 @@ This is a lower bound on the error for this query. It explains why improving the
 
 ## 4. Removing the sigmoid restriction
 
-A linear output permits $\hat y>1$. To isolate that change, both members of each pair below minimize MSE on the normalized log count. Comparing a Q-error model to an unbounded MSE model would change two variables at once.
+**Does allowing a prediction beyond the training maximum lead to useful extrapolation?** We replaced the sigmoid with a linear output and trained with mean squared error on the normalized log count. A prediction $\hat y>1$ can now produce a cardinality larger than $M$.
 
-| Same packed samples, split and three-seed P95 protocol | Synthetic | Scale | JOB-light |
-|---|---:|---:|---:|
-| `mscn-logmse` | 7.44 | 209.08 | 83.54 |
-| `mscn-unbounded` | 7.11 | 316.96 | 158.74 |
-| `attn-logmse` | 6.76 | 233.19 | 417.64 |
-| `attn-unbounded` | 6.45 | 218.15 | 308.29 |
+The table uses the same original packed samples, overlap exclusions and three seeds as Chapter 2. The crossing counts sum over seeds in Synthetic, Scale and JOB-light order.
 
-The effect was mixed. Attention improved on all three P95s. Plain MSCN deteriorated on Scale and JOB-light. **Neither unbounded model crossed the training maximum on Scale or JOB-light in any seed**, despite 47 and 5 true counts above it, respectively. The one crossing anywhere was unbounded attention on Synthetic query 1,626, seed 2. Its actual count was below the maximum.
+| Linear model | Synthetic P95 | Scale P95 | JOB-light P95 | Predictions above $M$ |
+|---|---:|---:|---:|---:|
+| `mscn-unbounded` | 7.11 | 316.96 | 158.74 | 0 / 0 / 0 |
+| `attn-unbounded` | 6.45 | 218.15 | 308.29 | 1 / 0 / 0 |
 
-Removing the ceiling changed what the models could represent. The training signal still gave them little reason to predict the size of unusually large joins. That suggested changing the prediction target.
+**Neither model crossed the training maximum on Scale or JOB-light in any seed.** Those datasets contained 47 and 5 actual counts above the training maximum. The single crossing was unbounded attention on Synthetic query 1,626, seed 2, where the true count was below the maximum.
+
+This answers a question about the behavior of the trained models. The output activation and loss both change relative to the bounded Q-error runs. With the two bounded LogMSE controls omitted from V3, the difference in accuracy cannot be attributed to the activation alone.
+
+Removing the ceiling made larger predictions possible. The networks still struggled to extrapolate. That motivated changing what the network learns to predict.
 
 ## 5. Rethinking the prediction problem
 
@@ -284,71 +302,112 @@ The corrected model had worse shifted geometric mean, P95 and maximum than direc
 
 **Conclusion for the defense.** Our first hypothesis received mixed support. A linear output removed an obstacle but did little to induce extrapolation. Learning a multiplier on a simple base substantially reduced large errors in this development comparison. We chose this version because the estimator, neural correction and failure cases can all be traced on one query.
 
-## Reproduce, train and predict
+## Running the project
 
-**Saved results.** `python -m lca.report` uses the two compressed CSVs in `results/`. It recalculates the statistical estimate from the archived hits and measures both archived neural predictions for Branch 16. For `main` it uses each saved Q-error and predicted log count. It applies the same overlap exclusions across models. It never reads a checkpoint or calls a database.
+### Choose an evaluation dataset
 
-**Live statistical inference.** The following commands regenerate bitmaps from the supplied seed-42 samples. They work without a model file.
+The filename suffix counts **queries**. Each bitmap represents **1,000 sampled table rows**. All files live in `data/evaluation_data/`. Use the short name with `--dataset`. The first three have paired packed bitmaps as well as a seed-42 path.
 
-```sh
-uv run --locked python -m lca.run simple_stat --workload independent_dev
-uv run --locked python -m lca.run simple_stat --workload independent_dev_zero
-uv run --locked python -m lca.run simple_stat --workload scale --row 54
-```
+| Command name | CSV | Raw | After excluding overlaps |
+|---|---|---:|---:|
+| `synthetic` | `synthetic_in_distribution_5000.csv` | 5,000 | 5,000 |
+| `scale` | `scale_join_generalization_500.csv` | 500 | 319 |
+| `job-light` | `job_light_70.csv` | 70 | 60 |
+| `independent_dev` | `independent_dev_250.csv` | 250 | 250 |
+| `independent_dev_zero` | `independent_dev_zero_25.csv` | 25 | 25 |
 
-`lca.run` evaluates all rows of a selected file, preserving row numbers. For example, Scale has 500 raw rows and 319 after overlap removal. `lca.report` uses those 319. A live aggregate uses full precision, while archived per-query Q-errors were rounded to four decimals.
+Scale mixes 337 queries with zero to two joins and 163 with three or four. The latter exceed the training join range. This is why the file describes join generalization. The 181 Scale overlaps and 10 JOB-light overlaps were identified by canonical query comparisons. The evaluation index keeps each original ID and flag with a digest of the corresponding input row. A reordered row fails the check.
 
-**Optional training.** No training is needed for the report or tests. Each command below explicitly starts a full 100-epoch run and refuses to overwrite an existing file. The included CPU environment favors easy setup. Full training on CPU may take considerable time and several GB of RAM.
+### Training and artifacts
 
-```sh
-uv run --locked python -m lca.run attn-simple-residual --train correction.pt --seed 1
-uv run --locked python -m lca.run attn-stable --seed42 --train direct-seed42.pt --seed 1
-uv run --locked python -m lca.run mscn --train original.pt --seed 1
-```
-
-Use the exact ID in the model table to train a different direct configuration. For the three-seed `main` protocol, use seeds 1, 2 and 3 with distinct filenames and omit `--seed42`. The final model always uses the seed-42 sample. For `attn-stable`, `--seed42` selects the matching research sample and batching procedure. Sample seed and network training seed have separate meanings.
-
-**Neural inference.** Supply a matching trained checkpoint, for example from the optional commands above. The checkpoint selects the sample family. The main models use the original packed bitmaps for `synthetic`, `scale` and `job-light`. Seed-42 models can also use `independent_dev`, `independent_dev_zero` and compatible custom queries.
+`--list` and `--describe` inspect configurations without training. Omitting `--describe` when selecting a training model starts a full 100-epoch run. Only run the second group if you want new weights. Training on CPU may require substantial time and memory.
 
 ```sh
-uv run --locked python -m lca.run attn-simple-residual --checkpoint correction.pt --workload independent_dev
-uv run --locked python -m lca.run attn-stable --checkpoint direct-seed42.pt --workload scale --row 54
-uv run --locked python -m lca.run mscn --checkpoint original.pt --workload job-light
+uv run --locked python -m training.train --list
+uv run --locked python -m training.train --model attn-simple-residual --describe
 ```
 
-**A query without a label.** This compact project consumes the repository's tokenized SQL format. It supports single tables and IMDb title-centered equijoins with the training vocabulary, numeric `=`, `<` and `>` predicates joined by AND. It has no general SQL parser. Save the following single line as `query.csv`. The three fields are tables, joins and predicates separated by `#`. An optional fourth field supplies an actual count for scoring only.
+```sh
+uv run --locked python -m training.train --model attn-simple-residual --seed 1
+uv run --locked python -m training.train --model attn-stable --seed42 --seed 1
+uv run --locked python -m training.train --model mscn --seed 1
+```
+
+The training file stays intact. Its first 90,000 rows fit the vocabulary and, for correction, the context normalizer. The last 10,000 are reserved for validation. The final architecture always uses the fixed seed-42 samples. For `attn-stable`, add `--seed42` to select the research comparator. Omit it for the original packed sample. To reproduce the original training protocol use network seeds 1, 2 and 3 separately. The sample seed and network seed have different roles.
+
+Training writes `artifacts/<model>/<packed-or-seed42>/seed_<n>/` and refuses to replace an existing run. For example, the first command above would create the following files.
+
+| File | Contents |
+|---|---|
+| `artifacts/attn-simple-residual/seed42/seed_1/model.pt` | Weights, model configuration, encoding schema, table sizes, training seed, selected epoch, sample fingerprint and fitted normalizer |
+| `artifacts/attn-simple-residual/seed42/seed_1/training_history.json` | Model settings and per-epoch learning rate, mean batch loss and validation geometric mean Q-error where applicable |
+
+Weights and generated run outputs are ignored by Git. Keep the checkpoint together with the corresponding fixed sample source for future inference.
+
+### Inference
+
+The prediction command only prints estimates. It accepts a model name that resolves to a saved artifact, a trusted `--checkpoint` file, or `--model simple_stat`. The statistical option works immediately. The neural examples require weights.
+
+```sh
+uv run --locked python -m inference.predict --model simple_stat --dataset scale --row 54
+uv run --locked python -m inference.predict --model attn-simple-residual --seed 1 --dataset scale --row 54
+uv run --locked python -m inference.predict --checkpoint artifacts/attn-simple-residual/seed42/seed_1/model.pt --dataset scale --row 54
+```
+
+Row numbers start at 1 and refer to the original workload order, before overlap removal. The seed-42 predictor also accepts unlabeled queries. Save this one line as `query.csv`.
 
 ```text
 title t,movie_companies mc#t.id=mc.movie_id#mc.company_type_id,=,2
 ```
 
 ```sh
-uv run --locked python -m lca.run simple_stat --queries query.csv
-uv run --locked python -m lca.run attn-simple-residual --checkpoint correction.pt --queries query.csv
+uv run --locked python -m inference.predict --model simple_stat --queries query.csv
+uv run --locked python -m inference.predict --model attn-simple-residual --queries query.csv
 ```
 
-The first command should show 1,000 title hits, 528 company hits and a statistical prediction near 1,376,859.04. The second needs weights. Without `--train` or `--checkpoint`, selecting a neural configuration only prints its architecture.
+The first command should predict approximately 1,376,859.04 rows. The format is `tables#joins#predicates` with an optional fourth field for the actual count. The predictor never receives that label. This project accepts tokenized IMDb queries, numeric `=`, `<` and `>` predicates combined with AND, and title-centered equijoins using the original vocabulary. It does not parse arbitrary SQL. Packed models require matching built-in bitmap files. Neither predictor reads the training CSV.
+
+### Evaluation and saved reports
+
+Evaluation loads a labeled dataset, calls `Predictor.predict_batch` and scores the returned counts. `all` covers the five datasets for the seed-42 models and statistical estimator, or the three paired datasets for packed models. Only the first example runs without a checkpoint.
+
+```sh
+uv run --locked python -m evaluation.evaluate --model simple_stat --dataset all
+uv run --locked python -m evaluation.evaluate --model attn-simple-residual --seed 1 --dataset independent_dev
+uv run --locked python -m evaluation.evaluate --model attn-stable --seed42 --seed 1 --dataset scale
+uv run --locked python -m evaluation.evaluate --model mscn --seed 1 --dataset all
+```
+
+Each invocation creates a timestamped folder beneath `results/runs/`. Each dataset produces a CSV with query ID, actual count, predicted count, error and overlap flag. `metrics.json` stores results for all rows and the overlap-excluded subset. True zero results have their own shifted score. Use the path printed after `Saved` to read an existing run. Replace `RUN_DIRECTORY` with that path.
+
+```sh
+python -m evaluation.report --run RUN_DIRECTORY
+```
+
+With no arguments, `python -m evaluation.report` reads only the frozen records under `results/archived/` and the table catalog. It recomputes the statistical estimate from archived hits. It uses the original neural predictions or stored Q-errors, with no inference or database access. Live scores use full precision. The archive retains the original four-decimal per-query Q-error convention.
 
 ## Source reading order
 
-| Step | Concept | Where to look |
+| Step | Concept | Implementation |
 |---|---|---|
-| 1 | What varies between experiments | [config.py](lca/config.py) · `Experiment` and `EXPERIMENTS` |
-| 2 | Separate labels, build one-hot maps and create tokens | [data.py](lca/data.py) · `read_queries`, `build_schema`, `encode`, `_pad` |
-| 3 | Original packed samples and the fixed research sample | [data.py](lca/data.py) · `read_bitmaps`, `load_samples`, `sample_bitmaps` |
-| 4 | Shared token encoders, attention, masked means and the head | [mscn.py](lca/models/mscn.py) · `mlp`, `masked_mean`, `MSCN.forward` |
-| 5 | Base estimate and five features | [statistics.py](lca/statistics.py) · `catalog`, `statistical_estimate`, `base_cardinality` |
-| 6 | Batched context and training-only standardization | [data.py](lca/data.py) · `statistics_batch`, `fit_normalizer`, `normalize` |
-| 7 | Target, objective, prediction and checkpoint selection | [train.py](lca/train.py) · `targets`, `compute_loss`, `decode`, `train` |
-| 8 | Rebuild the results and inspect the overlap filter | [report.py](lca/report.py) · `qerror`, `metrics`, `branch16`, `main_results`, `main` |
-| 9 | Follow a live query or run the checks | [run.py](lca/run.py) · `bitmaps_for`, `evaluate`, `main` and [test_project.py](tests/test_project.py) |
+| 1 | Six neural configurations | [common/config.py](common/config.py) · `ModelConfig` and `MODELS` |
+| 2 | Labels, query tokens, masks and samples | [common/data.py](common/data.py) · `read_queries`, `Query`, `Schema.fit`, `QueryEncoder.encode` and `bitmaps_for` |
+| 3 | Independent encoders and pooling | [models/mscn.py](models/mscn.py) · `MSCN.forward` and `masked_mean` |
+| 4 | Interaction before pooling | [models/attention_mscn.py](models/attention_mscn.py) · `AttentionMSCN.pool_tokens` |
+| 5 | Statistical formula and feature order | [common/statistics.py](common/statistics.py) · `StatisticalEstimator.estimate` and `StatisticalEstimate.context` |
+| 6 | Training-only normalization and correction head | [common/data.py](common/data.py) · `fit_normalizer` and [models/cardinality_correction_mscn.py](models/cardinality_correction_mscn.py) · `CardinalityCorrectionMSCN.forward` |
+| 7 | Architecture selection | [models/factory.py](models/factory.py) · `build_model` |
+| 8 | Targets, training, validation and serialization | [training/losses.py](training/losses.py) · `targets` and `compute_loss`, [training/train.py](training/train.py) · `train` and `save_artifacts` |
+| 9 | Inference and log correction reconstruction | [inference/predict.py](inference/predict.py) · `Predictor.from_checkpoint`, `predict_batch` and `decode` |
+| 10 | Workloads, Q-error and saved evidence | [evaluate.py](evaluation/evaluate.py) · `evaluate`, [metrics.py](evaluation/metrics.py) · `qerror`, [report.py](evaluation/report.py) · `archived_report` and `live_report` |
+| 11 | Check the assumptions yourself | [tests/test_project.py](tests/test_project.py) |
 
 ## Oral defense rehearsal
 
-- **Why use matched MSCN?** Its parameter count differs from attention by about 0.6%. It helps distinguish interaction modeling from extra capacity.
-- **Why keep the two LogMSE controls?** They hold width, loss and training schedule fixed while the activation changes.
-- **Does the model use the answer to calculate the correction?** Only the training target uses the true count. Inference needs the query, fixed samples, catalog and learned weights with their normalizer.
-- **Why might the median worsen while the geometric mean improves?** A reduction in severe multiplicative misses can lower the average log error even when the middle query gets slightly worse.
-- **What is the strongest defensible claim?** On this single-seed development comparison, the full correction model reduced geometric mean and P95 Q-error. The missing residual control and the empty-sample failures limit broader claims.
+- **Why use matched MSCN?** The parameter count differs from attention by about 0.6%. This limits the capacity difference in the first comparison.
+- **Why use LogMSE for unbounded runs?** It measures squared error on the normalized log count. We can check whether those trained models extrapolate. The comparison does not isolate the effect of the activation.
+- **Does the model use the true answer to predict the multiplier?** Only the training target uses it. At inference the model sees encoded query inputs and standardized statistical features.
+- **Why can the geometric mean improve when the median worsens?** Fewer severe multiplicative errors can lower the average log error even if the middle query becomes slightly worse.
+- **What claim survives the limitations?** The complete correction model lowered geometric mean and P95 on this one-seed development comparison. Empty samples and true zeros remained difficult, and the experiment did not isolate attention's contribution.
 
 The baseline and data encoding follow Kipf et al., *Learned Cardinalities: Estimating Correlated Joins with Deep Learning*, CIDR 2019, as adapted in the [project repository](https://github.com/ArEl3wam/Learned-cardinality-attention). The original [MIT license](LICENSE) is retained.

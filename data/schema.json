@@ -1,0 +1,116 @@
+{
+  "tables": [
+    "cast_info ci",
+    "movie_companies mc",
+    "movie_info mi",
+    "movie_info_idx mi_idx",
+    "movie_keyword mk",
+    "title t"
+  ],
+  "cols": [
+    "ci.person_id",
+    "ci.role_id",
+    "mc.company_id",
+    "mc.company_type_id",
+    "mi.info_type_id",
+    "mi_idx.info_type_id",
+    "mk.keyword_id",
+    "t.kind_id",
+    "t.production_year"
+  ],
+  "ops": [
+    "<",
+    "=",
+    ">"
+  ],
+  "joins": [
+    "",
+    "t.id=ci.movie_id",
+    "t.id=mc.movie_id",
+    "t.id=mi.movie_id",
+    "t.id=mi_idx.movie_id",
+    "t.id=mk.movie_id"
+  ],
+  "col_mm": {
+    "t.id": [
+      1.0,
+      2528312.0
+    ],
+    "t.kind_id": [
+      1.0,
+      7.0
+    ],
+    "t.production_year": [
+      1880.0,
+      2019.0
+    ],
+    "mc.id": [
+      1.0,
+      2609129.0
+    ],
+    "mc.company_id": [
+      1.0,
+      234997.0
+    ],
+    "mc.movie_id": [
+      2.0,
+      2525745.0
+    ],
+    "mc.company_type_id": [
+      1.0,
+      2.0
+    ],
+    "ci.id": [
+      1.0,
+      36244344.0
+    ],
+    "ci.movie_id": [
+      1.0,
+      2525975.0
+    ],
+    "ci.person_id": [
+      1.0,
+      4061926.0
+    ],
+    "ci.role_id": [
+      1.0,
+      11.0
+    ],
+    "mi.id": [
+      1.0,
+      14835720.0
+    ],
+    "mi.movie_id": [
+      1.0,
+      2526430.0
+    ],
+    "mi.info_type_id": [
+      1.0,
+      110.0
+    ],
+    "mi_idx.id": [
+      1.0,
+      1380035.0
+    ],
+    "mi_idx.movie_id": [
+      2.0,
+      2525793.0
+    ],
+    "mi_idx.info_type_id": [
+      99.0,
+      113.0
+    ],
+    "mk.id": [
+      1.0,
+      4523930.0
+    ],
+    "mk.movie_id": [
+      2.0,
+      2525971.0
+    ],
+    "mk.keyword_id": [
+      1.0,
+      134170.0
+    ]
+  }
+}

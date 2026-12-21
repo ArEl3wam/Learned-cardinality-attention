@@ -4,3 +4,7 @@ __pycache__/
 *.pt
 .ipynb_checkpoints/
 .DS_Store
+/artifacts/*
+!/artifacts/.gitkeep
+/results/runs/*
+!/results/runs/.gitkeep

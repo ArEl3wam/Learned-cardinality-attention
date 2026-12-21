@@ -1,6 +1,6 @@
 [project]
 name = "learned-cardinality-attention"
-version = "0.3.0"
+version = "0.4.0"
 description = "Learning Cardinality Correction Factors with Self-Attention for SQL Queries"
 requires-python = ">=3.12"
 dependencies = ["numpy==2.5.5", "torch==2.14.1"]
