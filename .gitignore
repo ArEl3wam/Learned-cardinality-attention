@@ -1,11 +1,6 @@
 .venv/
 __pycache__/
 *.pyc
-logs/
-results/_test*/
-results/trial-*/
-results/SUMMARY.md
-results/summary.csv
 *.pt
 .ipynb_checkpoints/
 .DS_Store

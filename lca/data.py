@@ -1,140 +1,135 @@
-"""Load and encode IMDb queries and sample bitmaps (adapted from Kipf et al., 2019)."""
+"""Original one-hot tokens and fixed 1,000-bit table samples, adapted from Kipf et al."""
 import csv
-from typing import NamedTuple
+import hashlib
 
 import numpy as np
 import torch
-from torch.utils.data import TensorDataset
 
-from lca.config import N_SAMPLES, ROOT
+from lca.config import ROOT
+from lca.statistics import ALIASES, catalog, statistical_estimate
 
-N_BYTES = N_SAMPLES // 8
-
-
-class Schema(NamedTuple):
-    dicts: tuple
-    col_mm: dict
-    min_val: float
-    max_val: float
-    feats: tuple
+FINGERPRINT = "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668"
 
 
-def _read_csv(prefix):
-    tables, joins, predicates, labels = [], [], [], []
-    with open(f"{prefix}.csv") as f:
-        for row in csv.reader(f, delimiter="#"):
-            tables.append(row[0].split(","))
-            joins.append(row[1].split(","))
-            p = row[2].split(",")
-            predicates.append([p[i:i + 3] for i in range(0, len(p), 3)])
-            labels.append(row[3])
-    return tables, joins, predicates, labels
-
-
-def _read_bitmaps(prefix, tables, no_bitmaps=False):
-    if no_bitmaps:
-        return [np.zeros((len(qt), N_SAMPLES), dtype=np.uint8) for qt in tables]
-    samples = []
-    with open(f"{prefix}.bitmaps", "rb") as f:
-        for _ in range(len(tables)):
-            n = int.from_bytes(f.read(4), "little")
-            bits = np.unpackbits(np.frombuffer(f.read(n * N_BYTES), dtype=np.uint8))
-            samples.append(bits.reshape(n, N_SAMPLES))
-    return samples
+def read_queries(path):
+    """Separate labels from inputs immediately. Three fields suffice for inference."""
+    queries, labels = [], []
+    with path.open(encoding="utf-8") as stream:
+        for tables, joins, filters, *target in csv.reader(stream, delimiter="#"):
+            parts = filters.split(",")
+            predicates = [parts[i:i + 3] for i in range(0, len(parts), 3)]
+            queries.append((tables.split(","), joins.split(","), predicates))
+            labels.append(int(target[0]) if target and target[0] else np.nan)
+    return queries, np.asarray(labels, dtype=np.float64)
 
 
 def _onehot(items):
     items = sorted(set(items))
     eye = np.eye(len(items), dtype=np.float32)
-    return {x: eye[i] for i, x in enumerate(items)}
+    return {name: eye[i] for i, name in enumerate(items)}
 
 
-def _build_schema(tables, joins, predicates, labels):
-    dicts = (
-        _onehot(t for q in tables for t in q),
-        _onehot(p[0] for q in predicates for p in q if len(p) == 3),
-        _onehot(p[1] for q in predicates for p in q if len(p) == 3),
-        _onehot(j for q in joins for j in q),
-    )
-    with open(ROOT / "data" / "column_min_max_vals.csv") as f:
-        col_mm = {r[0]: (float(r[1]), float(r[2])) for r in list(csv.reader(f))[1:]}
-    log_y = np.log(np.asarray(labels, dtype=np.float64))
-    feats = (len(dicts[0]) + N_SAMPLES, len(dicts[1]) + len(dicts[2]) + 1, len(dicts[3]))
-    return Schema(dicts, col_mm, float(log_y.min()), float(log_y.max()), feats)
+def build_schema(queries):
+    tables, joins, predicates = zip(*queries)
+    return (_onehot(t for q in tables for t in q),
+            _onehot(p[0] for q in predicates for p in q if len(p) == 3),
+            _onehot(p[1] for q in predicates for p in q if len(p) == 3),
+            _onehot(j for q in joins for j in q))
 
 
-def _norm_labels(labels, schema):
-    y = np.log(np.asarray(labels, dtype=np.float64))
-    return np.clip((y - schema.min_val) / (schema.max_val - schema.min_val), 0.0, 1.0)
+def load_samples():
+    """Read the original seed-42 columns in their exact saved row order."""
+    path = ROOT / "data/samples.npz"
+    if hashlib.sha256(path.read_bytes()).hexdigest() != "2eae74959b2ee277b055f5bb3cdec2989b9a8e652264b48a0e9adf76d10ee56c":
+        raise ValueError("Expected the bundled seed-42 sample archive")
+    samples = {}
+    with np.load(path, allow_pickle=False) as store:
+        for column in catalog()[1]:
+            alias, field = column.split(".")
+            key = ALIASES[alias] + "__" + field
+            samples[column] = np.where(store[key + "__null"], np.nan, store[key + "__val"])
+    return samples
 
 
-def _encode(tables, samples, predicates, joins, schema):
-    table2vec, col2vec, op2vec, join2vec = schema.dicts
-    zero_pred = np.zeros(schema.feats[1], dtype=np.float32)
+def sample_bitmaps(query, samples):
+    tables, joins, predicates = query
+    position = {t.split()[1]: i for i, t in enumerate(tables)}
+    expected = [f"t.id={a}.movie_id" for a in position if a != "t"] if len(tables) > 1 else [""]
+    if (len(position) != len(tables) or sorted(joins) != sorted(expected)
+            or any(ALIASES[alias] != name for name, alias in (t.split() for t in tables))
+            or (len(tables) > 1 and "t" not in position)):
+        raise ValueError("Use the IMDb table aliases and one title.id join per child")
+    masks = np.ones((len(tables), 1000), dtype=bool)
+    for predicate in predicates:
+        if predicate == [""]:
+            continue
+        column, op, value = predicate
+        compare = {"=": np.equal, ">": np.greater, "<": np.less}[op]
+        # All supported comparisons reject NaN, which represents SQL NULL here.
+        masks[position[column.split(".")[0]]] &= compare(samples[column], float(value))
+    return masks.astype(np.uint8)
 
-    s_enc = [[np.hstack((table2vec[t], s)) for t, s in zip(qt, qs)] for qt, qs in zip(tables, samples)]
-    p_enc = []
-    for query in predicates:
-        vecs = []
-        for p in query:
-            if len(p) == 3:
-                lo, hi = schema.col_mm[p[0]]
-                vecs.append(np.hstack((col2vec[p[0]], op2vec[p[1]], np.float32((float(p[2]) - lo) / (hi - lo)))))
-            else:
-                vecs.append(zero_pred)
-        p_enc.append(vecs)
-    j_enc = [[join2vec[j] for j in qj] for qj in joins]
-    return s_enc, p_enc, j_enc
+
+def read_bitmaps(path, queries):
+    """Packed main samples. Their bit positions differ from those of seed 42."""
+    result = []
+    with path.open("rb") as stream:
+        for tables, _, _ in queries:
+            n = int.from_bytes(stream.read(4), "little")
+            if n != len(tables):
+                raise ValueError("The query and bitmap table counts differ")
+            packed = np.frombuffer(stream.read(n * 125), dtype=np.uint8)
+            result.append(np.unpackbits(packed).reshape(n, 1000))
+        if stream.read(1):
+            raise ValueError("Unexpected extra bitmaps")
+    return result
 
 
-def _pad(seqs, max_len):
-    data = np.zeros((len(seqs), max_len, seqs[0][0].shape[0]), dtype=np.float32)
-    mask = np.zeros((len(seqs), max_len, 1), dtype=np.float32)
-    for i, item in enumerate(seqs):
-        arr = np.asarray(item, dtype=np.float32)
-        data[i, :len(arr)] = arr
-        mask[i, :len(arr)] = 1.0
+def _pad(sequences):
+    data = np.zeros((len(sequences), max(map(len, sequences)), len(sequences[0][0])), np.float32)
+    mask = np.zeros((*data.shape[:2], 1), np.float32)
+    for i, seq in enumerate(sequences):
+        data[i, :len(seq)] = seq
+        mask[i, :len(seq)] = 1
     return torch.from_numpy(data), torch.from_numpy(mask)
 
 
-def _make_dataset(s_enc, p_enc, j_enc, y_norm, max_joins, max_preds):
-    s_t, s_m = _pad(s_enc, max_joins + 1)
-    p_t, p_m = _pad(p_enc, max_preds)
-    j_t, j_m = _pad(j_enc, max_joins)
-    return TensorDataset(s_t, p_t, j_t, s_m, p_m, j_m, torch.tensor(y_norm, dtype=torch.float32))
+def encode(queries, bitmaps, schema):
+    table2vec, col2vec, op2vec, join2vec = schema
+    _, ranges = catalog()
+    tables_out, preds_out, joins_out = [], [], []
+    for (tables, joins, predicates), bitmap in zip(queries, bitmaps, strict=True):
+        tables_out.append([np.hstack((table2vec[t], b)) for t, b in zip(tables, bitmap, strict=True)])
+        filters = []
+        for p in predicates:
+            if len(p) == 3:
+                column, op, value = p
+                lo, hi = ranges[column]
+                scalar = np.float32((float(value) - lo) / (hi - lo))
+                filters.append(np.hstack((col2vec[column], op2vec[op], scalar)))
+        # The original encoder uses a zero predicate and the "" join for missing sets.
+        preds_out.append(filters or [np.zeros(len(col2vec) + len(op2vec) + 1)])
+        joins_out.append([join2vec[j] for j in joins])
+    t, tm = _pad(tables_out)
+    p, pm = _pad(preds_out)
+    j, jm = _pad(joins_out)
+    return t, p, j, tm, pm, jm
 
 
-def load_schema():
-    return _build_schema(*_read_csv(ROOT / "data" / "train"))
+def statistics_batch(queries, bitmaps):
+    sizes, _ = catalog()
+    estimates = [statistical_estimate(q[0], b.sum(1).tolist(), sizes)
+                 for q, b in zip(queries, bitmaps, strict=True)]
+    bases, contexts = zip(*estimates)
+    return np.array(bases), np.array(contexts, dtype=np.float32)
 
 
-def load_train_data(num_queries, no_bitmaps=False):
-    prefix = ROOT / "data" / "train"
-    tables, joins, predicates, labels = _read_csv(prefix)
-    schema = _build_schema(tables, joins, predicates, labels)
-    samples = _read_bitmaps(prefix, tables, no_bitmaps)
-
-    s_enc, p_enc, j_enc = _encode(tables, samples, predicates, joins, schema)
-    y_norm = _norm_labels(labels, schema)
-    cards = np.asarray(labels, dtype=np.float64)
-
-    n_train = int(num_queries * 0.9)
-    tr = slice(0, n_train)
-    val = slice(90000, None) if num_queries >= 10000 else slice(n_train, num_queries)
-
-    max_j = max(max(len(x) for x in j_enc[tr]), max(len(x) for x in j_enc[val]))
-    max_p = max(max(len(x) for x in p_enc[tr]), max(len(x) for x in p_enc[val]))
-
-    train_ds = _make_dataset(s_enc[tr], p_enc[tr], j_enc[tr], y_norm[tr], max_j, max_p)
-    val_ds = _make_dataset(s_enc[val], p_enc[val], j_enc[val], y_norm[val], max_j, max_p)
-    return schema, train_ds, val_ds, cards[tr], cards[val]
+def fit_normalizer(training_context):
+    return {"mean": training_context.mean(0).tolist(),
+            "std": training_context.std(0).clip(min=1e-6).tolist()}
 
 
-def load_workload(name, schema, no_bitmaps=False):
-    prefix = ROOT / "workloads" / name
-    tables, joins, predicates, labels = _read_csv(prefix)
-    samples = _read_bitmaps(prefix, tables, no_bitmaps)
-    s_enc, p_enc, j_enc = _encode(tables, samples, predicates, joins, schema)
-    y_norm = _norm_labels(labels, schema)
-    ds = _make_dataset(s_enc, p_enc, j_enc, y_norm, max(len(x) for x in j_enc), max(len(x) for x in p_enc))
-    return ds, (tables, predicates, joins, labels)
+def normalize(context, norm):
+    mean = np.array(norm["mean"], dtype=np.float32)
+    std = np.array(norm["std"], dtype=np.float32)
+    return torch.from_numpy((context - mean) / std)

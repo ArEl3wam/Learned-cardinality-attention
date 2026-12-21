@@ -1,0 +1,250 @@
+title t##t.production_year,>,1916,t.production_year,<,1921#15920
+movie_keyword mk##mk.keyword_id,=,369#311
+movie_keyword mk##mk.keyword_id,=,24#245
+movie_keyword mk##mk.keyword_id,>,28938,mk.keyword_id,<,45001#271042
+title t##t.production_year,>,1956,t.production_year,<,1960,t.kind_id,>,3#18620
+movie_keyword mk##mk.keyword_id,=,94884#3
+movie_info mi##mi.info_type_id,<,20#13631011
+movie_keyword mk##mk.keyword_id,=,13#166
+movie_info mi##mi.info_type_id,=,82#470
+cast_info ci##ci.person_id,=,14987,ci.role_id,<,2#157
+movie_companies mc##mc.company_id,>,59,mc.company_type_id,=,1#1115486
+movie_companies mc##mc.company_id,=,17858#91
+cast_info ci##ci.person_id,>,1216280,ci.role_id,=,7#260944
+movie_keyword mk##mk.keyword_id,>,13592#1298231
+cast_info ci##ci.role_id,>,7,ci.role_id,<,10#2797101
+title t##t.kind_id,=,3,t.production_year,>,1933#100453
+cast_info ci##ci.person_id,=,492748,ci.role_id,>,3#173
+cast_info ci##ci.role_id,>,6,ci.role_id,<,9#1979946
+movie_info mi##mi.info_type_id,<,109#14803667
+title t##t.production_year,<,1902#9435
+movie_companies mc##mc.company_id,=,165318#1
+movie_info mi##mi.info_type_id,>,3,mi.info_type_id,<,95#10310403
+movie_companies mc##mc.company_id,<,480#521964
+cast_info ci##ci.person_id,=,15861#98
+movie_keyword mk##mk.keyword_id,<,55069#4230896
+movie_companies mc##mc.company_id,=,104,mc.company_type_id,=,1#64
+movie_companies mc##mc.company_id,<,12308,mc.company_type_id,=,1#955462
+cast_info ci##ci.person_id,<,7909,ci.role_id,<,2#47446
+movie_keyword mk##mk.keyword_id,>,25749#728727
+movie_keyword mk##mk.keyword_id,>,8749#1664255
+cast_info ci##ci.role_id,>,3,ci.role_id,<,8#4677409
+movie_companies mc##mc.company_id,=,8424,mc.company_type_id,=,1#5
+movie_keyword mk##mk.keyword_id,<,19509#3553519
+title t##t.kind_id,>,6,t.production_year,<,2015#1478440
+title t##t.production_year,<,2016#2456181
+title t##t.production_year,>,1980,t.production_year,<,1983#29226
+movie_keyword mk##mk.keyword_id,=,430#2038
+movie_keyword mk##mk.keyword_id,>,16378#1081224
+cast_info ci##ci.person_id,<,3121,ci.role_id,>,7,ci.role_id,<,10#997
+cast_info ci##ci.person_id,=,15666,ci.role_id,=,5#32
+cast_info ci##ci.role_id,>,7,ci.person_id,=,471#2
+movie_keyword mk##mk.keyword_id,<,4#22246
+cast_info ci##ci.person_id,<,1679879,ci.role_id,=,11#66958
+movie_keyword mk##mk.keyword_id,<,331#361527
+cast_info ci##ci.person_id,>,2129167,ci.person_id,<,2468116#2973860
+movie_companies mc##mc.company_id,=,111,mc.company_type_id,=,1#65
+movie_keyword mk##mk.keyword_id,=,243#248
+movie_info mi##mi.info_type_id,>,52,mi.info_type_id,<,71#64551
+cast_info ci##ci.person_id,=,712202,ci.role_id,>,7,ci.role_id,<,11#31
+movie_companies mc##mc.company_type_id,=,1,mc.company_id,>,159#1049862
+title t,cast_info ci#t.id=ci.movie_id#t.production_year,<,1948,ci.person_id,>,2924900#208320
+title t,movie_keyword mk#t.id=mk.movie_id#mk.keyword_id,<,9585,t.kind_id,=,6,t.production_year,>,1982#44227
+title t,movie_info mi#t.id=mi.movie_id#t.production_year,=,1998,mi.info_type_id,=,41,t.kind_id,>,3#4
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#t.production_year,>,1943,t.production_year,<,1946#4799
+title t,movie_companies mc#t.id=mc.movie_id#mc.company_type_id,=,2,t.production_year,<,1981#412798
+title t,movie_companies mc#t.id=mc.movie_id#t.production_year,>,1905,t.production_year,<,1913,mc.company_id,<,559#39
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#mi_idx.info_type_id,=,99,t.production_year,>,1939,t.production_year,<,1944,t.kind_id,=,2#1
+title t,movie_info mi#t.id=mi.movie_id#mi.info_type_id,=,90,t.production_year,>,2012#240
+title t,cast_info ci#t.id=ci.movie_id#t.production_year,<,1932,t.kind_id,=,1,ci.person_id,>,2021146#217830
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#t.production_year,>,2004,t.production_year,<,2009#236068
+title t,cast_info ci#t.id=ci.movie_id#t.production_year,>,2007,ci.person_id,>,3425,t.kind_id,<,3,ci.role_id,=,4#242051
+title t,movie_companies mc#t.id=mc.movie_id#t.production_year,>,1949,t.production_year,<,1955,mc.company_id,<,170,mc.company_type_id,=,2#2331
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#mi_idx.info_type_id,<,100,t.production_year,>,1923,t.production_year,<,1929#1926
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#mi_idx.info_type_id,=,101,t.production_year,=,1982,t.kind_id,=,3#422
+title t,movie_keyword mk#t.id=mk.movie_id#mk.keyword_id,<,15,t.production_year,=,1948#58
+title t,movie_info mi#t.id=mi.movie_id#t.production_year,>,1952,t.production_year,<,1969,t.kind_id,<,3#693529
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#t.kind_id,>,1,mi_idx.info_type_id,<,113#750135
+title t,movie_info mi#t.id=mi.movie_id#mi.info_type_id,=,66,t.production_year,<,1938#311
+title t,movie_info mi#t.id=mi.movie_id#mi.info_type_id,=,50,t.production_year,<,1931#112
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#t.production_year,<,1944#66793
+title t,movie_keyword mk#t.id=mk.movie_id#t.production_year,>,1982,t.production_year,<,1988,mk.keyword_id,=,7536#1
+title t,cast_info ci#t.id=ci.movie_id#ci.person_id,<,556311#5737442
+title t,movie_info mi#t.id=mi.movie_id#t.production_year,>,1949,t.production_year,<,1952#97244
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#t.production_year,>,1979,t.production_year,<,1984,mi_idx.info_type_id,=,101,t.kind_id,>,3#4383
+title t,cast_info ci#t.id=ci.movie_id#t.production_year,>,1923#35404040
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#t.production_year,>,1956,t.production_year,<,1959#11864
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#mi_idx.info_type_id,=,101,t.production_year,>,1985,t.production_year,<,1993,t.kind_id,<,2#15692
+title t,cast_info ci#t.id=ci.movie_id#t.kind_id,>,2,ci.role_id,<,6#19252189
+title t,movie_info mi#t.id=mi.movie_id#t.production_year,>,1991,t.production_year,<,2018#8947369
+title t,movie_companies mc#t.id=mc.movie_id#t.production_year,>,1966,t.production_year,<,1974#129381
+title t,cast_info ci#t.id=ci.movie_id#ci.person_id,>,1071645,ci.person_id,<,1889179,ci.role_id,>,10#29996
+title t,movie_info mi#t.id=mi.movie_id#mi.info_type_id,>,30,mi.info_type_id,<,69,t.production_year,=,1966#1666
+title t,movie_info mi#t.id=mi.movie_id#t.production_year,=,1909,mi.info_type_id,>,54,mi.info_type_id,<,109#190
+title t,movie_keyword mk#t.id=mk.movie_id#t.production_year,<,1946,mk.keyword_id,<,358,t.kind_id,>,1#105
+title t,movie_info mi#t.id=mi.movie_id#mi.info_type_id,<,11,t.production_year,>,1916,t.production_year,<,1920,t.kind_id,=,1#102956
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#mi_idx.info_type_id,=,101,t.production_year,>,1976,t.production_year,<,1981,t.kind_id,=,3#1502
+title t,cast_info ci#t.id=ci.movie_id#t.production_year,>,1925,t.production_year,<,1932,ci.person_id,>,10868#169221
+title t,movie_companies mc#t.id=mc.movie_id#mc.company_id,>,36#2428006
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#t.production_year,>,1910,t.production_year,<,1916#3645
+title t,movie_companies mc#t.id=mc.movie_id#t.production_year,>,1947,t.production_year,<,1952,mc.company_id,>,554,t.kind_id,<,7#22104
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#t.production_year,>,1934,t.production_year,<,1941#18613
+title t,cast_info ci#t.id=ci.movie_id#t.production_year,>,2000,t.production_year,<,2005,ci.person_id,<,2954,t.kind_id,=,3#175
+title t,movie_info mi#t.id=mi.movie_id#mi.info_type_id,<,77,t.production_year,>,1958,t.production_year,<,1961#160505
+title t,movie_keyword mk#t.id=mk.movie_id#t.production_year,>,1938,t.production_year,<,1943#95454
+title t,cast_info ci#t.id=ci.movie_id#t.production_year,<,1923,ci.person_id,<,12033#1025
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#mi_idx.info_type_id,=,100,t.production_year,=,1912#280
+title t,movie_keyword mk#t.id=mk.movie_id#mk.keyword_id,<,14,t.production_year,>,1999,t.production_year,<,2007#6188
+title t,movie_info_idx mi_idx#t.id=mi_idx.movie_id#t.production_year,>,1929,t.production_year,<,1932,mi_idx.info_type_id,=,101#1495
+title t,movie_keyword mk#t.id=mk.movie_id#mk.keyword_id,>,664,t.production_year,=,1928#6066
+title t,movie_keyword mk#t.id=mk.movie_id#t.production_year,=,2009,mk.keyword_id,=,3293#72
+title t,movie_info_idx mi_idx,movie_info mi#t.id=mi_idx.movie_id,t.id=mi.movie_id#mi.info_type_id,>,27,mi.info_type_id,<,77,t.production_year,<,1944,mi_idx.info_type_id,=,100#12614
+title t,movie_keyword mk,movie_info mi#t.id=mk.movie_id,t.id=mi.movie_id#mk.keyword_id,=,5309,mi.info_type_id,<,77,t.production_year,>,2005#8315
+title t,movie_companies mc,movie_info mi#t.id=mc.movie_id,t.id=mi.movie_id#mi.info_type_id,=,6,t.production_year,>,1934,t.production_year,<,1939,mc.company_id,=,2477#1
+title t,movie_keyword mk,movie_companies mc#t.id=mk.movie_id,t.id=mc.movie_id#mc.company_id,=,425,t.production_year,=,1945#868
+title t,movie_info mi,cast_info ci#t.id=mi.movie_id,t.id=ci.movie_id#mi.info_type_id,>,54,mi.info_type_id,<,106,t.production_year,<,1917#95134
+title t,movie_info_idx mi_idx,cast_info ci#t.id=mi_idx.movie_id,t.id=ci.movie_id#mi_idx.info_type_id,=,101,ci.person_id,=,601957#22
+title t,movie_info mi,movie_keyword mk#t.id=mi.movie_id,t.id=mk.movie_id#t.production_year,>,1971,t.production_year,<,1974,mi.info_type_id,=,107,mk.keyword_id,=,113#6
+title t,movie_info mi,cast_info ci#t.id=mi.movie_id,t.id=ci.movie_id#t.production_year,>,1984,t.production_year,<,1991#27558735
+title t,cast_info ci,movie_companies mc#t.id=ci.movie_id,t.id=mc.movie_id#ci.person_id,<,534286,t.kind_id,<,3,mc.company_type_id,=,2,mc.company_id,>,165318#306727
+title t,movie_keyword mk,movie_info_idx mi_idx#t.id=mk.movie_id,t.id=mi_idx.movie_id#mi_idx.info_type_id,=,99,t.production_year,>,1923,t.production_year,<,1926#5693
+title t,movie_companies mc,movie_keyword mk#t.id=mc.movie_id,t.id=mk.movie_id#mc.company_id,<,47112#30154920
+title t,movie_info_idx mi_idx,movie_info mi#t.id=mi_idx.movie_id,t.id=mi.movie_id#mi_idx.info_type_id,<,113,t.kind_id,<,7,t.production_year,>,1949#15625618
+title t,movie_keyword mk,cast_info ci#t.id=mk.movie_id,t.id=ci.movie_id#t.production_year,>,1995,ci.role_id,<,2,mk.keyword_id,=,386#12972
+title t,movie_info mi,movie_companies mc#t.id=mi.movie_id,t.id=mc.movie_id#mc.company_id,>,20,mc.company_type_id,=,2,t.kind_id,=,4#650179
+title t,cast_info ci,movie_keyword mk#t.id=ci.movie_id,t.id=mk.movie_id#t.production_year,>,1964,t.production_year,<,1967,mk.keyword_id,=,14819#12
+title t,movie_keyword mk,movie_companies mc#t.id=mk.movie_id,t.id=mc.movie_id#mc.company_id,>,14540,mc.company_type_id,=,2,mk.keyword_id,=,639,t.production_year,>,2005#197
+title t,movie_companies mc,movie_info mi#t.id=mc.movie_id,t.id=mi.movie_id#t.production_year,>,1947,t.production_year,<,1959#2597602
+title t,cast_info ci,movie_info mi#t.id=ci.movie_id,t.id=mi.movie_id#t.production_year,>,1950,t.production_year,<,1955#5614343
+title t,movie_companies mc,movie_info mi#t.id=mc.movie_id,t.id=mi.movie_id#t.production_year,>,1988,t.production_year,<,1991#1550247
+title t,movie_info_idx mi_idx,movie_keyword mk#t.id=mi_idx.movie_id,t.id=mk.movie_id#t.kind_id,>,3,t.production_year,<,1981#193122
+title t,cast_info ci,movie_keyword mk#t.id=ci.movie_id,t.id=mk.movie_id#t.production_year,>,2006,ci.person_id,=,210341,mk.keyword_id,=,1078#6
+title t,cast_info ci,movie_companies mc#t.id=ci.movie_id,t.id=mc.movie_id#mc.company_id,<,92,t.production_year,=,1972#44409
+title t,movie_info_idx mi_idx,cast_info ci#t.id=mi_idx.movie_id,t.id=ci.movie_id#mi_idx.info_type_id,=,100,ci.person_id,=,12315#3
+title t,movie_info_idx mi_idx,movie_companies mc#t.id=mi_idx.movie_id,t.id=mc.movie_id#mi_idx.info_type_id,<,113,t.kind_id,>,3#1109082
+title t,movie_info_idx mi_idx,cast_info ci#t.id=mi_idx.movie_id,t.id=ci.movie_id#t.production_year,>,1984,t.production_year,<,2001,mi_idx.info_type_id,=,112,ci.role_id,<,8#4299
+title t,movie_companies mc,movie_info mi#t.id=mc.movie_id,t.id=mi.movie_id#t.production_year,<,1999,t.kind_id,>,3#3384558
+title t,movie_info_idx mi_idx,movie_keyword mk#t.id=mi_idx.movie_id,t.id=mk.movie_id#t.production_year,=,1996,mk.keyword_id,<,405,mi_idx.info_type_id,<,113#24119
+title t,movie_keyword mk,movie_info_idx mi_idx#t.id=mk.movie_id,t.id=mi_idx.movie_id#t.production_year,>,1961,t.production_year,<,1970,mk.keyword_id,=,435#9
+title t,movie_companies mc,movie_info_idx mi_idx#t.id=mc.movie_id,t.id=mi_idx.movie_id#mc.company_id,<,74343#3383856
+title t,cast_info ci,movie_info mi#t.id=ci.movie_id,t.id=mi.movie_id#t.production_year,<,1966#53987680
+title t,movie_companies mc,movie_keyword mk#t.id=mc.movie_id,t.id=mk.movie_id#t.production_year,>,1913,t.production_year,<,1916,mk.keyword_id,<,470#6120
+title t,movie_keyword mk,movie_info_idx mi_idx#t.id=mk.movie_id,t.id=mi_idx.movie_id#mk.keyword_id,>,11529,t.kind_id,=,2#97548
+title t,movie_info_idx mi_idx,movie_keyword mk#t.id=mi_idx.movie_id,t.id=mk.movie_id#mk.keyword_id,=,66#3289
+title t,movie_info mi,movie_info_idx mi_idx#t.id=mi.movie_id,t.id=mi_idx.movie_id#mi.info_type_id,>,85,mi_idx.info_type_id,<,100#744865
+title t,movie_info_idx mi_idx,movie_info mi#t.id=mi_idx.movie_id,t.id=mi.movie_id#t.production_year,<,1978#5148290
+title t,movie_info mi,movie_info_idx mi_idx#t.id=mi.movie_id,t.id=mi_idx.movie_id#mi.info_type_id,<,20#18068529
+title t,cast_info ci,movie_info_idx mi_idx#t.id=ci.movie_id,t.id=mi_idx.movie_id#mi_idx.info_type_id,=,113#807
+title t,movie_companies mc,movie_keyword mk#t.id=mc.movie_id,t.id=mk.movie_id#t.production_year,>,1980,t.production_year,<,1997#6201450
+title t,movie_info_idx mi_idx,movie_keyword mk#t.id=mi_idx.movie_id,t.id=mk.movie_id#mk.keyword_id,<,34187,t.kind_id,>,2#2173356
+title t,movie_keyword mk,movie_info mi#t.id=mk.movie_id,t.id=mi.movie_id#t.production_year,>,2004,t.production_year,<,2011,mi.info_type_id,>,97#12471906
+title t,movie_keyword mk,movie_info mi#t.id=mk.movie_id,t.id=mi.movie_id#t.production_year,<,1989#72421081
+title t,movie_keyword mk,movie_companies mc#t.id=mk.movie_id,t.id=mc.movie_id#mc.company_type_id,=,2,mc.company_id,<,31244,t.kind_id,=,4#214201
+title t,movie_info mi,movie_companies mc#t.id=mi.movie_id,t.id=mc.movie_id#mc.company_id,=,175#766
+title t,movie_companies mc,movie_info mi#t.id=mc.movie_id,t.id=mi.movie_id#mi.info_type_id,<,20#53531084
+title t,movie_info_idx mi_idx,movie_info mi#t.id=mi_idx.movie_id,t.id=mi.movie_id#t.kind_id,<,6,mi.info_type_id,<,80#14929270
+title t,movie_info_idx mi_idx,movie_companies mc#t.id=mi_idx.movie_id,t.id=mc.movie_id#mc.company_type_id,=,2,mi_idx.info_type_id,<,113,t.kind_id,<,6#1301311
+title t,movie_keyword mk,movie_info_idx mi_idx#t.id=mk.movie_id,t.id=mi_idx.movie_id#mk.keyword_id,=,561,mi_idx.info_type_id,=,101,t.kind_id,<,7#1133
+title t,cast_info ci,movie_info mi#t.id=ci.movie_id,t.id=mi.movie_id#t.production_year,>,1955,t.production_year,<,2014,t.kind_id,<,6#329589573
+title t,cast_info ci,movie_keyword mk#t.id=ci.movie_id,t.id=mk.movie_id#ci.person_id,>,2601046,t.production_year,=,1986,mk.keyword_id,<,1095#107584
+title t,movie_keyword mk,movie_info mi#t.id=mk.movie_id,t.id=mi.movie_id#t.kind_id,>,1,mk.keyword_id,=,568#3033
+title t,movie_keyword mk,movie_info mi,movie_info_idx mi_idx#t.id=mk.movie_id,t.id=mi.movie_id,t.id=mi_idx.movie_id#t.kind_id,<,6,mk.keyword_id,<,1717,t.production_year,>,1971,t.production_year,<,1996#43389429
+title t,movie_keyword mk,movie_info mi,cast_info ci#t.id=mk.movie_id,t.id=mi.movie_id,t.id=ci.movie_id#ci.role_id,=,8,ci.person_id,>,2159225,mk.keyword_id,>,59095,mk.keyword_id,<,92697,t.kind_id,=,1#1295922
+title t,movie_info_idx mi_idx,movie_keyword mk,cast_info ci#t.id=mi_idx.movie_id,t.id=mk.movie_id,t.id=ci.movie_id#ci.person_id,<,9051,mk.keyword_id,>,644,mi_idx.info_type_id,>,99,t.production_year,<,1914#370
+title t,movie_keyword mk,movie_info mi,movie_info_idx mi_idx#t.id=mk.movie_id,t.id=mi.movie_id,t.id=mi_idx.movie_id#t.kind_id,<,6#675011261
+title t,movie_keyword mk,movie_info mi,movie_info_idx mi_idx#t.id=mk.movie_id,t.id=mi.movie_id,t.id=mi_idx.movie_id#t.production_year,<,1979#145446584
+title t,movie_keyword mk,movie_info_idx mi_idx,movie_companies mc#t.id=mk.movie_id,t.id=mi_idx.movie_id,t.id=mc.movie_id#mc.company_id,=,394#10590
+title t,movie_keyword mk,movie_companies mc,cast_info ci#t.id=mk.movie_id,t.id=mc.movie_id,t.id=ci.movie_id##3101350543
+title t,cast_info ci,movie_keyword mk,movie_info mi#t.id=ci.movie_id,t.id=mk.movie_id,t.id=mi.movie_id##25473402919
+title t,cast_info ci,movie_keyword mk,movie_companies mc#t.id=ci.movie_id,t.id=mk.movie_id,t.id=mc.movie_id#t.production_year,>,1987,t.production_year,<,1993#143032819
+title t,movie_info_idx mi_idx,movie_companies mc,cast_info ci#t.id=mi_idx.movie_id,t.id=mc.movie_id,t.id=ci.movie_id#t.production_year,>,1998,ci.role_id,<,10#78288329
+title t,movie_info mi,movie_info_idx mi_idx,movie_keyword mk#t.id=mi.movie_id,t.id=mi_idx.movie_id,t.id=mk.movie_id#t.production_year,>,1926,t.production_year,<,1929,mi_idx.info_type_id,=,100#293679
+title t,movie_companies mc,movie_info mi,movie_info_idx mi_idx#t.id=mc.movie_id,t.id=mi.movie_id,t.id=mi_idx.movie_id#mi.info_type_id,<,50,t.production_year,>,1996,t.production_year,<,2000#9389015
+title t,movie_info mi,movie_companies mc,movie_keyword mk#t.id=mi.movie_id,t.id=mc.movie_id,t.id=mk.movie_id#mc.company_type_id,=,2#744178976
+title t,movie_info_idx mi_idx,movie_info mi,cast_info ci#t.id=mi_idx.movie_id,t.id=mi.movie_id,t.id=ci.movie_id#t.production_year,>,1977,mi_idx.info_type_id,>,99#630752672
+title t,movie_companies mc,movie_info_idx mi_idx,cast_info ci#t.id=mc.movie_id,t.id=mi_idx.movie_id,t.id=ci.movie_id##190774241
+title t,movie_keyword mk,movie_info mi,cast_info ci#t.id=mk.movie_id,t.id=mi.movie_id,t.id=ci.movie_id#t.production_year,>,1960,t.production_year,<,1966#256528612
+title t,cast_info ci,movie_info_idx mi_idx,movie_keyword mk#t.id=ci.movie_id,t.id=mi_idx.movie_id,t.id=mk.movie_id#ci.role_id,>,3,ci.role_id,<,6#33073567
+title t,movie_companies mc,movie_keyword mk,movie_info_idx mi_idx#t.id=mc.movie_id,t.id=mk.movie_id,t.id=mi_idx.movie_id#mk.keyword_id,=,11529,t.production_year,>,1994,t.production_year,<,1998,mc.company_id,<,239,mi_idx.info_type_id,>,99#88
+title t,cast_info ci,movie_info_idx mi_idx,movie_companies mc#t.id=ci.movie_id,t.id=mi_idx.movie_id,t.id=mc.movie_id#ci.role_id,<,8,t.production_year,>,1942#126452743
+title t,cast_info ci,movie_keyword mk,movie_info mi#t.id=ci.movie_id,t.id=mk.movie_id,t.id=mi.movie_id#mi.info_type_id,>,77,t.production_year,>,1963,t.production_year,<,1968#23079826
+title t,movie_companies mc,movie_info mi,movie_keyword mk#t.id=mc.movie_id,t.id=mi.movie_id,t.id=mk.movie_id#t.kind_id,<,4#4787772962
+title t,movie_info_idx mi_idx,movie_keyword mk,movie_info mi#t.id=mi_idx.movie_id,t.id=mk.movie_id,t.id=mi.movie_id#t.production_year,>,2008,mk.keyword_id,>,613#80370808
+title t,movie_info mi,movie_companies mc,movie_keyword mk#t.id=mi.movie_id,t.id=mc.movie_id,t.id=mk.movie_id#mi.info_type_id,<,50#3519350549
+title t,movie_keyword mk,cast_info ci,movie_info_idx mi_idx#t.id=mk.movie_id,t.id=ci.movie_id,t.id=mi_idx.movie_id#t.production_year,>,1977,ci.role_id,=,2#77258258
+title t,movie_info_idx mi_idx,movie_keyword mk,movie_companies mc#t.id=mi_idx.movie_id,t.id=mk.movie_id,t.id=mc.movie_id#mi_idx.info_type_id,>,99,t.kind_id,>,2#6296760
+title t,movie_keyword mk,movie_info_idx mi_idx,cast_info ci#t.id=mk.movie_id,t.id=mi_idx.movie_id,t.id=ci.movie_id#ci.person_id,>,1574609,ci.person_id,<,2569092,mk.keyword_id,>,3683,t.production_year,>,1988,t.production_year,<,1995#5499475
+title t,movie_companies mc,movie_info mi,movie_keyword mk#t.id=mc.movie_id,t.id=mi.movie_id,t.id=mk.movie_id#mc.company_id,>,136087,mc.company_id,<,148564,mk.keyword_id,=,224#4492
+title t,movie_info_idx mi_idx,cast_info ci,movie_companies mc#t.id=mi_idx.movie_id,t.id=ci.movie_id,t.id=mc.movie_id#t.production_year,>,1941,t.production_year,<,1945,ci.person_id,>,3090,mi_idx.info_type_id,<,112#1500039
+title t,movie_companies mc,cast_info ci,movie_keyword mk#t.id=mc.movie_id,t.id=ci.movie_id,t.id=mk.movie_id#mc.company_id,=,6083,t.production_year,=,1992#277
+title t,movie_companies mc,movie_info mi,movie_info_idx mi_idx#t.id=mc.movie_id,t.id=mi.movie_id,t.id=mi_idx.movie_id#mc.company_id,>,462,mi.info_type_id,>,16,t.production_year,=,2010#1887567
+title t,movie_keyword mk,cast_info ci,movie_companies mc#t.id=mk.movie_id,t.id=ci.movie_id,t.id=mc.movie_id#t.production_year,>,1952,t.production_year,<,1968,t.kind_id,>,6,mk.keyword_id,<,12281,ci.role_id,=,4#183509
+title t,movie_keyword mk,movie_companies mc,cast_info ci#t.id=mk.movie_id,t.id=mc.movie_id,t.id=ci.movie_id#t.production_year,>,2008,mc.company_id,>,273,ci.person_id,>,4805,mk.keyword_id,=,117,mc.company_type_id,=,2#299333
+title t,movie_info mi,cast_info ci,movie_keyword mk#t.id=mi.movie_id,t.id=ci.movie_id,t.id=mk.movie_id#ci.role_id,<,6,mi.info_type_id,>,10,t.production_year,<,1994#3087255057
+title t,movie_companies mc,movie_info mi,movie_info_idx mi_idx#t.id=mc.movie_id,t.id=mi.movie_id,t.id=mi_idx.movie_id#mc.company_id,>,11675,mc.company_type_id,=,1#38806310
+title t,movie_info_idx mi_idx,cast_info ci,movie_info mi#t.id=mi_idx.movie_id,t.id=ci.movie_id,t.id=mi.movie_id#mi.info_type_id,>,16,mi.info_type_id,<,67,ci.person_id,=,5183#57
+title t,movie_info mi,cast_info ci,movie_keyword mk#t.id=mi.movie_id,t.id=ci.movie_id,t.id=mk.movie_id#t.production_year,>,1986,t.production_year,<,1996,mk.keyword_id,<,70881#2559761482
+title t,cast_info ci,movie_keyword mk,movie_info_idx mi_idx#t.id=ci.movie_id,t.id=mk.movie_id,t.id=mi_idx.movie_id#mi_idx.info_type_id,=,99,t.kind_id,=,2,ci.person_id,<,782932,ci.role_id,=,2#67
+title t,movie_info_idx mi_idx,movie_companies mc,movie_info mi#t.id=mi_idx.movie_id,t.id=mc.movie_id,t.id=mi.movie_id##177388547
+title t,cast_info ci,movie_keyword mk,movie_companies mc#t.id=ci.movie_id,t.id=mk.movie_id,t.id=mc.movie_id#ci.person_id,<,1954,mk.keyword_id,=,14819#3
+title t,movie_info mi,movie_info_idx mi_idx,movie_keyword mk#t.id=mi.movie_id,t.id=mi_idx.movie_id,t.id=mk.movie_id#mk.keyword_id,=,372,mi_idx.info_type_id,>,99#35825
+title t,movie_info mi,movie_info_idx mi_idx,cast_info ci#t.id=mi.movie_id,t.id=mi_idx.movie_id,t.id=ci.movie_id#t.production_year,=,1990,mi.info_type_id,<,47#10759547
+title t,movie_info mi,movie_companies mc,movie_info_idx mi_idx#t.id=mi.movie_id,t.id=mc.movie_id,t.id=mi_idx.movie_id#t.production_year,>,1928,t.production_year,<,1936,mi.info_type_id,=,65,mi_idx.info_type_id,<,101#2652
+title t,movie_keyword mk,movie_info_idx mi_idx,movie_companies mc#t.id=mk.movie_id,t.id=mi_idx.movie_id,t.id=mc.movie_id#mk.keyword_id,<,36,mc.company_id,<,46#14597
+title t,movie_info mi,cast_info ci,movie_info_idx mi_idx#t.id=mi.movie_id,t.id=ci.movie_id,t.id=mi_idx.movie_id#t.production_year,<,1931,mi.info_type_id,=,93#363
+title t,movie_keyword mk,movie_info mi,cast_info ci#t.id=mk.movie_id,t.id=mi.movie_id,t.id=ci.movie_id#t.kind_id,>,1,ci.role_id,<,8,ci.person_id,=,9857#176
+title t,movie_keyword mk,movie_companies mc,movie_info mi#t.id=mk.movie_id,t.id=mc.movie_id,t.id=mi.movie_id#mc.company_type_id,=,1,t.production_year,>,1978,t.kind_id,<,6#3412494615
+title t,movie_companies mc,movie_keyword mk,movie_info_idx mi_idx#t.id=mc.movie_id,t.id=mk.movie_id,t.id=mi_idx.movie_id#t.production_year,>,1989,t.production_year,<,2006,mi_idx.info_type_id,=,100,mc.company_id,>,49#11855941
+title t,cast_info ci,movie_companies mc,movie_keyword mk#t.id=ci.movie_id,t.id=mc.movie_id,t.id=mk.movie_id#t.kind_id,=,3#54429641
+title t,movie_keyword mk,movie_info_idx mi_idx,movie_info mi#t.id=mk.movie_id,t.id=mi_idx.movie_id,t.id=mi.movie_id#mi_idx.info_type_id,=,99,mk.keyword_id,<,186#8153643
+title t,movie_keyword mk,movie_info_idx mi_idx,movie_info mi#t.id=mk.movie_id,t.id=mi_idx.movie_id,t.id=mi.movie_id#mk.keyword_id,=,270#328959
+title t,movie_keyword mk,movie_info mi,cast_info ci,movie_companies mc#t.id=mk.movie_id,t.id=mi.movie_id,t.id=ci.movie_id,t.id=mc.movie_id#t.kind_id,=,1,mc.company_type_id,=,2#92145601827
+title t,movie_info mi,movie_keyword mk,movie_companies mc,cast_info ci#t.id=mi.movie_id,t.id=mk.movie_id,t.id=mc.movie_id,t.id=ci.movie_id#ci.person_id,>,4629,t.production_year,>,1918,t.production_year,<,1924,mi.info_type_id,=,4#1198173
+title t,movie_keyword mk,movie_info_idx mi_idx,cast_info ci,movie_info mi#t.id=mk.movie_id,t.id=mi_idx.movie_id,t.id=ci.movie_id,t.id=mi.movie_id#t.kind_id,>,2#2681556789
+title t,movie_companies mc,movie_keyword mk,movie_info_idx mi_idx,cast_info ci#t.id=mc.movie_id,t.id=mk.movie_id,t.id=mi_idx.movie_id,t.id=ci.movie_id#ci.role_id,<,8,mk.keyword_id,>,40187,mk.keyword_id,<,81339,mi_idx.info_type_id,=,112#9314027
+title t,movie_info_idx mi_idx,movie_info mi,movie_keyword mk,movie_companies mc#t.id=mi_idx.movie_id,t.id=mi.movie_id,t.id=mk.movie_id,t.id=mc.movie_id#mi_idx.info_type_id,=,99,mc.company_id,=,74463,mi.info_type_id,<,93#1123
+title t,movie_keyword mk,cast_info ci,movie_info_idx mi_idx,movie_info mi#t.id=mk.movie_id,t.id=ci.movie_id,t.id=mi_idx.movie_id,t.id=mi.movie_id#mi_idx.info_type_id,<,101#50663858324
+title t,movie_info mi,movie_keyword mk,movie_companies mc,movie_info_idx mi_idx#t.id=mi.movie_id,t.id=mk.movie_id,t.id=mc.movie_id,t.id=mi_idx.movie_id##15099690486
+title t,movie_info mi,movie_keyword mk,movie_info_idx mi_idx,movie_companies mc#t.id=mi.movie_id,t.id=mk.movie_id,t.id=mi_idx.movie_id,t.id=mc.movie_id#t.production_year,=,1943,mi.info_type_id,=,94#526179
+title t,movie_info_idx mi_idx,cast_info ci,movie_keyword mk,movie_companies mc#t.id=mi_idx.movie_id,t.id=ci.movie_id,t.id=mk.movie_id,t.id=mc.movie_id#t.kind_id,<,7,mc.company_type_id,=,2#1711440917
+title t,movie_keyword mk,movie_info mi,movie_companies mc,cast_info ci#t.id=mk.movie_id,t.id=mi.movie_id,t.id=mc.movie_id,t.id=ci.movie_id#t.production_year,>,2007,mi.info_type_id,>,44,mi.info_type_id,<,108,mc.company_id,<,14490,ci.role_id,=,1#8874313072
+title t,movie_keyword mk,movie_info_idx mi_idx,movie_info mi,cast_info ci#t.id=mk.movie_id,t.id=mi_idx.movie_id,t.id=mi.movie_id,t.id=ci.movie_id#ci.role_id,<,6#42880587148
+title t,cast_info ci,movie_companies mc,movie_keyword mk,movie_info mi#t.id=ci.movie_id,t.id=mc.movie_id,t.id=mk.movie_id,t.id=mi.movie_id#mk.keyword_id,>,22533,mk.keyword_id,<,54996,ci.role_id,<,5#42089846339
+title t,cast_info ci,movie_info mi,movie_info_idx mi_idx,movie_keyword mk#t.id=ci.movie_id,t.id=mi.movie_id,t.id=mi_idx.movie_id,t.id=mk.movie_id#t.kind_id,<,7#77939941431
+title t,movie_info mi,movie_keyword mk,movie_companies mc,cast_info ci#t.id=mi.movie_id,t.id=mk.movie_id,t.id=mc.movie_id,t.id=ci.movie_id#mk.keyword_id,>,661,t.production_year,>,2013#5284922
+title t,movie_companies mc,cast_info ci,movie_keyword mk,movie_info mi#t.id=mc.movie_id,t.id=ci.movie_id,t.id=mk.movie_id,t.id=mi.movie_id#mc.company_type_id,=,1,mk.keyword_id,=,158#21441376
+title t,movie_companies mc,cast_info ci,movie_keyword mk,movie_info mi#t.id=mc.movie_id,t.id=ci.movie_id,t.id=mk.movie_id,t.id=mi.movie_id#mi.info_type_id,>,31,mi.info_type_id,<,71,ci.role_id,<,10#15277367956
+title t,movie_info mi,movie_info_idx mi_idx,cast_info ci,movie_companies mc#t.id=mi.movie_id,t.id=mi_idx.movie_id,t.id=ci.movie_id,t.id=mc.movie_id#ci.person_id,>,11391,t.production_year,=,2000,mi.info_type_id,<,104#382152088
+title t,movie_info mi,movie_keyword mk,movie_companies mc,cast_info ci#t.id=mi.movie_id,t.id=mk.movie_id,t.id=mc.movie_id,t.id=ci.movie_id#mi.info_type_id,<,57,t.production_year,>,1978,t.kind_id,=,1#440594667436
+title t,movie_companies mc,cast_info ci,movie_info_idx mi_idx,movie_keyword mk#t.id=mc.movie_id,t.id=ci.movie_id,t.id=mi_idx.movie_id,t.id=mk.movie_id#t.production_year,>,2000,t.production_year,<,2008,mi_idx.info_type_id,<,101,mc.company_id,=,82#178160
+title t,movie_info mi,cast_info ci,movie_info_idx mi_idx,movie_keyword mk#t.id=mi.movie_id,t.id=ci.movie_id,t.id=mi_idx.movie_id,t.id=mk.movie_id#mk.keyword_id,>,218,t.production_year,=,1917#2063733
+title t,movie_info mi,movie_keyword mk,cast_info ci,movie_companies mc#t.id=mi.movie_id,t.id=mk.movie_id,t.id=ci.movie_id,t.id=mc.movie_id#t.kind_id,>,1,mi.info_type_id,<,47,t.production_year,>,1907,ci.person_id,>,2027502#3650516218
+title t,cast_info ci,movie_info mi,movie_keyword mk,movie_companies mc#t.id=ci.movie_id,t.id=mi.movie_id,t.id=mk.movie_id,t.id=mc.movie_id#t.production_year,>,1991,t.production_year,<,1999,mc.company_id,<,305,mk.keyword_id,=,335#6450548
+title t,movie_info mi,movie_keyword mk,movie_info_idx mi_idx,cast_info ci#t.id=mi.movie_id,t.id=mk.movie_id,t.id=mi_idx.movie_id,t.id=ci.movie_id#mi.info_type_id,>,5,t.production_year,<,1977#6448159279
+title t,movie_keyword mk,cast_info ci,movie_info mi,movie_info_idx mi_idx#t.id=mk.movie_id,t.id=ci.movie_id,t.id=mi.movie_id,t.id=mi_idx.movie_id#ci.role_id,<,3,ci.person_id,>,738550,t.kind_id,<,7#24537214256
+title t,movie_info mi,movie_info_idx mi_idx,movie_companies mc,movie_keyword mk#t.id=mi.movie_id,t.id=mi_idx.movie_id,t.id=mc.movie_id,t.id=mk.movie_id#mi.info_type_id,>,104,t.production_year,>,1951,t.production_year,<,1958,mc.company_id,>,375,mk.keyword_id,<,72#72405
+title t,movie_companies mc,cast_info ci,movie_keyword mk,movie_info mi#t.id=mc.movie_id,t.id=ci.movie_id,t.id=mk.movie_id,t.id=mi.movie_id##674076224290
+title t,cast_info ci,movie_keyword mk,movie_info_idx mi_idx,movie_companies mc#t.id=ci.movie_id,t.id=mk.movie_id,t.id=mi_idx.movie_id,t.id=mc.movie_id#mi_idx.info_type_id,=,101,mk.keyword_id,<,813#434140827
+title t,cast_info ci,movie_info_idx mi_idx,movie_companies mc,movie_info mi#t.id=ci.movie_id,t.id=mi_idx.movie_id,t.id=mc.movie_id,t.id=mi.movie_id#mi.info_type_id,=,76,mi_idx.info_type_id,=,101,ci.person_id,<,18887,t.production_year,<,1945,mc.company_id,>,158#3262
+title t,cast_info ci,movie_info_idx mi_idx,movie_keyword mk,movie_info mi#t.id=ci.movie_id,t.id=mi_idx.movie_id,t.id=mk.movie_id,t.id=mi.movie_id#mk.keyword_id,=,139#3965887
+title t,cast_info ci,movie_keyword mk,movie_companies mc,movie_info_idx mi_idx#t.id=ci.movie_id,t.id=mk.movie_id,t.id=mc.movie_id,t.id=mi_idx.movie_id#mc.company_type_id,=,1,t.production_year,<,1977#950002266
+title t,movie_info_idx mi_idx,movie_keyword mk,movie_companies mc,movie_info mi#t.id=mi_idx.movie_id,t.id=mk.movie_id,t.id=mc.movie_id,t.id=mi.movie_id#mc.company_id,<,18631#12788056910
+title t,cast_info ci,movie_companies mc,movie_info mi,movie_info_idx mi_idx#t.id=ci.movie_id,t.id=mc.movie_id,t.id=mi.movie_id,t.id=mi_idx.movie_id#ci.person_id,>,10868,t.production_year,>,2009#2447283013
+title t,movie_keyword mk,movie_info mi,cast_info ci,movie_info_idx mi_idx#t.id=mk.movie_id,t.id=mi.movie_id,t.id=ci.movie_id,t.id=mi_idx.movie_id#mi_idx.info_type_id,>,100,t.production_year,>,1905,t.production_year,<,1913,mk.keyword_id,=,86#96
+title t,movie_info mi,movie_companies mc,movie_info_idx mi_idx,cast_info ci#t.id=mi.movie_id,t.id=mc.movie_id,t.id=mi_idx.movie_id,t.id=ci.movie_id#ci.role_id,>,3#8456433134
+title t,movie_info_idx mi_idx,movie_companies mc,movie_info mi,cast_info ci#t.id=mi_idx.movie_id,t.id=mc.movie_id,t.id=mi.movie_id,t.id=ci.movie_id#mi.info_type_id,=,41#35304776
+title t,movie_companies mc,movie_info mi,cast_info ci,movie_keyword mk#t.id=mc.movie_id,t.id=mi.movie_id,t.id=ci.movie_id,t.id=mk.movie_id#ci.person_id,>,1572269,ci.person_id,<,2448561,t.production_year,=,1987#945700186
+title t,movie_info mi,movie_info_idx mi_idx,movie_keyword mk,cast_info ci#t.id=mi.movie_id,t.id=mi_idx.movie_id,t.id=mk.movie_id,t.id=ci.movie_id#mk.keyword_id,=,2560,t.production_year,>,2011#1167858
+title t,movie_keyword mk,movie_companies mc,cast_info ci,movie_info_idx mi_idx#t.id=mk.movie_id,t.id=mc.movie_id,t.id=ci.movie_id,t.id=mi_idx.movie_id#mc.company_id,=,89,ci.person_id,<,425873,mi_idx.info_type_id,>,100,ci.role_id,=,5#5
+title t,movie_companies mc,movie_keyword mk,cast_info ci,movie_info_idx mi_idx#t.id=mc.movie_id,t.id=mk.movie_id,t.id=ci.movie_id,t.id=mi_idx.movie_id#ci.role_id,>,7#3853404993
+title t,cast_info ci,movie_keyword mk,movie_companies mc,movie_info_idx mi_idx#t.id=ci.movie_id,t.id=mk.movie_id,t.id=mc.movie_id,t.id=mi_idx.movie_id#t.production_year,<,1902#51792
+title t,movie_info mi,movie_keyword mk,cast_info ci,movie_companies mc#t.id=mi.movie_id,t.id=mk.movie_id,t.id=ci.movie_id,t.id=mc.movie_id#mc.company_id,>,8424,ci.role_id,=,9#3161668780
+title t,cast_info ci,movie_keyword mk,movie_companies mc,movie_info mi#t.id=ci.movie_id,t.id=mk.movie_id,t.id=mc.movie_id,t.id=mi.movie_id#mc.company_type_id,=,1#579426461880
+title t,movie_info mi,movie_companies mc,cast_info ci,movie_info_idx mi_idx#t.id=mi.movie_id,t.id=mc.movie_id,t.id=ci.movie_id,t.id=mi_idx.movie_id#ci.person_id,>,16457,mi.info_type_id,>,40,mc.company_id,=,400,t.production_year,>,1964,t.production_year,<,1968#450
+title t,cast_info ci,movie_companies mc,movie_info_idx mi_idx,movie_info mi#t.id=ci.movie_id,t.id=mc.movie_id,t.id=mi_idx.movie_id,t.id=mi.movie_id#mi_idx.info_type_id,>,100,mi.info_type_id,=,65,ci.role_id,=,2#1807633
+title t,movie_companies mc,cast_info ci,movie_keyword mk,movie_info_idx mi_idx#t.id=mc.movie_id,t.id=ci.movie_id,t.id=mk.movie_id,t.id=mi_idx.movie_id#mi_idx.info_type_id,<,100#3074646534
+title t,cast_info ci,movie_keyword mk,movie_companies mc,movie_info_idx mi_idx#t.id=ci.movie_id,t.id=mk.movie_id,t.id=mc.movie_id,t.id=mi_idx.movie_id#mi_idx.info_type_id,<,100,mk.keyword_id,=,434#513806
+title t,movie_info mi,cast_info ci,movie_companies mc,movie_keyword mk#t.id=mi.movie_id,t.id=ci.movie_id,t.id=mc.movie_id,t.id=mk.movie_id#ci.role_id,<,10#365316078421
+title t,cast_info ci,movie_keyword mk,movie_info_idx mi_idx,movie_info mi#t.id=ci.movie_id,t.id=mk.movie_id,t.id=mi_idx.movie_id,t.id=mi.movie_id#ci.role_id,>,2,ci.role_id,<,8,mk.keyword_id,>,27629#1249611471
+title t,movie_info mi,movie_info_idx mi_idx,movie_companies mc,movie_keyword mk#t.id=mi.movie_id,t.id=mi_idx.movie_id,t.id=mc.movie_id,t.id=mk.movie_id#t.production_year,>,1928,t.production_year,<,1931#9374628
+title t,movie_companies mc,movie_info_idx mi_idx,cast_info ci,movie_info mi#t.id=mc.movie_id,t.id=mi_idx.movie_id,t.id=ci.movie_id,t.id=mi.movie_id#t.kind_id,>,1,ci.person_id,>,1165310,ci.person_id,<,1400124,mi_idx.info_type_id,<,112#70933653
