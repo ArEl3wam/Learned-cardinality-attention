@@ -7,12 +7,13 @@ from lca.config import RESULTS
 
 WORKLOADS = ("validation", "synthetic", "scale", "job-light")
 METRICS = ("median", "p90", "p95", "p99", "max", "mean")
+TRAIN_MAX = 460_456_073   # largest training cardinality; the sigmoid head cannot predict above it
 
 
 def load_results():
     runs = {}
     for d in sorted(p for p in RESULTS.iterdir() if p.is_dir()):
-        if d.name.startswith(("_", "trial-")):
+        if d.name.startswith(("_", "trial-", "e2e-")):   # e2e-*: end-to-end checkpoints, not experiments
             continue
         rs = [json.loads(p.read_text()) for p in sorted(d.glob("seed*.json"))]
         if rs:
@@ -88,6 +89,27 @@ def main():
             [[name, *(fmt([r["workloads"][w]["by_joins"][k]["p95"] for r in rs]) for k in keys)]
              for name, rs in runs.items()],
         )
+
+    rows = []
+    for name, rs in runs.items():
+        cells = []
+        for w in ("scale", "job-light"):
+            for above in (False, True):
+                vals = []
+                for r in rs:
+                    q = np.array(r["workloads"][w]["qerror"])
+                    sel = np.array(r["workloads"][w]["true"]) > TRAIN_MAX
+                    vals.append(np.percentile(q[sel if above else ~sel], 95))
+                cells.append(fmt(vals))
+        rows.append([name, *cells])
+    counts = {w: int((np.array(next(iter(runs.values()))[0]["workloads"][w]["true"]) > TRAIN_MAX).sum()) for w in ("scale", "job-light")}
+    md += [
+        "", "## 95th percentile inside and above the training range", "",
+        f"Queries with true cardinality above the training maximum ({TRAIN_MAX:,}): "
+        f"scale {counts['scale']}, job-light {counts['job-light']}. A sigmoid head cannot predict above it.", "",
+    ] + _table(
+        ["experiment", "scale in range", "scale above", "job-light in range", "job-light above"], rows,
+    )
 
     pairs = [(n, n.replace("attn", "mscn", 1)) for n in runs if n.startswith("attn") and n.replace("attn", "mscn", 1) in runs]
     pairs += [(a, b) for a, b in (("attn-stable", "mscn-matched"), ("attn-stable", "mscn")) if a in runs and b in runs]

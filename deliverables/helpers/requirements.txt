@@ -1,0 +1,6 @@
+# Tooling for the deliverables (separate from the project's own pyproject.toml)
+python-pptx
+pillow
+xhtml2pdf
+pypdf
+pymupdf   # only for preview/inspection

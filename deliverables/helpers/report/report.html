@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Attention-Based Set Pooling for Learned Cardinality Estimation</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm 22mm 20mm;
+          @bottom-center { content: counter(page); font: 9pt Arial; color: #5B616D; }
+          @top-right { content: "Team 14 · Draft"; font: 8pt 'Courier New', monospace; color: #5B616D; } }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #14161B; }
+  h1 { font-size: 24pt; margin: 0 0 4pt 0; line-height: 1.15; }
+  h2 { font-size: 15pt; margin: 20pt 0 6pt 0; padding-bottom: 3pt; border-bottom: 1.5pt solid #1F4BB8; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt 0; color: #1F4BB8; page-break-after: avoid; }
+  p { margin: 5pt 0; text-align: justify; }
+  .kicker { font: bold 9pt 'Courier New', monospace; color: #C2410C; letter-spacing: .5pt; }
+  .authors { margin: 8pt 0 0 0; color: #2A2E37; }
+  .abstract { background: #E9EFF8; border-left: 3pt solid #1F4BB8; padding: 8pt 12pt; margin: 14pt 0; }
+  .abstract p { margin: 3pt 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 8.8pt; page-break-inside: avoid; }
+  th { background: #14161B; color: #FFFFFD; text-align: left; padding: 4pt 6pt; font-weight: 600; }
+  td { padding: 3.5pt 6pt; border-bottom: .5pt solid #C9CDD5; vertical-align: top; }
+  tr.hl td { background: #E9EFF8; font-weight: 600; }
+  tr.ref td { color: #5B616D; font-style: italic; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  figure { margin: 10pt 0; page-break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8.8pt; color: #5B616D; margin-top: 3pt; text-align: left; }
+  code { font-family: 'Consolas', 'Courier New', monospace; font-size: 9.2pt; background: #F1F1EC; padding: 0 2pt; }
+  pre { font-family: 'Consolas', 'Courier New', monospace; font-size: 8.8pt; background: #F1F1EC; padding: 8pt; border-left: 3pt solid #C9CDD5; white-space: pre-wrap; page-break-inside: avoid; }
+  .note { background: #FFF4E5; border-left: 3pt solid #C2410C; padding: 6pt 10pt; margin: 8pt 0; font-size: 9.8pt; page-break-inside: avoid; }
+  .pending { background: #FFF4E5; border: 1pt dashed #C2410C; padding: 8pt 12pt; margin: 10pt 0; page-break-inside: avoid; }
+  .cols { display: flex; gap: 12pt; } .cols > div { flex: 1; }
+  ul, ol { margin: 4pt 0 4pt 16pt; padding: 0; } li { margin: 2pt 0; }
+  .toc a { color: inherit; text-decoration: none; }
+  .small { font-size: 9pt; color: #5B616D; }
+  .pb { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<!-- ===================== TITLE ===================== -->
+<div class="kicker">PROJECT REPORT · DRAFT</div>
+<h1>Attention-Based Set Pooling for Learned Cardinality Estimation</h1>
+<p class="authors"><b>Ahmed Reda Elawam · Omar Adel Saber</b>, Team #14<br>
+Presented to Professor Dr. Ahmed Hamdy</p>
+
+<div class="abstract">
+<p><b>Abstract.</b> Query optimizers choose join orders and operators from estimated row counts (cardinalities), and classic estimators that assume independence between columns and tables make large errors on correlated data. MSCN (Kipf et al., 2019) learns the estimate from examples: it encodes a query as three sets (tables, joins, predicates), embeds each element with a small MLP, reduces each set by <i>mean pooling</i>, and regresses the log-cardinality. Mean pooling never lets elements interact. We add a one-layer Pre-LN Transformer encoder that lets every table, join and predicate token of a query attend to every other token (with a learned type embedding) before pooling, and we also test a learned attention-pooling variant (PMA). We compare against MSCN under matched capacity and an identical training recipe, over 25 experiments with three seeds each (75 runs), on three workloads: in-distribution <code>synthetic</code>, the join-count generalization set <code>scale</code> (0-4 joins; training has only 0-2), and the hand-written <code>JOB-light</code>.</p>
+<p><b>Findings.</b> Against the capacity-matched MSCN, attention lowers the 95th-percentile q-error on 3-join and 4-join <code>scale</code> queries by 18% and 28%, improves in-distribution accuracy, and helps most when training data or sample bitmaps are scarce (4-join p95 437 vs 1,297 with 25k queries). It does <b>not</b> help on JOB-light, where it is clearly worse (p95 349 vs 100); every one of its worst JOB-light errors is a severe under-prediction on a 4-join query. Both models are limited by a shared failure: with 0-2-join training data, neither extrapolates the join fan-out of 3-4-join queries. MC-dropout uncertainty is informative in-distribution but not on JOB-light. In an end-to-end test inside PostgreSQL (70 JOB-light queries), injecting learned estimates cuts the total runtime of the 4-join queries by about 23%, and attention causes fewer harmful plan changes than MSCN, but attention is not measurably faster than MSCN (Section 9).</p>
+</div>
+
+<!-- ===================== 1 ===================== -->
+<h2>1. Introduction</h2>
+<p>A cost-based optimizer enumerates join orders and physical operators, and ranks them using the estimated number of rows (the <i>cardinality</i>) that every intermediate result will have. A wrong estimate can turn a one-second plan into a one-hour plan. Classic estimators such as PostgreSQL's multiply per-column selectivities as if columns and joins were independent. On real data this fails, and the error grows quickly with the number of joins (Leis et al., 2015).</p>
+<p>Learned estimators replace the independence assumption with a model trained on queries whose true cardinalities are known. We start from MSCN, the standard baseline. Our question, taken from the proposal, is whether letting the elements of a query interact through attention, instead of treating each one in isolation, <b>reduces the tail q-error</b>, and whether the gain is largest on queries with <b>more joins than were seen in training</b>.</p>
+<p><b>Error metric.</b> We use the q-error, <code>max(pred/true, true/pred)</code>. It is symmetric (over- and under-estimating by 10x are equal), and 1.0 is perfect. We report the median and the 95th/99th percentiles because plan disasters are caused by the tail, not the average.</p>
+
+<h3>Research questions</h3>
+<ol>
+  <li><b>RQ1.</b> Does attention reduce the tail q-error compared with mean pooling?</li>
+  <li><b>RQ2.</b> Are the gains largest on 3-4-join queries never seen in training?</li>
+  <li><b>RQ3 (stretch).</b> Can MC-dropout uncertainty flag the queries the model gets most wrong?</li>
+</ol>
+
+<!-- ===================== 2 ===================== -->
+<h2>2. Background: MSCN</h2>
+<p>MSCN splits a query into three sets and processes each independently:</p>
+<ul>
+  <li><b>Tables:</b> each table is a one-hot vector concatenated with a 1,000-bit <i>sample bitmap</i>: the bits mark which of 1,000 materialized sample rows of that table satisfy the query's predicates on it. This gives the model an empirical selectivity signal for free.</li>
+  <li><b>Joins:</b> a one-hot of the join condition (e.g. <code>t.id = mc.movie_id</code>).</li>
+  <li><b>Predicates:</b> column one-hot, operator one-hot, and the value min-max normalized per column.</li>
+</ul>
+<p>Each element goes through a per-set two-layer MLP, each set is reduced by <b>masked mean pooling</b>, the three pooled vectors are concatenated, and an output MLP with a sigmoid predicts the min-max-normalized log-cardinality. The loss is the mean q-error. With <code>hid = 256</code> this model has 657,665 parameters.</p>
+<p><b>The weakness we target.</b> The elements are embedded in isolation, and averaging then gives each of them the same weight. A predicate such as <code>mc.company_id = 22956</code> is embedded without any knowledge of the join that connects <code>mc</code> to <code>title</code>, or of the other predicates. A second consequence concerns join counts: the average of four similar join vectors looks like the average of two, so nothing in the pooled representation grows with the number of joins.</p>
+
+<!-- ===================== 3 ===================== -->
+<h2>3. Method</h2>
+<h3>3.1 Main model: cross-set self-attention before pooling (<code>attn</code>)</h3>
+<p>We keep MSCN's encoders and output head, and insert a Transformer encoder between the per-element MLPs and the pooling:</p>
+<ol>
+  <li>Embed every table, predicate and join element with its set's MLP, as in MSCN.</li>
+  <li>Add a <b>learned type embedding</b> (table / predicate / join) so the model knows what kind of token each one is.</li>
+  <li>Concatenate all tokens of the query into <b>one sequence</b> and run one <b>Pre-LN Transformer encoder layer</b> (4 heads, feed-forward width 2xhid, dropout 0.1). Padding tokens are masked. Every token can now attend to every other token, so a predicate can condition on the joins and tables of its own query.</li>
+  <li>Split the sequence back into the three sets and use the same <b>masked mean pooling</b> and output head as MSCN.</li>
+</ol>
+<p>This model has 1,185,537 parameters. The proposal speaks of "replacing mean pooling"; the main model in fact lets the elements interact <i>before</i> the unchanged mean pooling, and we test genuine learned pooling separately (3.2).</p>
+
+<h3>3.2 Variants we tested</h3>
+<table>
+<tr><th>Variant</th><th>What changes</th><th class="n">Params</th><th>Question it answers</th></tr>
+<tr><td><code>attn-stable</code></td><td>Main model above, 1 layer, mean pooling</td><td class="n">1.19M</td><td>Does token-level interaction help?</td></tr>
+<tr><td><code>attn-pool</code></td><td>Mean pooling replaced by learned seed-query attention pooling (PMA, Set Transformer) per set</td><td class="n">1.98M</td><td>Is learned pooling better than a fixed mean?</td></tr>
+<tr><td><code>attn-predonly</code></td><td>Self-attention only among predicates</td><td class="n">1.19M</td><td>Is it the <i>cross-set</i> interaction that matters?</td></tr>
+<tr><td><code>attn-L2</code>, <code>attn-L4</code></td><td>2 and 4 encoder layers</td><td class="n">1.71M / 2.77M</td><td>How deep should it be?</td></tr>
+<tr><td><code>attn-unbounded</code></td><td>No sigmoid, log-space MSE loss</td><td class="n">1.19M</td><td>Does the output ceiling limit extrapolation?</td></tr>
+<tr><td><code>attn-tail</code></td><td>Loss = mean of the worst 10% log-q-errors (CVaR)</td><td class="n">1.19M</td><td>Does optimizing the tail directly help?</td></tr>
+</table>
+<p>The baselines are <code>mscn-stable</code> (658k parameters) and the capacity-matched <code>mscn-matched</code> (1.19M), trained with the same recipe. The loss, output-ceiling, data-size and bitmap ablations were run on both models.</p>
+
+<!-- ===================== 4 ===================== -->
+<h2>4. Experimental Setup</h2>
+<h3>4.1 Data and workloads</h3>
+<p>All data is IMDb (the Join Order Benchmark database) over six tables: <code>title</code>, <code>cast_info</code>, <code>movie_info</code>, <code>movie_info_idx</code>, <code>movie_companies</code>, <code>movie_keyword</code>. We use the training set and workloads released by Kipf et al.</p>
+<table>
+<tr><th>Set</th><th class="n">Queries</th><th>Joins</th><th>Role</th></tr>
+<tr><td>Training</td><td class="n">100,000 (90k train, fixed last 10k validation)</td><td>0-2</td><td>Training and model selection</td></tr>
+<tr><td><code>synthetic</code></td><td class="n">5,000</td><td>0-2</td><td>In-distribution test</td></tr>
+<tr><td><code>scale</code></td><td class="n">500 (115 / 115 / 107 / 88 / 75)</td><td>0-4</td><td>Join-count generalization: 3 and 4 joins are never seen in training</td></tr>
+<tr><td><code>JOB-light</code></td><td class="n">70 (3 / 32 / 23 / 12)</td><td>1-4</td><td>Realistic hand-written queries</td></tr>
+</table>
+<p class="small">Counts in parentheses are queries with 0 / 1 / 2 / 3 / 4 joins (for <code>JOB-light</code>, 1-4 joins).</p>
+
+<h3>4.2 Training recipe ("stable")</h3>
+<p>Adam, learning rate 1e-3, batch 1,024, 100 epochs. Our <i>stable</i> recipe adds: gradient clipping at 1.0, a 5-epoch linear warm-up followed by cosine decay to 1% of the base rate, shuffled batches, dropout 0.1, and restoration of the checkpoint with the best validation geometric-mean q-error. We apply the <b>same recipe to both</b> models (<code>mscn-stable</code>, <code>attn-stable</code>), so differences are not caused by tuning one side.</p>
+
+<h3>4.3 Experiment grid</h3>
+<p>Twenty-five named experiments, each run with seeds 1, 2 and 3 (75 runs), defined in <code>experiments/experiments.toml</code> and grouped into phases: <b>1 Core</b> (baselines and main model), <b>2 Budget</b> (200 epochs), <b>3 Design</b> (depth, scope, pooling), <b>4 Ablation</b> (no bitmaps; 25k and 50k training queries), <b>S1 Loss</b> (q-error vs log-MSE vs tail loss, with or without the sigmoid ceiling) and <b>S2 Uncertainty</b> (MC-dropout). All numbers are mean ± standard deviation over the three seeds.</p>
+
+<!-- ===================== 5 ===================== -->
+<h2>5. Design Decisions: What We Chose and Why</h2>
+<table>
+<tr><th style="width:21%">Decision</th><th style="width:22%">Chosen over</th><th>Why (and the evidence)</th></tr>
+<tr><td>Interaction across <b>all three sets</b></td><td>Attention among predicates only</td><td>With predicates-only attention (<code>attn-predonly</code>) the 4-join <code>scale</code> p95 is 1,174 against 760 for cross-set attention. The gain on unseen join counts comes from tables, joins and predicates interacting.</td></tr>
+<tr><td>One Transformer layer, then <b>mean pooling</b></td><td>Learned attention pooling (PMA)</td><td><code>attn-pool</code> costs 67% more parameters (1.98M) and is slightly worse on <code>synthetic</code> (p95 7.80 vs 7.02) and on 4-join <code>scale</code> (832 vs 760). It does give a lower <code>JOB-light</code> p95 (223 vs 349). We keep the simpler model as the main one and report PMA as a variant.</td></tr>
+<tr><td><b>1 layer</b></td><td>2 or 4 layers</td><td>Two layers are on par (4-join p95 831); four layers overfit the 0-2-join data (4-join p95 1,063 ± 202).</td></tr>
+<tr><td><b>Capacity-matched</b> baseline</td><td>Only the 658k-parameter MSCN</td><td>Attention adds parameters, so a gain over a smaller MSCN could be just capacity. <code>mscn-matched</code> (<code>hid = 368</code>, 1.19M parameters) removes that explanation.</td></tr>
+<tr><td><b>Stable</b> training for both models</td><td>The paper's plain loop</td><td>The Transformer is unstable under the original loop: <code>attn</code> has <code>synthetic</code> p95 10.35 and <code>JOB-light</code> p95 649; the stable recipe gives 7.02 and 349. MSCN gets the same recipe for a fair comparison.</td></tr>
+<tr><td><b>100</b> epochs</td><td>200 epochs</td><td>200 epochs improve in-distribution accuracy (<code>synthetic</code> p95 6.82) but hurt out-of-distribution accuracy for attention (4-join 760 to 814, <code>JOB-light</code> 349 to 471): it overfits 0-2-join patterns.</td></tr>
+<tr><td>Mean q-error loss and <b>sigmoid</b> output (the paper's)</td><td>Tail loss, log-MSE, no sigmoid</td><td>We keep the paper's choices for the main comparison so that differences are due to the architecture, and report loss/output ablations separately (Section 6.4).</td></tr>
+<tr><td><b>3 seeds</b>, mean ± std</td><td>A single run</td><td>Several differences are small, and one seed would not separate them from noise.</td></tr>
+</table>
+
+<!-- ===================== 6 ===================== -->
+<h2>6. Results</h2>
+<h3>6.1 Main comparison</h3>
+<p>Table 1 gives the q-error percentiles of the core models. <i>Published</i> rows are from Kipf et al. and are shown for context; our MSCN rows are our own reproductions.</p>
+<table>
+<tr><th>Model</th><th class="n">Params</th><th class="n">synthetic<br>median / p95</th><th class="n">scale<br>p95 (all)</th><th class="n">scale<br>3-join p95</th><th class="n">scale<br>4-join p95</th><th class="n">JOB-light<br>median / p95</th></tr>
+<tr class="ref"><td>PostgreSQL (published)</td><td class="n">n/a</td><td class="n">1.69 / 23.9</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">4,077</td><td class="n">7.93 / 1,104</td></tr>
+<tr class="ref"><td>MSCN (published)</td><td class="n">~658k</td><td class="n">1.18 / 6.84</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">2,397</td><td class="n">3.82 / 362</td></tr>
+<tr><td><code>mscn</code> (paper recipe)</td><td class="n">658k</td><td class="n">1.23 / 8.05</td><td class="n">110</td><td class="n">41.7</td><td class="n">735</td><td class="n">2.70 / 63.8</td></tr>
+<tr><td><code>mscn-stable</code></td><td class="n">658k</td><td class="n">1.15 / 7.60</td><td class="n">196</td><td class="n">58.0</td><td class="n">1,144</td><td class="n">2.99 / 122</td></tr>
+<tr><td><code>mscn-matched</code></td><td class="n">1.19M</td><td class="n">1.14 / 7.45</td><td class="n">192</td><td class="n">46.7</td><td class="n">1,056</td><td class="n">3.12 / 100</td></tr>
+<tr><td><code>attn</code> (paper recipe)</td><td class="n">1.19M</td><td class="n">1.41 / 10.4</td><td class="n">185</td><td class="n">70.2</td><td class="n">1,079</td><td class="n">9.21 / 649</td></tr>
+<tr class="hl"><td><code>attn-stable</code> (main)</td><td class="n">1.19M</td><td class="n">1.09 / 7.02</td><td class="n">193</td><td class="n">38.5</td><td class="n">760</td><td class="n">5.14 / 349</td></tr>
+<tr><td><code>attn-pool</code></td><td class="n">1.98M</td><td class="n">1.20 / 7.80</td><td class="n">189</td><td class="n">39.2</td><td class="n">832</td><td class="n">3.44 / 223</td></tr>
+<tr><td><code>attn-predonly</code></td><td class="n">1.19M</td><td class="n">1.17 / 7.24</td><td class="n">155</td><td class="n">39.4</td><td class="n">1,174</td><td class="n">2.91 / 131</td></tr>
+</table>
+<p class="small">Table 1. q-error (mean over 3 seeds; standard deviations are in <code>docs/ANALYSIS.md</code>). Lower is better. The "paper recipe" rows use the original training loop without the stable recipe.</p>
+
+<p><b>What this shows.</b></p>
+<ul>
+  <li><b>In-distribution (RQ1).</b> Against the capacity-matched MSCN, attention lowers the <code>synthetic</code> median from 1.14 to 1.09 and the p95 from 7.45 to 7.02. The gain is real but modest: the main model's p95 of 7.02 is still above the published MSCN value of 6.84, which several attention variants do beat (<code>attn-tail</code> 6.39 ± 0.27, <code>attn-unbounded</code> 6.45, <code>attn-logmse</code> 6.76, <code>attn-stable-e200</code> 6.82).</li>
+  <li><b>Unseen join counts (RQ2).</b> On <code>scale</code>, 3-join p95 falls from 46.7 to 38.5 (-18%) and 4-join p95 from 1,056 to 760 (-28%) versus <code>mscn-matched</code>. Against the smaller <code>mscn-stable</code> the 4-join reduction is 34%. <b>The all-query <code>scale</code> p95 is unchanged (193 vs 192)</b>, so the improvement is concentrated in the 3-4-join subset.</li>
+  <li><b>JOB-light.</b> Attention is clearly worse than MSCN here (median 5.14 vs 3.12; p95 349 vs 100). We analyse why in Section 7.</li>
+  <li><b>Stable training matters.</b> Without the stable recipe the Transformer is worse than MSCN on every column of Table 1.</li>
+  <li><b>Cost.</b> The main model needs 9.9 minutes of training versus 5.4-6.2 for MSCN.</li>
+</ul>
+
+<figure><img src="../../figures/fig1_scale_by_joins.png" alt="Scale p95 by join count">
+<figcaption>Figure 1. <code>scale</code> 95th-percentile q-error by number of joins. Differences between models appear at 3 and 4 joins.</figcaption></figure>
+
+<h3>6.2 Training dynamics</h3>
+<figure><img src="../../figures/fig2_learning_curves.png" alt="Learning curves">
+<figcaption>Figure 2. Training loss and validation geometric-mean q-error. <code>attn-pool</code> reaches its best validation score early (epoch 48 ± 8) and then overfits, which is why best-validation restoration is part of the recipe.</figcaption></figure>
+
+<h3>6.3 Scarce data and missing bitmaps (the strongest attention results)</h3>
+<table>
+<tr><th>Setting</th><th>Model</th><th class="n">synthetic p95</th><th class="n">scale 4-join p95</th><th class="n">JOB-light p95</th></tr>
+<tr><td rowspan="2">25k training queries</td><td><code>mscn-q25k</code></td><td class="n">11.0</td><td class="n">1,297</td><td class="n">187</td></tr>
+<tr class="hl"><td><code>attn-q25k</code></td><td class="n">9.41</td><td class="n">437</td><td class="n">238</td></tr>
+<tr><td rowspan="2">50k training queries</td><td><code>mscn-q50k</code></td><td class="n">8.87</td><td class="n">1,100</td><td class="n">105</td></tr>
+<tr class="hl"><td><code>attn-q50k</code></td><td class="n">7.97</td><td class="n">578</td><td class="n">258</td></tr>
+<tr><td rowspan="2">No sample bitmaps</td><td><code>mscn-nobitmaps</code></td><td class="n">12.8</td><td class="n">692</td><td class="n">99.0</td></tr>
+<tr class="hl"><td><code>attn-nobitmaps</code></td><td class="n">9.65</td><td class="n">376</td><td class="n">395</td></tr>
+</table>
+<p class="small">Table 2. Mean over 3 seeds. Full tables with standard deviations are in <code>docs/ANALYSIS.md</code>.</p>
+<p>With 25k queries attention cuts the 4-join p95 by 3.0x; without bitmaps it cuts the <code>synthetic</code> p95 by 25% and the 4-join p95 by 46%. A plausible reading is that cross-set attention partly compensates for the missing per-table selectivity summary, because the table token can learn it from the predicates that apply to it. We did not run an experiment that isolates this mechanism, so we state it as an interpretation. <b>The pattern on JOB-light is reversed in all three rows</b>, which Section 7 explains.</p>
+<figure><img src="../../figures/fig3_ablations.png" alt="Ablations">
+<figcaption>Figure 3. Architecture and data/bitmap ablations.</figcaption></figure>
+
+<h3>6.4 Loss function and the sigmoid ceiling</h3>
+<p>Training queries have at most 460,456,073 result rows, and a sigmoid output can never predict above the training maximum. On <code>scale</code>, 47 of 500 queries (9.4%, all with 3-4 joins) exceed it, by up to 1,008x. On the 453 queries inside the training range, the core models (mscn, mscn-stable, mscn-matched, attn-stable) have p95 between 15 and 19 (across all 25 experiments, 15 to 31); <b>the whole <code>scale</code> tail comes from the 47 queries above the ceiling</b>, which every model under-predicts (mean predicted log-cardinality 16.8-17.4 against a true 22.3).</p>
+<p>Removing the sigmoid (<code>unbounded</code>, which also uses the log-MSE loss) interacts differently with the two models. Compared with their log-MSE counterparts (<code>logmse</code>), it <b>helps</b> attention (p95 on the 47 above-ceiling queries 911 to 801, overall <code>scale</code> p95 175 to 154, <code>JOB-light</code> p95 381 to 263) and <b>hurts</b> MSCN (1,259 to 1,687, overall <code>scale</code> p95 167 to 250). As a result <code>attn-unbounded</code> has half the 4-join <code>scale</code> p95 of <code>mscn-unbounded</code> (670 vs 1,312). Even without the sigmoid neither model predicts above the training maximum, so the limit is also learned from the data, not only structural. The tail loss gives the best <code>synthetic</code> p95 of any model (<code>attn-tail</code> 6.39 ± 0.27) and improves <code>mscn-tail</code> on all workloads.</p>
+<figure><img src="../../figures/fig4_loss_ceiling_mc.png" alt="Loss, ceiling, MC dropout">
+<figcaption>Figure 4. Loss functions, the sigmoid ceiling, and MC-dropout results.</figcaption></figure>
+
+<!-- ===================== 7 ===================== -->
+<h2>7. Error Analysis: Where Attention Fails</h2>
+<p>All seven worst <code>JOB-light</code> queries for <code>attn-stable</code> are <b>4-join queries, and each is a severe under-prediction</b>. The five worst share one template: five tables (<code>t, mi, mc, ci, mk</code>), four many-to-many joins, and three to five selective predicates.</p>
+<table>
+<tr><th>Query</th><th class="n">True rows</th><th class="n">Prediction (attn-stable)</th><th class="n">attn-stable q-error</th><th class="n">mscn-matched q-error</th></tr>
+<tr><td>q#58</td><td class="n">191,935</td><td class="n">46</td><td class="n">4,839</td><td class="n">462</td></tr>
+<tr><td>q#67</td><td class="n">1,067,496</td><td class="n">1,940</td><td class="n">693</td><td class="n">157</td></tr>
+<tr><td>q#59</td><td class="n">9,537,310,863</td><td class="n">16,491,956</td><td class="n">588</td><td class="n">545</td></tr>
+<tr><td>q#68</td><td class="n">268,172</td><td class="n">753</td><td class="n">429</td><td class="n">71</td></tr>
+<tr><td>q#57</td><td class="n">1,352,809,555</td><td class="n">3,756,694</td><td class="n">375</td><td class="n">125</td></tr>
+</table>
+<p>q-errors are means over the three seeds. The prediction column is the geometric mean over seeds; for q#58 the three seeds predict 25, 39 and 100, with q-errors 7,677, 4,921 and 1,919.</p>
+<p>Two pieces of evidence point to the cause. First, the attention maps (Figure 5b): on q#58 the model concentrates 75-85% of the predicate attention on the single most selective equality predicate (<code>mc.company_id = 22956</code>) and 65-80% of the table attention on its table, and the fan-out signal of the other three joined tables is largely ignored. Second, the training data: with 0-2 joins, a query with four or more selective predicates always has a very small result (10-1,000 rows). Attention learns that joint selectivity sharply, which is exactly what makes it better in-distribution, and then applies it to a 4-join query whose fan-out multiplies the result. Mean pooling gives no representation that scales with the number of joins in either model.</p>
+<div class="note"><b>Caveat.</b> This explanation is consistent with the attention maps and with the interventions that reduce the JOB-light tail (predicate-only attention: 131; learned pooling: 223; no sigmoid: 263; all against 349), but we did not run a controlled experiment that isolates it. Note also that JOB-light has only 70 queries, 12 of them with 4 joins.</div>
+<figure><img src="../../figures/fig5_attention_heatmaps.png" alt="Attention heatmaps">
+<figcaption>Figure 5. (a) A <code>scale</code> 4-join success case, where attention routes through the <code>title</code> hub (q-error 1.8 vs 47.0 for MSCN). (b) The JOB-light q#58 failure. (c) Mean attention mass between token types.</figcaption></figure>
+<p><b>Cross-set attention is real.</b> Averaged over <code>scale</code> 3-4-join queries (<code>attn-stable</code>, seed 1), join tokens receive 55% of the attention mass from tables and 41% from predicates, so the model does use information across sets rather than processing the sets in isolation.</p>
+<figure><img src="../../figures/fig6_error_analysis.png" alt="Error analysis">
+<figcaption>Figure 6. Error analysis: sigmoid ceiling on <code>scale</code> and the JOB-light 4-join failures.</figcaption></figure>
+
+<!-- ===================== 8 ===================== -->
+<h2>8. Uncertainty (MC-Dropout)</h2>
+<p>We ran 30 stochastic forward passes with dropout 0.1 and measured the Spearman correlation between the standard deviation of the log-prediction and the log q-error. Higher is better: a positive value means the model is less sure about the queries it gets wrong.</p>
+<table>
+<tr><th>Workload</th><th class="n">mscn-mc</th><th class="n">attn-mc</th></tr>
+<tr><td>synthetic</td><td class="n">+0.21 ± 0.04</td><td class="n">+0.33 ± 0.02</td></tr>
+<tr><td>scale</td><td class="n">-0.21 ± 0.02</td><td class="n">+0.21 ± 0.01</td></tr>
+<tr><td>JOB-light</td><td class="n">-0.06 ± 0.08</td><td class="n">+0.02 ± 0.15</td></tr>
+</table>
+<ul>
+  <li><b>In-distribution</b> both models give a usable signal. Abstaining on the 20% most uncertain <code>synthetic</code> queries lowers the <code>attn-mc</code> p95 from 7.01 to 3.87.</li>
+  <li><b>Out-of-distribution (<code>scale</code>)</b> MSCN's uncertainty is <i>inversely</i> related to its error (overconfident where it is wrong), while attention's remains positive.</li>
+  <li><b>On JOB-light neither model has a usable signal</b> (correlations near zero with standard deviations as large as the means). The apparent p95 improvement from abstention there (341 to 130 for <code>attn-mc</code>) comes with seed-to-seed deviations of ±145 and ±75, so we do not rely on it.</li>
+</ul>
+
+<!-- ===================== 9 ===================== -->
+<h2>9. End-to-End Test in PostgreSQL</h2>
+<p>Q-error is a proxy. The question a database user cares about is whether better estimates produce faster plans. We test this by replacing PostgreSQL's cardinality estimates with ours and comparing workload runtimes.</p>
+<h3>9.1 Setup</h3>
+<ul>
+  <li><b>Database.</b> PostgreSQL 16 with the <code>pg_hint_plan</code> extension in a container. IMDb is restored from the Join Order Benchmark PostgreSQL dump (21 tables, 8.5 GB). As a check, <code>COUNT(*)</code> on all 70 JOB-light queries matches our label file exactly (0 mismatches), so the snapshot is the one the models were trained on.</li>
+  <li><b>Workload.</b> The 70 JOB-light queries (1-4 joins). Full JOB is out of scope because it joins up to 17 tables and our featurization covers six.</li>
+  <li><b>How the estimator is replaced.</b> An optimizer needs the cardinality of <i>every connected sub-join</i>, not only the final result. For each query we enumerate all connected table subsets (694 sub-plans in total), compute each model's estimate, and pass them to PostgreSQL as <code>Rows(&lt;tables&gt; #&lt;n&gt;)</code> hints. Sample bitmaps are reused from the workload file, since a table's bitmap depends only on its own predicates.</li>
+  <li><b>Systems compared.</b> PostgreSQL native; <code>mscn-stable</code>; <code>attn-stable</code>; <code>mscn-nobitmaps</code>; <code>attn-nobitmaps</code>; and the true cardinalities (oracle, the best any estimator could do through this interface). Each query is run three times (we report the median), systems are interleaved per query, JIT is off, and there is a 120-second timeout.</li>
+</ul>
+<h3>9.2 Results</h3>
+<p>All 70 queries ran for all six systems. <b>Query q59</b> (9.5 billion result rows) exceeded the 120-second limit under every system, including the oracle, so it says nothing about the estimators and is excluded from the totals below (69 queries). Intervals are 95% bootstrap intervals over queries.</p>
+<table>
+<tr><th>System</th><th class="n">Total (s)</th><th class="n">vs native</th><th class="n">95% interval</th><th class="n">Faster</th><th class="n">Slower</th><th class="n">Plans changed</th></tr>
+<tr><td>PostgreSQL native</td><td class="n">495</td><td class="n">1.000</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr>
+<tr class="ref"><td>Oracle (true cardinalities)</td><td class="n">456</td><td class="n">0.921</td><td class="n">0.857 - 1.000</td><td class="n">13</td><td class="n">1</td><td class="n">24</td></tr>
+<tr><td><code>mscn-stable</code></td><td class="n">478</td><td class="n">0.966</td><td class="n">0.856 - 1.124</td><td class="n">14</td><td class="n">9</td><td class="n">36</td></tr>
+<tr class="hl"><td><code>attn-stable</code></td><td class="n">447</td><td class="n">0.903</td><td class="n">0.837 - 0.985</td><td class="n">12</td><td class="n">4</td><td class="n">29</td></tr>
+<tr><td><code>mscn-nobitmaps</code></td><td class="n">448</td><td class="n">0.905</td><td class="n">0.834 - 0.988</td><td class="n">14</td><td class="n">5</td><td class="n">33</td></tr>
+<tr class="hl"><td><code>attn-nobitmaps</code></td><td class="n">450</td><td class="n">0.909</td><td class="n">0.831 - 1.006</td><td class="n">14</td><td class="n">3</td><td class="n">26</td></tr>
+</table>
+<p class="small">Table 3. Total runtime over 69 queries, relative to PostgreSQL native. "Faster"/"slower": more than 25% and more than 0.1 s different from native. "Plans changed": different join order or operators.</p>
+<table>
+<tr><th>Joins</th><th class="n">Queries</th><th class="n">Native (s)</th><th class="n">Oracle</th><th class="n">mscn<br>stable</th><th class="n">attn<br>stable</th><th class="n">mscn<br>nobitmaps</th><th class="n">attn<br>nobitmaps</th></tr>
+<tr><td>1</td><td class="n">3</td><td class="n">15</td><td class="n">1.02</td><td class="n">1.02</td><td class="n">1.03</td><td class="n">0.98</td><td class="n">1.05</td></tr>
+<tr><td>2</td><td class="n">32</td><td class="n">118</td><td class="n">1.04</td><td class="n">1.09</td><td class="n">1.00</td><td class="n">1.01</td><td class="n">1.10</td></tr>
+<tr><td>3</td><td class="n">23</td><td class="n">156</td><td class="n">0.95</td><td class="n">1.14</td><td class="n">0.99</td><td class="n">0.99</td><td class="n">0.95</td></tr>
+<tr class="hl"><td>4</td><td class="n">11</td><td class="n">206</td><td class="n">0.82</td><td class="n">0.76</td><td class="n">0.77</td><td class="n">0.78</td><td class="n">0.76</td></tr>
+</table>
+<p class="small">Table 4. Total runtime relative to native, by number of joins (values below 1.00 are faster).</p>
+<ul>
+  <li><b>Learned estimates help on 4-join queries.</b> All four learned systems reduce the 4-join total to 0.76-0.78 of native (the oracle: 0.82). The saving comes from a few queries: q60 falls from 53 s to 35 s for all four, q57 from 103 s to about 90 s, and q65 and q69 also improve. On 1-3-join queries the systems are within a few percent of native.</li>
+  <li><b>Attention is not measurably faster than MSCN.</b> Attention minus MSCN in the total-time ratio is -0.063 (interval -0.17 to +0.003) for the stable pair and +0.003 (-0.04 to +0.06) for the no-bitmaps pair. The stable-pair difference is driven by one query (q42, where <code>mscn-stable</code> loses 22.7 s); without it, the gap is -0.020.</li>
+  <li><b>Attention causes fewer harmful plan changes.</b> It is more than 25% slower than native on 4 (<code>attn-stable</code>) and 3 (<code>attn-nobitmaps</code>) queries, against 9 and 5 for MSCN. The counts are small, but the pattern holds for both pairs.</li>
+  <li><b>The oracle is not the best system.</b> True cardinalities give 0.921, no better than the learned systems. Exact join estimates do not guarantee the fastest plan, because the optimizer's cost model also matters, and single-table estimates remain native in every system.</li>
+</ul>
+
+<h3>9.3 Why some plans got slower or faster</h3>
+<p>We inspected the plans behind the largest changes. <b>Regressions are not always estimation errors.</b> On q07 the attention model estimated the top join at 150 million rows against 157 million actual, and on q50 137 million against 151 million, both accurate; yet the plans were slower (19.1 s vs 12.4 s, and 22.1 s vs 16.1 s). In q50 the optimizer, given the larger estimate, replaced a nested loop with memoization by a hash join that scans all 36 million rows of <code>cast_info</code>; the oracle makes the same choice and is also slower (+6.9 s). These slowdowns come from PostgreSQL's cost model, which misprices these operators, not from the cardinality model. On q42, <code>mscn-stable</code> moved the optimizer from a hash join to a merge join that materializes 626 million rows (41 s to 64 s); its estimates remained far below the actual 625 million.</p>
+<p><b>The largest gain is also not simply "more accurate".</b> On q60, all four learned systems move from native's plan (53 s) to plans that run in about 35 s. The oracle also changes the plan, but its plan takes 52 s, no faster than native. Because hints only set join cardinalities and the cost model is imperfect, learned estimates can help by luck of the plan they induce, not only by being accurate.</p>
+
+<h3>9.4 Limitations of this experiment</h3>
+<ul>
+  <li><code>pg_hint_plan</code> can only set row counts for joins of two or more tables, so <b>single-table estimates remain PostgreSQL's own in every system</b>. Our models therefore influence join sizes only, which likely understates what a full replacement could show, particularly for the bitmap models.</li>
+  <li><b>One seed, one workload, 69 queries.</b> The totals are dominated by a few queries, and intervals for several systems include 1.0 or overlap each other. Only the 4-join gain is consistent across systems.</li>
+  <li>The models used here were <b>retrained</b> (seed 1, on a different GPU) because the original runs saved no weights. Their JOB-light q-errors differ from the reported seed 1 (for example <code>mscn-stable</code> median 3.00 vs 2.71, <code>attn-stable</code> 4.09 vs 5.44).</li>
+  <li><b>q59 timed out for every system</b> and is excluded; its true result has 9.5 billion rows.</li>
+  <li>The models are trained on 0-2 joins and queried for up to 4-join sub-plans, so the biggest plans rely on extrapolation. The 4-join gain shows that, even so, the estimates are good enough to steer plan choice.</li>
+</ul>
+
+<!-- ===================== 10 ===================== -->
+<h2>10. Limitations and Threats to Validity</h2>
+<ul>
+  <li><b>Mixed answer to RQ1/RQ2.</b> The benefit is concentrated in 3-4-join <code>scale</code> queries and low-data regimes, and does not carry over to JOB-light, the only realistic workload. A claim that attention is "better" is not supported without that qualification.</li>
+  <li><b>Small samples.</b> Three seeds, and JOB-light has 70 queries (12 with four joins). Standard deviations on JOB-light are large (for example p95 349 ± 140).</li>
+  <li><b>Shared extrapolation limit.</b> Both models are trained on 0-2 joins. Neither can represent the fan-out of 3-4 joins reliably, and a sigmoid head cannot exceed the training maximum. The remaining error on those queries is a limitation of the training data and of mean pooling, not of attention alone.</li>
+  <li><b>Normalization uses all 100k labels.</b> The label range (min/max log-cardinality) is computed over the full training file, including the 10k validation queries. The effect is a constant rescaling and we believe it is negligible, but it is a small leak that we note for transparency.</li>
+  <li><b>Dropout is the same rate but placed differently.</b> MSCN applies dropout at the end of each per-element encoder; the attention model applies it inside the Transformer layer and the output head, not in its per-element encoders. The accuracy comparison, and especially the MC-dropout comparison (Section 8), therefore compare the architecture together with where the noise is injected.</li>
+  <li><b>Checkpoint selection is in-distribution.</b> The best epoch is chosen on a validation set with 0-2 joins, while the main claims concern 3-4 joins. The 200-epoch runs show the two can disagree.</li>
+  <li><b>Inside the training range, MSCN is better on JOB-light.</b> Restricted to JOB-light queries at or below the training maximum, the p95 is 79 for attn-stable and 50 for mscn-stable, so the JOB-light gap is not only the sigmoid ceiling.</li>
+  <li><b>Hyperparameters not tuned per model.</b> We fixed width, heads, dropout and learning rate across models. A tuned MSCN or Transformer could shift the margins.</li>
+  <li><b>End-to-end evidence is limited.</b> The PostgreSQL test shows a consistent gain from learned estimates on 4-join queries, but no measurable runtime advantage of attention over MSCN, and it uses one seed and hints for join estimates only (Section 9.4).</li>
+  <li><b>Interpretations vs. measurements.</b> The mechanisms offered in Sections 6.3 and 7 are interpretations supported by attention maps and ablations, not isolated by dedicated experiments.</li>
+</ul>
+
+<!-- ===================== 11 ===================== -->
+<h2>11. Conclusion and Future Work</h2>
+<p>Letting tables, joins and predicates attend to each other before pooling gives a measurable improvement over a capacity-matched, identically trained MSCN on in-distribution queries and on 3-4-join <code>scale</code> queries (-18% and -28% p95), and the improvement is largest when training data or sample bitmaps are scarce. It does not improve JOB-light, where it under-predicts 4-join queries severely, and both architectures share a join-count extrapolation limit. Attention also gives a more trustworthy uncertainty signal out-of-distribution on <code>scale</code>, but not on JOB-light.</p>
+<p>Inside PostgreSQL, learned cardinalities cut the runtime of JOB-light's 4-join queries by about 23% (vs native), and attention makes fewer harmful plan changes than MSCN, but we cannot show that it is faster than MSCN end to end.</p>
+<p><b>Next steps.</b></p>
+<ol>
+  <li><b>Size-preserving pooling</b> (sum pooling or an explicit join-count feature) so the model can scale its output with the number of joins.</li>
+  <li><b>Training data with 3-4 joins</b>, labelled directly in PostgreSQL, which attacks the extrapolation limit at its source.</li>
+  <li><b>Schema-aware attention</b>: bias attention by foreign-key adjacency so selectivity propagates only along valid join edges.</li>
+  <li><b>Unbounded log-space output with uncertainty gating</b>: fall back to the DBMS estimate on the most uncertain queries.</li>
+  <li><b>Strengthen the end-to-end evaluation</b>: several seeds, base-table estimates injected through a patched planner, and a longer timeout for q59.</li>
+</ol>
+
+<!-- ===================== REFERENCES ===================== -->
+<h2>References</h2>
+<ol class="small">
+  <li>A. Kipf, T. Kipf, B. Radke, V. Leis, P. Boncz, A. Kemper. <i>Learned Cardinalities: Estimating Correlated Joins with Deep Learning.</i> CIDR 2019.</li>
+  <li>V. Leis, A. Gubichev, A. Mirchev, P. Boncz, A. Kemper, T. Neumann. <i>How Good Are Query Optimizers, Really?</i> PVLDB 9(3), 2015.</li>
+  <li>J. Lee, Y. Lee, J. Kim, A. Kosiorek, S. Choi, Y. W. Teh. <i>Set Transformer: A Framework for Attention-based Permutation-Invariant Neural Networks.</i> ICML 2019.</li>
+  <li>M. Zaheer, S. Kottur, S. Ravanbakhsh, B. Póczos, R. Salakhutdinov, A. Smola. <i>Deep Sets.</i> NeurIPS 2017.</li>
+  <li>A. Vaswani et al. <i>Attention Is All You Need.</i> NeurIPS 2017.</li>
+  <li>R. Xiong et al. <i>On Layer Normalization in the Transformer Architecture</i> (Pre-LN). ICML 2020.</li>
+  <li>Y. Gal, Z. Ghahramani. <i>Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning.</i> ICML 2016.</li>
+  <li>G. Moerkotte, T. Neumann, G. Steidl. <i>Preventing Bad Plans by Bounding the Impact of Cardinality Estimation Errors.</i> PVLDB 2(1), 2009 (q-error).</li>
+  <li>pg_hint_plan, PostgreSQL optimizer hints extension, https://github.com/ossc-db/pg_hint_plan.</li>
+</ol>
+
+<h2>Appendix: Reproducing the results</h2>
+<pre>uv run python -m lca.run --list                     # list the 25 experiments
+uv run python -m lca.run attn-stable --seeds 1 2 3   # train + evaluate one experiment
+uv run python -m lca.analyze                         # regenerate figures
+# end-to-end (PostgreSQL) pipeline
+uv run python -m lca.endtoend.subplans job-light     # enumerate sub-plans
+uv run python -m lca.endtoend.truecards job-light    # true cardinalities from PostgreSQL
+uv run python -m lca.endtoend.predict results/e2e-attn-stable/seed1.pt job-light
+uv run python -m lca.endtoend.run_pg job-light --systems native oracle e2e-mscn-stable e2e-attn-stable e2e-mscn-nobitmaps e2e-attn-nobitmaps
+uv run python -m lca.endtoend.report job-light       # totals, intervals, plan changes</pre>
+<p class="small">Source tables: <code>docs/ANALYSIS.md</code> (all 75 runs), <code>docs/EXPERIMENTS.md</code>, <code>docs/WORKLOADS.md</code>.</p>
+
+</body>
+</html>

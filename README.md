@@ -5,6 +5,7 @@ Course project (Neural Networks). We extend **MSCN** (Kipf et al., CIDR 2019) wi
 - Experiment definitions & design: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)
 - Data and test workloads: [docs/WORKLOADS.md](docs/WORKLOADS.md)
 - Full 75-run analysis & figures: [docs/ANALYSIS.md](docs/ANALYSIS.md)
+- End-to-end test in PostgreSQL (estimates injected into the optimizer): [docs/ENDTOEND.md](docs/ENDTOEND.md)
 
 ## Setup
 
@@ -47,6 +48,9 @@ workloads/              synthetic, scale, and job-light test workloads
 results/                75 finished run JSONs (25 experiments × 3 seeds)
 figures/                generated plots (PNG + PDF)
 docs/                   experiment summary, workload notes, and analysis report
+lca/endtoend/           end-to-end PostgreSQL pipeline (sub-plans, predictions, hints, timing, report)
+endtoend/               PostgreSQL Dockerfile, Colab training notebook, measured outputs (endtoend/out)
+deliverables/           project report (PDF), presentation (PPTX), and the scripts that build them (helpers/)
 ```
 
 ## Credit and license

@@ -1,0 +1,3 @@
+# Office/PDF deliverables must never be line-ending converted
+*.pdf binary
+*.pptx binary

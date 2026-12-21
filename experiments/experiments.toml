@@ -198,7 +198,7 @@ question = "Remove sigmoid ceiling (47 scale / 5 job-light queries exceed train 
 phase = "S2"
 extends = "mscn-base"
 mc_samples = 30
-question = "MSCN + symmetric dropout: MC-dropout uncertainty"
+question = "MSCN with dropout 0.1: MC-dropout uncertainty"
 
 [experiments.attn-mc]
 phase = "S2"
