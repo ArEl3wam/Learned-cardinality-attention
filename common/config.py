@@ -37,13 +37,13 @@ class ModelConfig:
 MODELS = {
     "mscn": ModelConfig(width= 256, attention = False, bounded=True, loss=LossType.QERROR, stable=False, correction=False),
     "mscn-stable": ModelConfig(width=256, attention=False, bounded=True, loss=LossType.QERROR, stable=True, correction=False),
-    "mscn-matched": ModelConfig(width=368, attention=False, bounded=True, loss=LossType.QERROR, stable=False, correction=False),
+    "mscn-matched": ModelConfig(width=368, attention=False, bounded=True, loss=LossType.QERROR, stable=True, correction=False),
     "attn-stable": ModelConfig(width=256, attention=True, bounded=True, loss=LossType.QERROR, stable=True, correction=False),
-    "mscn-unbounded": ModelConfig(width=256, attention=False, bounded=False, loss=LossType.QERROR, stable=False, correction=False),
-    "attn-unbounded": ModelConfig(width=256, attention=True, bounded=False, loss=LossType.QERROR, stable=False, correction=False),
-    "attn-correction": ModelConfig(width=256, attention=True, bounded=False, loss=LossType.HUBER, stable=False, correction=True),
-    "mscn-correction": ModelConfig(width=256, attention=False, bounded=False, loss=LossType.HUBER, stable=False, correction=True),
-    "mscn-matched-correction": ModelConfig(width=368, attention=False, bounded=False, loss=LossType.HUBER, stable=False, correction=True),
+    "mscn-unbounded": ModelConfig(width=256, attention=False, bounded=False, loss=LossType.QERROR, stable=True, correction=False),
+    "attn-unbounded": ModelConfig(width=256, attention=True, bounded=False, loss=LossType.QERROR, stable=True, correction=False),
+    "attn-correction": ModelConfig(width=256, attention=True, bounded=False, loss=LossType.HUBER, stable=True, correction=True),
+    "mscn-correction": ModelConfig(width=256, attention=False, bounded=False, loss=LossType.HUBER, stable=True, correction=True),
+    "mscn-matched-correction": ModelConfig(width=368, attention=False, bounded=False, loss=LossType.HUBER, stable=True, correction=True),
 }
 
 def artifact_dir(name: str, seed: int) -> Path:
