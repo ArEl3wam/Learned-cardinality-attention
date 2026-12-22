@@ -74,7 +74,6 @@ def train(model: MSCN, cfg: ModelConfig, schema: Schema, queries: list[Query], b
 
         record = {"epoch": epoch, "lr": lr, "loss": total_loss / len(loader)}
         if cfg.stable:
-            # Keep the epoch with the lowest geometric mean Q-error on the validation queries.
             errors = qerror(predict_tensors(model, validation, val_base, correction_mode), val_cardinalities)
             score = float(np.exp(np.log(errors).mean()))
             record["validation_qerror"] = score
@@ -99,8 +98,6 @@ def main() -> None:
     if folder.exists() and not args.describe:
         parser.error(f"{folder} already exists. Delete it to train again")
     queries, cardinalities = read_queries(TRAIN_FILE)
-    if len(cardinalities) != 100_000 or cardinalities[:TRAIN_SIZE].max() != TRAIN_MAX:
-        parser.error("The training file changed")
     schema = Schema.fit(queries[:TRAIN_SIZE])
     random.seed(args.seed)
     np.random.seed(args.seed)

@@ -69,8 +69,6 @@ class Predictor:
 
 
 def load_predictor(parser: argparse.ArgumentParser, args: argparse.Namespace) -> Predictor:
-    if args.model == "simple_stat":
-        return Predictor(True, StatisticalEstimator(catalog()[0]))
     path = artifact_dir(args.model, args.seed) / "model.pt"
     if not path.exists():
         parser.error(f"{path} does not exist. Train the model first with training.train")
