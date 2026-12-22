@@ -35,7 +35,6 @@ class ModelConfig:
 
 MODELS = {
     "mscn": ModelConfig(width= 256, attention = False, bounded=True, loss=LossType.QERROR, stable=False, correction=False),
-    "mscn-stable": ModelConfig(width=256, attention=False, bounded=True, loss=LossType.QERROR, stable=True, correction=False),
     "mscn-matched": ModelConfig(width=368, attention=False, bounded=True, loss=LossType.QERROR, stable=True, correction=False),
     "attn-stable": ModelConfig(width=256, attention=True, bounded=True, loss=LossType.QERROR, stable=True, correction=False),
     "mscn-unbounded": ModelConfig(width=256, attention=False, bounded=False, loss=LossType.QERROR, stable=True, correction=False),
