@@ -20,7 +20,5 @@ def targets(cards: Cards, log_base: Cards | None = None) -> Tensor:
 def compute_loss(prediction: Tensor, target: Tensor, objective: LossType) -> Tensor:
     if objective == LossType.HUBER:
         return F.huber_loss(prediction, target, delta=1.0)
-    if objective == LossType.LOG_MSE:
-        return F.mse_loss(prediction, target)
     log_q = (prediction - target).abs() * LOG_MAX
     return log_q.clamp(max=30).exp().mean()
