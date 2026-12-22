@@ -1,4 +1,3 @@
-"""Load a trained model and predict row counts."""
 import argparse
 from dataclasses import dataclass
 from pathlib import Path
@@ -8,7 +7,7 @@ import torch
 from torch import Tensor
 from torch.utils.data import DataLoader, TensorDataset
 
-from common.config import BATCH, DATASETS, EVALUATION, LOG_MAX, MODELS, artifact_dir, uses_fixed_sample
+from common.config import BATCH, DATASETS, EVALUATION, LOG_MAX, MODELS, artifact_dir
 from common.data import (Bitmap, Cards, Normalizer, Query, QueryEncoder, Schema,
                          bitmaps_for, normalize, read_queries, statistics_batch)
 from common.statistics import StatisticalEstimator, catalog
@@ -29,10 +28,10 @@ def decode(raw: np.ndarray, log_base: Cards | None = None) -> Cards:
 
 @torch.no_grad()
 def predict_tensors(model: MSCN, inputs: tuple[Tensor, ...], log_base: Cards | None,
-                    fixed_sample: bool) -> Cards:
+                    correction_mode: bool) -> Cards:
     model.eval()
     device = next(model.parameters()).device
-    if fixed_sample:
+    if correction_mode:
         batches = zip(*(x.split(BATCH) for x in inputs))
     else:
         # Keep the DataLoader of the original runs. It also consumes random numbers.
@@ -44,7 +43,7 @@ def predict_tensors(model: MSCN, inputs: tuple[Tensor, ...], log_base: Cards | N
 @dataclass
 class Predictor:
     """The statistical formula alone, or a trained network with its preprocessing."""
-    fixed_sample: bool
+    correction_mode: bool
     estimator: StatisticalEstimator
     model: MSCN | None = None
     encoder: QueryEncoder | None = None
@@ -57,7 +56,7 @@ class Predictor:
         model = build_model(MODELS[saved["name"]], schema)
         model.load_state_dict(saved["model_state"])
         model.to("cuda" if torch.cuda.is_available() else "cpu")
-        return cls(saved["fixed_sample"], StatisticalEstimator(saved["table_sizes"]), model,
+        return cls(saved["correction_mode"], StatisticalEstimator(saved["table_sizes"]), model,
                    QueryEncoder(schema), saved["normalizer"])
 
     def predict_batch(self, queries: list[Query], bitmaps: list[Bitmap]) -> Cards:
@@ -67,7 +66,7 @@ class Predictor:
         if self.normalizer:
             log_base, context = statistics_batch(queries, bitmaps, self.estimator)
             inputs += (normalize(context, self.normalizer),)
-        return predict_tensors(self.model, inputs, log_base, self.fixed_sample)
+        return predict_tensors(self.model, inputs, log_base, self.correction_mode)
 
 
 def load_predictor(parser: argparse.ArgumentParser, args: argparse.Namespace) -> Predictor:
@@ -89,7 +88,7 @@ def main() -> None:
     predictor = load_predictor(parser, args)
     path = EVALUATION / (DATASETS[args.dataset] + ".csv")
     queries, actual = read_queries(path)
-    predicted = predictor.predict_batch(queries, bitmaps_for(path, queries, predictor.fixed_sample))
+    predicted = predictor.predict_batch(queries, bitmaps_for(path, queries, predictor.correction_mode))
     if args.row is not None and not 1 <= args.row <= len(queries):
         parser.error(f"--row must be between 1 and {len(queries)}")
     for i in range(len(queries)) if args.row is None else [args.row - 1]:

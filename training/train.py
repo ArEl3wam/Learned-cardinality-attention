@@ -1,4 +1,3 @@
-"""Train one model and save it under artifacts/."""
 import argparse
 import json
 import math
@@ -10,7 +9,7 @@ import torch
 from torch.utils.data import DataLoader, TensorDataset
 
 from common.config import (BATCH, MODELS, TRAIN_FILE, TRAIN_MAX, TRAIN_SIZE,
-                           ModelConfig, artifact_dir, uses_fixed_sample)
+                           ModelConfig, artifact_dir)
 from common.data import (Bitmap, Cards, Normalizer, Query, QueryEncoder, Schema,
                          bitmaps_for, fit_normalizer, normalize, read_queries, statistics_batch)
 from common.statistics import StatisticalEstimator, catalog

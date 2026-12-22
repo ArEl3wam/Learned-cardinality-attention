@@ -4,13 +4,13 @@ import argparse
 from common.config import DATASETS, EVALUATION
 from common.data import bitmaps_for, read_queries
 from evaluation.metrics import qerror, summarize
-from inference.predict import Predictor, add_model_args, load_predictor
+from inference.predict import Predictor, load_predictor
 
 
 def evaluate(predictor: Predictor, dataset: str) -> tuple[int, dict[str, float]]:
     path = EVALUATION / (DATASETS[dataset] + ".csv")
     queries, actual = read_queries(path)
-    bitmaps = bitmaps_for(path, queries, predictor.fixed_sample)
+    bitmaps = bitmaps_for(path, queries, predictor.correction_mode)
     predicted = predictor.predict_batch(queries, bitmaps)
     return len(queries), summarize(qerror(predicted, actual))
 
