@@ -1,4 +1,3 @@
-"""Pick the model class for a configuration."""
 from common.config import ModelConfig
 from common.data import Schema
 from models.attention_mscn import AttentionMSCN
