@@ -70,17 +70,10 @@ class Predictor:
         return predict_tensors(self.model, inputs, log_base, self.fixed_sample)
 
 
-def add_model_args(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--model", choices=(*MODELS, "simple_stat"), required=True)
-    parser.add_argument("--seed", type=int, default=1, help="Training seed")
-    parser.add_argument("--fixed-sample", action="store_true",
-                        help="Load the version trained on data/samples.npz (always on for correction models)")
-
-
 def load_predictor(parser: argparse.ArgumentParser, args: argparse.Namespace) -> Predictor:
     if args.model == "simple_stat":
         return Predictor(True, StatisticalEstimator(catalog()[0]))
-    path = artifact_dir(args.model, args.seed, uses_fixed_sample(args.model, args.fixed_sample)) / "model.pt"
+    path = artifact_dir(args.model, args.seed) / "model.pt"
     if not path.exists():
         parser.error(f"{path} does not exist. Train the model first with training.train")
     return Predictor.from_checkpoint(path)
@@ -88,7 +81,8 @@ def load_predictor(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    add_model_args(parser)
+    parser.add_argument("--model", choices=(*MODELS, "simple_stat"), required=True)
+    parser.add_argument("--seed", type=int, default=1, help="Training seed")
     parser.add_argument("--dataset", choices=DATASETS, required=True)
     parser.add_argument("--row", type=int, help="Show only this query (first query is 1)")
     args = parser.parse_args()

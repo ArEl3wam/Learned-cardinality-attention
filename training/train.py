@@ -34,7 +34,7 @@ def epoch_lr(epoch: int, stable: bool) -> float:
 
 
 def train(model: MSCN, cfg: ModelConfig, schema: Schema, queries: list[Query], bitmaps: list[Bitmap],
-          cards: Cards, fixed_sample: bool, seed: int) -> tuple[Normalizer | None, int, History]:
+          cards: Cards, correction_mode: bool, seed: int) -> tuple[Normalizer | None, int, History]:
     inputs = QueryEncoder(schema).encode(queries, bitmaps)
     norm, log_base = None, None
     if cfg.correction:
@@ -56,7 +56,7 @@ def train(model: MSCN, cfg: ModelConfig, schema: Schema, queries: list[Query], b
         model.train()
         lr = epoch_lr(epoch, cfg.stable)
         optimizer.param_groups[0]["lr"] = lr
-        if fixed_sample:
+        if correction_mode:
             # The two families of runs drew their shuffle order in different ways. Both are kept.
             order = torch.randperm(TRAIN_SIZE, generator=generator)
             batches = (tuple(t.index_select(0, idx) for t in training) for idx in order.split(BATCH))
@@ -76,7 +76,7 @@ def train(model: MSCN, cfg: ModelConfig, schema: Schema, queries: list[Query], b
         record = {"epoch": epoch, "lr": lr, "loss": total_loss / len(loader)}
         if cfg.stable:
             # Keep the epoch with the lowest geometric mean Q-error on the validation queries.
-            errors = qerror(predict_tensors(model, validation, val_base, fixed_sample), val_cards)
+            errors = qerror(predict_tensors(model, validation, val_base, correction_mode), val_cards)
             score = float(np.exp(np.log(errors).mean()))
             record["validation_qerror"] = score
             if score < best_score:
@@ -93,13 +93,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODELS, required=True)
     parser.add_argument("--seed", type=int, default=1, help="Training seed")
-    parser.add_argument("--fixed-sample", action="store_true",
-                        help="Train on data/samples.npz (always on for correction models)")
     parser.add_argument("--describe", action="store_true", help="Print the layers without training")
     args = parser.parse_args()
     cfg = MODELS[args.model]
-    fixed_sample = uses_fixed_sample(args.model, args.fixed_sample)
-    folder = artifact_dir(args.model, args.seed, fixed_sample)
+    folder = artifact_dir(args.model, args.seed)
     if folder.exists() and not args.describe:
         parser.error(f"{folder} already exists. Delete it to train again")
     queries, cards = read_queries(TRAIN_FILE)
@@ -116,11 +113,12 @@ def main() -> None:
         return
     model.to("cuda" if torch.cuda.is_available() else "cpu")
     print("Training on", next(model.parameters()).device)
-    bitmaps = bitmaps_for(TRAIN_FILE, queries, fixed_sample)
-    norm, best_epoch, history = train(model, cfg, schema, queries, bitmaps, cards, fixed_sample, args.seed)
+    correction_mode: bool = cfg.correction
+    bitmaps = bitmaps_for(TRAIN_FILE, queries, correction_mode)
+    norm, best_epoch, history = train(model, cfg, schema, queries, bitmaps, cards, correction_mode, args.seed)
 
     folder.mkdir(parents=True)
-    torch.save({"name": args.model, "seed": args.seed, "best_epoch": best_epoch, "fixed_sample": fixed_sample,
+    torch.save({"name": args.model, "seed": args.seed, "best_epoch": best_epoch, "correction_mode": correction_mode,
                 "model_state": model.cpu().state_dict(), "schema": asdict(schema),
                 "table_sizes": catalog()[0], "normalizer": norm}, folder / "model.pt")
     (folder / "training_history.json").write_text(json.dumps(history, indent=2))

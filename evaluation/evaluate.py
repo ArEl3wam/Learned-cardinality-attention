@@ -17,9 +17,9 @@ def evaluate(predictor: Predictor, dataset: str) -> tuple[int, dict[str, float]]
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    add_model_args(parser)
+    parser.add_argument("--model", choices=(*MODELS, "simple_stat"), required=True)
+    parser.add_argument("--seed", type=int, default=1, help="Training seed")
     parser.add_argument("--dataset", choices=(*DATASETS, "all"), default="all")
-    args = parser.parse_args()
     predictor = load_predictor(parser, args)
     print(f"{args.model}  seed {args.seed}  Q-error, lower is better")
     print(f"{'dataset':10}{'queries':>8}" + "".join(f"{m:>12}" for m in ("mean", "median", "p90", "p95", "p99", "max")))

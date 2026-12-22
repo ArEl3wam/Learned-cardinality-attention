@@ -78,9 +78,9 @@ def sample_bitmaps(query: Query, samples: dict[str, Cards]) -> Bitmap:
     return masks.astype(np.uint8)
 
 
-def bitmaps_for(path: Path, queries: list[Query], fixed_sample: bool) -> list[Bitmap]:
+def bitmaps_for(path: Path, queries: list[Query], correction_mode: bool) -> list[Bitmap]:
     """One row of 1,000 sample bits per table, from data/samples.npz or from the original bitmap files."""
-    if fixed_sample:
+    if correction_mode:
         samples = load_samples()
         return [sample_bitmaps(q, samples) for q in queries]
     result = []

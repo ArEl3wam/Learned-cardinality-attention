@@ -9,8 +9,8 @@ DATA = ROOT / "data"
 TRAIN_FILE = DATA / "training_data/train_100000.csv"
 EVALUATION = DATA / "evaluation_data"
 DATASETS = {
-    "synthetic": "synthetic_in_distribution_5000",
-    "scale": "scale_join_generalization_319",
+    "synthetic": "synthetic_5000",
+    "scale": "scale_319",
     "job-light": "job_light_60",
 }
 TRAIN_SIZE = 90_000  # The last 10,000 rows of the training file are the validation set.
@@ -20,40 +20,31 @@ BATCH = 1024
 
 
 class LossType(StrEnum):
-    QERROR = "qerror"
-    LOG_MSE = "logmse"
-    HUBER = "huber"
+    QERROR = "qerror" # original MSCN loss
+    HUBER = "huber" # used for correction estimation
 
 
 @dataclass(frozen=True)
 class ModelConfig:
-    width: int = 256
-    attention: bool = False
-    bounded: bool = True      # True: sigmoid output. False: linear output.
-    loss: LossType = LossType.QERROR
-    stable: bool = True       # False only for the original MSCN training recipe.
-    correction: bool = False  # Predict the log factor on top of the statistical formula.
+    width: int
+    attention: bool
+    bounded: bool      # True: sigmoid output. False: linear output.
+    loss: LossType
+    stable: bool       # False only for the original MSCN training recipe.
+    correction: bool  # Predict the log factor on top of the statistical formula.
 
 
 MODELS = {
-    # Predict the row count.
-    "mscn": ModelConfig(stable=False),
-    "mscn-stable": ModelConfig(),
-    "mscn-matched": ModelConfig(width=368),
-    "attn-stable": ModelConfig(attention=True),
-    "mscn-unbounded": ModelConfig(bounded=False, loss=LossType.LOG_MSE),
-    "attn-unbounded": ModelConfig(attention=True, bounded=False, loss=LossType.LOG_MSE),
-    # Learn the correction.
-    "attn-simple-residual": ModelConfig(attention=True, bounded=False, loss=LossType.HUBER, correction=True),
-    "mscn-simple-residual": ModelConfig(bounded=False, loss=LossType.HUBER, correction=True),
-    "mscn-matched-simple-residual": ModelConfig(width=368, bounded=False, loss=LossType.HUBER, correction=True),
+    "mscn": ModelConfig(width= 256, attention = False, bounded=True, loss=LossType.QERROR, stable=False, correction=False),
+    "mscn-stable": ModelConfig(width=256, attention=False, bounded=True, loss=LossType.QERROR, stable=True, correction=False),
+    "mscn-matched": ModelConfig(width=368, attention=False, bounded=True, loss=LossType.QERROR, stable=False, correction=False),
+    "attn-stable": ModelConfig(width=256, attention=True, bounded=True, loss=LossType.QERROR, stable=True, correction=False),
+    "mscn-unbounded": ModelConfig(width=256, attention=False, bounded=False, loss=LossType.QERROR, stable=False, correction=False),
+    "attn-unbounded": ModelConfig(width=256, attention=True, bounded=False, loss=LossType.QERROR, stable=False, correction=False),
+    "attn-correction": ModelConfig(width=256, attention=True, bounded=False, loss=LossType.HUBER, stable=False, correction=True),
+    "mscn-correction": ModelConfig(width=256, attention=False, bounded=False, loss=LossType.HUBER, stable=False, correction=True),
+    "mscn-matched-correction": ModelConfig(width=368, attention=False, bounded=False, loss=LossType.HUBER, stable=False, correction=True),
 }
 
-
-def uses_fixed_sample(name: str, requested: bool = False) -> bool:
-    """Correction models always read data/samples.npz. Other models read it only on request."""
-    return requested or name == "simple_stat" or MODELS[name].correction
-
-
-def artifact_dir(name: str, seed: int, fixed_sample: bool) -> Path:
-    return ROOT / "artifacts" / name / ("fixed_sample" if fixed_sample else "original_sample") / f"seed_{seed}"
+def artifact_dir(name: str, seed: int) -> Path:
+    return ROOT / "artifacts" / name / f"seed_{seed}"
