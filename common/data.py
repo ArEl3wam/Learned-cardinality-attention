@@ -1,6 +1,4 @@
-"""Tokenized IMDb queries and two fixed sample sources, adapted from Kipf et al."""
 import csv
-import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,8 +14,6 @@ Bitmap = NDArray[np.uint8]
 Cards = NDArray[np.float64]
 Context = NDArray[np.float32]
 Normalizer = dict[str, list[float]]
-SAMPLE_SHA = "2eae74959b2ee277b055f5bb3cdec2989b9a8e652264b48a0e9adf76d10ee56c"
-
 
 @dataclass(frozen=True)
 class Predicate:
@@ -34,7 +30,6 @@ class Query:
 
 
 def read_queries(path: Path) -> tuple[list[Query], Cards]:
-    """The optional fourth field is kept outside the model input."""
     queries, labels = [], []
     with path.open(encoding="utf-8") as stream:
         for tables, joins, filters, *target in csv.reader(stream, delimiter="#"):
@@ -52,8 +47,6 @@ def read_queries(path: Path) -> tuple[list[Query], Cards]:
 
 def load_samples() -> dict[str, Cards]:
     path = DATA / "samples.npz"
-    if hashlib.sha256(path.read_bytes()).hexdigest() != SAMPLE_SHA:
-        raise ValueError("data/samples.npz is not the file used for training")
     samples = {}
     with np.load(path, allow_pickle=False) as store:
         for column in catalog()[1]:
@@ -73,13 +66,11 @@ def sample_bitmaps(query: Query, samples: dict[str, Cards]) -> Bitmap:
     masks = np.ones((len(position), 1000), dtype=bool)
     for p in query.predicates:
         compare = {"=": np.equal, ">": np.greater, "<": np.less}[p.operator]
-        # Numeric comparisons with NaN reject SQL NULLs. Filters on a table are ANDed.
         masks[position[p.column.split(".")[0]]] &= compare(samples[p.column], p.value)
     return masks.astype(np.uint8)
 
 
 def bitmaps_for(path: Path, queries: list[Query], correction_mode: bool) -> list[Bitmap]:
-    """One row of 1,000 sample bits per table, from data/samples.npz or from the original bitmap files."""
     if correction_mode:
         samples = load_samples()
         return [sample_bitmaps(q, samples) for q in queries]

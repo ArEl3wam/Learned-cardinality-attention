@@ -1,4 +1,3 @@
-"""Let all real tokens interact before the three original masked means."""
 import torch
 from torch import Tensor, nn
 

@@ -1,7 +1,6 @@
-"""Load a trained model, predict the evaluation queries and print the Q-error."""
 import argparse
 
-from common.config import DATASETS, EVALUATION
+from common.config import DATASETS, EVALUATION, MODELS
 from common.data import bitmaps_for, read_queries
 from evaluation.metrics import qerror, summarize
 from inference.predict import Predictor, load_predictor
@@ -20,6 +19,7 @@ def main() -> None:
     parser.add_argument("--model", choices=(*MODELS, "simple_stat"), required=True)
     parser.add_argument("--seed", type=int, default=1, help="Training seed")
     parser.add_argument("--dataset", choices=(*DATASETS, "all"), default="all")
+    args = parser.parse_args()
     predictor = load_predictor(parser, args)
     print(f"{args.model}  seed {args.seed}  Q-error, lower is better")
     print(f"{'dataset':10}{'queries':>8}" + "".join(f"{m:>12}" for m in ("mean", "median", "p90", "p95", "p99", "max")))

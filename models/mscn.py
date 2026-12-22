@@ -1,4 +1,4 @@
-"""Original MSCN with independent table, predicate and join encoders."""
+"""Original MSCN"""
 import torch
 from torch import Tensor, nn
 

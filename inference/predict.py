@@ -42,7 +42,6 @@ def predict_tensors(model: MSCN, inputs: tuple[Tensor, ...], log_base: Cards | N
 
 @dataclass
 class Predictor:
-    """The statistical formula alone, or a trained network with its preprocessing."""
     correction_mode: bool
     estimator: StatisticalEstimator
     model: MSCN | None = None

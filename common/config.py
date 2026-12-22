@@ -1,4 +1,3 @@
-"""All models, datasets and paths of the project."""
 import math
 from dataclasses import dataclass
 from enum import StrEnum

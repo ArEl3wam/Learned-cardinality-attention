@@ -1,4 +1,3 @@
-"""The simple formula that makes the first guess."""
 import csv
 import math
 from collections.abc import Sequence
@@ -29,7 +28,6 @@ class StatisticalEstimate:
     log_join: float
 
     def context(self) -> list[float]:
-        # The five extra inputs of the correction models.
         return [float(self.any_empty), self.fraction_empty, self.mean_log_selectivity,
                 self.log_cardinality, self.log_join]
 
@@ -39,7 +37,6 @@ class StatisticalEstimator:
     sizes: dict[str, int]
 
     def estimate(self, tables: Sequence[str], matches: Sequence[int]) -> StatisticalEstimate:
-        """One smoothed selectivity per table, including empty and full bitmaps."""
         names = [table.split()[0] for table in tables]
         n = len(names)
         if not n or len(matches) != n or (n > 1 and "title" not in names):
@@ -48,7 +45,6 @@ class StatisticalEstimator:
         for name, count in zip(names, matches):
             log_join += math.log(self.sizes[name])
             log_selectivity += math.log((count + 0.5) / 1001)
-        # Each equality with title.id has probability 1 / N_title under independence.
         log_join -= (n - 1) * math.log(self.sizes["title"])
         log_base = max(0.0, log_join + log_selectivity)
         empty = sum(m == 0 for m in matches)

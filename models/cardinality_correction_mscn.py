@@ -1,4 +1,3 @@
-"""Learn the correction of a simple formula, with or without attention."""
 import torch
 from torch import Tensor, nn
 
@@ -8,7 +7,6 @@ from models.mscn import MSCN
 
 
 class Correction:
-    """Adds the five statistical inputs and predicts the natural log of a factor."""
 
     def __init__(self, widths: tuple[int, int, int], config: ModelConfig) -> None:
         super().__init__(widths, config)
@@ -28,7 +26,7 @@ class Correction:
 
 
 class CorrectionMSCN(Correction, MSCN):
-    """MSCN + correction. Width 368 gives the equal-sized version."""
+    """MSCN + correction."""
 
 
 class AttentionCorrectionMSCN(Correction, AttentionMSCN):

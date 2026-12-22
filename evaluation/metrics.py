@@ -1,4 +1,3 @@
-"""Q-error and the six numbers we report."""
 import numpy as np
 
 from common.data import Cards
