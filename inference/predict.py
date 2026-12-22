@@ -8,14 +8,14 @@ from torch import Tensor
 from torch.utils.data import DataLoader, TensorDataset
 
 from common.config import BATCH, DATASETS, EVALUATION, LOG_MAX, MODELS, artifact_dir
-from common.data import (Bitmap, Cards, Normalizer, Query, QueryEncoder, Schema,
+from common.data import (Bitmap, Cardinalities, Normalizer, Query, QueryEncoder, Schema,
                          bitmaps_for, normalize, read_queries, statistics_batch)
 from common.statistics import StatisticalEstimator, catalog
 from models.factory import build_model
 from models.mscn import MSCN
 
 
-def decode(raw: np.ndarray, log_base: Cards | None = None) -> Cards:
+def decode(raw: np.ndarray, log_base: Cardinalities | None = None) -> Cardinalities:
     """Turn the network output into a row count."""
     raw = np.asarray(raw, dtype=np.float64)
     if log_base is None:
@@ -27,8 +27,8 @@ def decode(raw: np.ndarray, log_base: Cards | None = None) -> Cards:
 
 
 @torch.no_grad()
-def predict_tensors(model: MSCN, inputs: tuple[Tensor, ...], log_base: Cards | None,
-                    correction_mode: bool) -> Cards:
+def predict_tensors(model: MSCN, inputs: tuple[Tensor, ...], log_base: Cardinalities | None,
+                    correction_mode: bool) -> Cardinalities:
     model.eval()
     device = next(model.parameters()).device
     if correction_mode:
@@ -58,7 +58,7 @@ class Predictor:
         return cls(saved["correction_mode"], StatisticalEstimator(saved["table_sizes"]), model,
                    QueryEncoder(schema), saved["normalizer"])
 
-    def predict_batch(self, queries: list[Query], bitmaps: list[Bitmap]) -> Cards:
+    def predict_batch(self, queries: list[Query], bitmaps: list[Bitmap]) -> Cardinalities:
         if self.model is None:
             return np.exp(statistics_batch(queries, bitmaps, self.estimator)[0])
         inputs, log_base = self.encoder.encode(queries, bitmaps), None

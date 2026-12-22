@@ -11,8 +11,8 @@ from common.config import DATA
 from common.statistics import ALIASES, StatisticalEstimator, catalog
 
 Bitmap = NDArray[np.uint8]
-Cards = NDArray[np.float64]
-Context = NDArray[np.float32]
+Cardinalities = NDArray[np.float64]
+Features = NDArray[np.float32]
 Normalizer = dict[str, list[float]]
 
 @dataclass(frozen=True)
@@ -29,7 +29,7 @@ class Query:
     predicates: tuple[Predicate, ...]
 
 
-def read_queries(path: Path) -> tuple[list[Query], Cards]:
+def read_queries(path: Path) -> tuple[list[Query], Cardinalities]:
     queries, labels = [], []
     with path.open(encoding="utf-8") as stream:
         for tables, joins, filters, *target in csv.reader(stream, delimiter="#"):
@@ -45,7 +45,7 @@ def read_queries(path: Path) -> tuple[list[Query], Cards]:
     return queries, np.asarray(labels, dtype=np.float64)
 
 
-def load_samples() -> dict[str, Cards]:
+def load_samples() -> dict[str, Cardinalities]:
     path = DATA / "samples.npz"
     samples = {}
     with np.load(path, allow_pickle=False) as store:
@@ -56,7 +56,7 @@ def load_samples() -> dict[str, Cards]:
     return samples
 
 
-def sample_bitmaps(query: Query, samples: dict[str, Cards]) -> Bitmap:
+def sample_bitmaps(query: Query, samples: dict[str, Cardinalities]) -> Bitmap:
     position = {t.split()[1]: i for i, t in enumerate(query.tables)}
     expected = [f"t.id={a}.movie_id" for a in position if a != "t"] if len(position) > 1 else [""]
     if (len(position) != len(query.tables) or sorted(query.joins) != sorted(expected)
@@ -107,12 +107,12 @@ class Schema:
         return len(self.tables) + 1000, len(self.cols) + len(self.ops) + 1, len(self.joins)
 
 
-def one_hot(items: list[str]) -> dict[str, Context]:
+def one_hot(items: list[str]) -> dict[str, Features]:
     eye = np.eye(len(items), dtype=np.float32)
     return {name: eye[i] for i, name in enumerate(items)}
 
 
-def pad(sequences: list[list[Context]]) -> tuple[Tensor, Tensor]:
+def pad(sequences: list[list[Features]]) -> tuple[Tensor, Tensor]:
     # [batch, tokens, features] and [batch, tokens, 1] valid-token mask.
     data = np.zeros((len(sequences), max(map(len, sequences)), len(sequences[0][0])), np.float32)
     mask = np.zeros((*data.shape[:2], 1), np.float32)
@@ -128,7 +128,7 @@ class QueryEncoder:
         self.tables, self.cols = one_hot(schema.tables), one_hot(schema.cols)
         self.ops, self.joins = one_hot(schema.ops), one_hot(schema.joins)
 
-    def encode_predicate(self, p: Predicate) -> Context:
+    def encode_predicate(self, p: Predicate) -> Features:
         lo, hi = self.schema.col_mm[p.column]
         scalar = np.float32((p.value - lo) / (hi - lo))
         return np.hstack((self.cols[p.column], self.ops[p.operator], scalar))
@@ -148,19 +148,19 @@ class QueryEncoder:
 
 
 def statistics_batch(queries: list[Query], bitmaps: list[Bitmap],
-                     estimator: StatisticalEstimator) -> tuple[Cards, Context]:
+                     estimator: StatisticalEstimator) -> tuple[Cardinalities, Features]:
     estimates = [estimator.estimate(q.tables, b.sum(1).tolist())
                  for q, b in zip(queries, bitmaps, strict=True)]
     return (np.array([e.log_cardinality for e in estimates]),
             np.array([e.context() for e in estimates], dtype=np.float32))
 
 
-def fit_normalizer(training_context: Context) -> Normalizer:
+def fit_normalizer(training_context: Features) -> Normalizer:
     return {"mean": training_context.mean(0).tolist(),
             "std": training_context.std(0).clip(min=1e-6).tolist()}
 
 
-def normalize(context: Context, norm: Normalizer) -> Tensor:
+def normalize(context: Features, norm: Normalizer) -> Tensor:
     mean = np.array(norm["mean"], dtype=np.float32)
     std = np.array(norm["std"], dtype=np.float32)
     return torch.from_numpy((context - mean) / std)

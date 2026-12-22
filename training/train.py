@@ -10,7 +10,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 from common.config import (BATCH, MODELS, TRAIN_FILE, TRAIN_MAX, TRAIN_SIZE,
                            ModelConfig, artifact_dir)
-from common.data import (Bitmap, Cards, Normalizer, Query, QueryEncoder, Schema,
+from common.data import (Bitmap, Cardinalities, Normalizer, Query, QueryEncoder, Schema,
                          bitmaps_for, fit_normalizer, normalize, read_queries, statistics_batch)
 from common.statistics import StatisticalEstimator, catalog
 from evaluation.metrics import qerror
@@ -33,7 +33,7 @@ def epoch_lr(epoch: int, stable: bool) -> float:
 
 
 def train(model: MSCN, cfg: ModelConfig, schema: Schema, queries: list[Query], bitmaps: list[Bitmap],
-          cards: Cards, correction_mode: bool, seed: int) -> tuple[Normalizer | None, int, History]:
+          cardinalities: Cardinalities, correction_mode: bool, seed: int) -> tuple[Normalizer | None, int, History]:
     inputs = QueryEncoder(schema).encode(queries, bitmaps)
     norm, log_base = None, None
     if cfg.correction:
@@ -41,10 +41,10 @@ def train(model: MSCN, cfg: ModelConfig, schema: Schema, queries: list[Query], b
         norm = fit_normalizer(context[:TRAIN_SIZE])
         inputs += (normalize(context, norm),)
 
-    training = tuple(x[:TRAIN_SIZE] for x in (*inputs, targets(cards, log_base)))
+    training = tuple(x[:TRAIN_SIZE] for x in (*inputs, targets(cardinalities, log_base)))
     validation = tuple(x[TRAIN_SIZE:] for x in inputs)
     val_base = None if log_base is None else log_base[TRAIN_SIZE:]
-    val_cards = cards[TRAIN_SIZE:]
+    val_cardinalities = cardinalities[TRAIN_SIZE:]
     device = next(model.parameters()).device
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
     generator = torch.Generator().manual_seed(seed)
@@ -75,7 +75,7 @@ def train(model: MSCN, cfg: ModelConfig, schema: Schema, queries: list[Query], b
         record = {"epoch": epoch, "lr": lr, "loss": total_loss / len(loader)}
         if cfg.stable:
             # Keep the epoch with the lowest geometric mean Q-error on the validation queries.
-            errors = qerror(predict_tensors(model, validation, val_base, correction_mode), val_cards)
+            errors = qerror(predict_tensors(model, validation, val_base, correction_mode), val_cardinalities)
             score = float(np.exp(np.log(errors).mean()))
             record["validation_qerror"] = score
             if score < best_score:
@@ -98,8 +98,8 @@ def main() -> None:
     folder = artifact_dir(args.model, args.seed)
     if folder.exists() and not args.describe:
         parser.error(f"{folder} already exists. Delete it to train again")
-    queries, cards = read_queries(TRAIN_FILE)
-    if len(cards) != 100_000 or cards[:TRAIN_SIZE].max() != TRAIN_MAX:
+    queries, cardinalities = read_queries(TRAIN_FILE)
+    if len(cardinalities) != 100_000 or cardinalities[:TRAIN_SIZE].max() != TRAIN_MAX:
         parser.error("The training file changed")
     schema = Schema.fit(queries[:TRAIN_SIZE])
     random.seed(args.seed)
@@ -114,7 +114,7 @@ def main() -> None:
     print("Training on", next(model.parameters()).device)
     correction_mode: bool = cfg.correction
     bitmaps = bitmaps_for(TRAIN_FILE, queries, correction_mode)
-    norm, best_epoch, history = train(model, cfg, schema, queries, bitmaps, cards, correction_mode, args.seed)
+    norm, best_epoch, history = train(model, cfg, schema, queries, bitmaps, cardinalities, correction_mode, args.seed)
 
     folder.mkdir(parents=True)
     torch.save({"name": args.model, "seed": args.seed, "best_epoch": best_epoch, "correction_mode": correction_mode,

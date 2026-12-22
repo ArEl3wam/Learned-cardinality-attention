@@ -5,11 +5,11 @@ from torch import Tensor
 from torch.nn import functional as F
 
 from common.config import LOG_MAX, LossType
-from common.data import Cards
+from common.data import Cardinalities
 
 
-def targets(cards: Cards, log_base: Cards | None = None) -> Tensor:
-    log_actual = np.log(np.maximum(cards, 1))
+def targets(cardinalities: Cardinalities, log_base: Cardinalities | None = None) -> Tensor:
+    log_actual = np.log(np.maximum(cardinalities, 1))
     if log_base is None:
         y = np.clip(log_actual / LOG_MAX, 0, 1)
     else:
