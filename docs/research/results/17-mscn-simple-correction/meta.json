@@ -1,0 +1,124 @@
+{
+  "branch_id": "17-mscn-simple-correction",
+  "estimator": "simple_independence_jeffreys",
+  "model_family": "simple_residual_mscn",
+  "sample_seed": 42,
+  "sample_fingerprint": "21221a1d017099d2fe8b800c86f1449f61b860ebc31d3ce045af484fe423b668",
+  "workloads": [
+    "synthetic",
+    "scale",
+    "job-light"
+  ],
+  "num_rows": 33420,
+  "models": {
+    "mscn-simple-residual": {
+      "hid": 256,
+      "params": 667105,
+      "seeds": {
+        "1": {
+          "params": 667105,
+          "best_epoch": 90,
+          "val_geo_mean": 1.4396,
+          "train_seconds": 43.07
+        },
+        "2": {
+          "params": 667105,
+          "best_epoch": 99,
+          "val_geo_mean": 1.44184,
+          "train_seconds": 44.2
+        },
+        "3": {
+          "params": 667105,
+          "best_epoch": 88,
+          "val_geo_mean": 1.44315,
+          "train_seconds": 44.08
+        }
+      }
+    },
+    "mscn-matched-simple-residual": {
+      "hid": 368,
+      "params": 1205713,
+      "seeds": {
+        "1": {
+          "params": 1205713,
+          "best_epoch": 98,
+          "val_geo_mean": 1.43095,
+          "train_seconds": 44.31
+        },
+        "2": {
+          "params": 1205713,
+          "best_epoch": 95,
+          "val_geo_mean": 1.43459,
+          "train_seconds": 44.61
+        },
+        "3": {
+          "params": 1205713,
+          "best_epoch": 96,
+          "val_geo_mean": 1.43292,
+          "train_seconds": 44.34
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "model": "mscn-simple-residual",
+      "train_seed": 1,
+      "hid": 256,
+      "params": 667105,
+      "best_epoch": 90,
+      "val_geo_mean": 1.4396,
+      "train_seconds": 43.07
+    },
+    {
+      "model": "mscn-simple-residual",
+      "train_seed": 2,
+      "hid": 256,
+      "params": 667105,
+      "best_epoch": 99,
+      "val_geo_mean": 1.44184,
+      "train_seconds": 44.2
+    },
+    {
+      "model": "mscn-simple-residual",
+      "train_seed": 3,
+      "hid": 256,
+      "params": 667105,
+      "best_epoch": 88,
+      "val_geo_mean": 1.44315,
+      "train_seconds": 44.08
+    },
+    {
+      "model": "mscn-matched-simple-residual",
+      "train_seed": 1,
+      "hid": 368,
+      "params": 1205713,
+      "best_epoch": 98,
+      "val_geo_mean": 1.43095,
+      "train_seconds": 44.31
+    },
+    {
+      "model": "mscn-matched-simple-residual",
+      "train_seed": 2,
+      "hid": 368,
+      "params": 1205713,
+      "best_epoch": 95,
+      "val_geo_mean": 1.43459,
+      "train_seconds": 44.61
+    },
+    {
+      "model": "mscn-matched-simple-residual",
+      "train_seed": 3,
+      "hid": 368,
+      "params": 1205713,
+      "best_epoch": 96,
+      "val_geo_mean": 1.43292,
+      "train_seconds": 44.34
+    }
+  ],
+  "git": {
+    "branch": "17-mscn-simple-correction",
+    "commit": "119608103b97bdad0ece3282fb2ffbf2d7237918",
+    "short_commit": "1196081"
+  }
+}
