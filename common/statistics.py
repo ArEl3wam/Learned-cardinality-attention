@@ -1,4 +1,4 @@
-"""One IMDb star-join estimator for inference, correction training and offline reporting."""
+"""The simple formula that makes the first guess."""
 import csv
 import math
 from collections.abc import Sequence
@@ -28,12 +28,8 @@ class StatisticalEstimate:
     log_cardinality: float
     log_join: float
 
-    @property
-    def cardinality(self) -> float:
-        return math.exp(min(40.0, self.log_cardinality))
-
     def context(self) -> list[float]:
-        # The order matches the five inputs of the Branch 16 statistical MLP.
+        # The five extra inputs of the correction models.
         return [float(self.any_empty), self.fraction_empty, self.mean_log_selectivity,
                 self.log_cardinality, self.log_join]
 

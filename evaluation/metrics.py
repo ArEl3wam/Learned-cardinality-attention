@@ -1,28 +1,14 @@
-"""Q-errors and inclusive percentiles shared by evaluation and reporting."""
-from collections.abc import Sequence
-from dataclasses import dataclass
-from statistics import geometric_mean, median, quantiles
+"""Q-error and the six numbers we report."""
+import numpy as np
+
+from common.data import Cards
 
 
-@dataclass(frozen=True)
-class EvaluationMetrics:
-    n: int
-    median: float
-    geo_mean: float
-    p95: float
-    p99: float
-    maximum: float
+def qerror(predicted: Cards, actual: Cards) -> Cards:
+    predicted = np.maximum(predicted, 1)
+    return np.maximum(predicted / actual, actual / predicted)
 
 
-def qerror(predicted: float, actual: int) -> float:
-    """For true zeros return the shifted score, always reported separately."""
-    p = max(1.0, predicted)
-    return max(p / actual, actual / p) if actual else p
-
-
-def metrics(values: Sequence[float]) -> EvaluationMetrics:
-    if len(values) == 1:
-        x = values[0]
-        return EvaluationMetrics(1, x, x, x, x, x)
-    p = quantiles(values, n=100, method="inclusive")
-    return EvaluationMetrics(len(values), median(values), geometric_mean(values), p[94], p[98], max(values))
+def summarize(errors: Cards) -> dict[str, float]:
+    median, p90, p95, p99 = np.percentile(errors, [50, 90, 95, 99])
+    return {"mean": errors.mean(), "median": median, "p90": p90, "p95": p95, "p99": p99, "max": errors.max()}

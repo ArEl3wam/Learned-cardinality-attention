@@ -26,7 +26,7 @@ class MSCN(nn.Module):
         self.predicate_mlp = mlp(widths[1], h, dropout)
         self.join_mlp = mlp(widths[2], h, dropout)
 
-        # Build optional layers before the single output head, in the original RNG order.
+        # Subclasses add their layers here, before the output head.
         head_width = self.build_context(h)
         self.out = nn.Sequential(nn.Linear(head_width, h), nn.ReLU(),
                                  nn.Dropout(0.1 if config.stable else 0.0), nn.Linear(h, 1))

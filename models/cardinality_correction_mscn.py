@@ -1,12 +1,15 @@
-"""Attention-Based Cardinality Correction MSCN predicts a natural-log multiplier."""
+"""Learn the correction of a simple formula, with or without attention."""
 import torch
 from torch import Tensor, nn
 
 from common.config import ModelConfig
 from models.attention_mscn import AttentionMSCN
+from models.mscn import MSCN
 
 
-class CardinalityCorrectionMSCN(AttentionMSCN):
+class Correction:
+    """Adds the five statistical inputs and predicts the natural log of a factor."""
+
     def __init__(self, widths: tuple[int, int, int], config: ModelConfig) -> None:
         super().__init__(widths, config)
         nn.init.zeros_(self.out[-1].bias)
@@ -17,11 +20,16 @@ class CardinalityCorrectionMSCN(AttentionMSCN):
         return pooled_width + 32
 
     def forward(self, samples: Tensor, predicates: Tensor, joins: Tensor,
-                sample_mask: Tensor, predicate_mask: Tensor, join_mask: Tensor,
-                stats: Tensor | None = None) -> Tensor:
-        if stats is None:
-            raise ValueError("Correction needs five normalized statistical features")
+                sample_mask: Tensor, predicate_mask: Tensor, join_mask: Tensor, stats: Tensor) -> Tensor:
         tokens = self.encode_tokens(samples, predicates, joins)
         pooled = self.pool_tokens(tokens, (sample_mask, predicate_mask, join_mask))
-        # 3 x 256 pooled values plus 32 statistical features give 800 head inputs.
+        # Three pooled vectors plus 32 statistical features enter the output head.
         return self.out(torch.cat((pooled, self.stat_mlp(stats)), dim=1))
+
+
+class CorrectionMSCN(Correction, MSCN):
+    """MSCN + correction. Width 368 gives the equal-sized version."""
+
+
+class AttentionCorrectionMSCN(Correction, AttentionMSCN):
+    """Attention + correction."""

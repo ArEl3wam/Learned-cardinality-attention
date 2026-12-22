@@ -1,20 +1,20 @@
-"""Train a single retained neural configuration, or inspect it with --describe."""
+"""Train one model and save it under artifacts/."""
 import argparse
 import json
 import math
 import random
 from dataclasses import asdict
-from pathlib import Path
 
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 
-from common.config import (BATCH, FINAL, FINGERPRINT, MODELS, NAME, TRAIN_FILE,
-                           TRAIN_MAX, TRAIN_SIZE, artifact_dir)
+from common.config import (BATCH, MODELS, TRAIN_FILE, TRAIN_MAX, TRAIN_SIZE,
+                           ModelConfig, artifact_dir, uses_fixed_sample)
 from common.data import (Bitmap, Cards, Normalizer, Query, QueryEncoder, Schema,
                          bitmaps_for, fit_normalizer, normalize, read_queries, statistics_batch)
 from common.statistics import StatisticalEstimator, catalog
+from evaluation.metrics import qerror
 from inference.predict import predict_tensors
 from models.factory import build_model
 from models.mscn import MSCN
@@ -33,9 +33,8 @@ def epoch_lr(epoch: int, stable: bool) -> float:
     return 0.001 * (0.01 + 0.495 * (1.0 + math.cos(math.pi * progress)))
 
 
-def train(model: MSCN, name: str, schema: Schema, queries: list[Query], bitmaps: list[Bitmap],
-          cards: Cards, seed42: bool, seed: int) -> tuple[Normalizer | None, int, History]:
-    cfg = MODELS[name]
+def train(model: MSCN, cfg: ModelConfig, schema: Schema, queries: list[Query], bitmaps: list[Bitmap],
+          cards: Cards, fixed_sample: bool, seed: int) -> tuple[Normalizer | None, int, History]:
     inputs = QueryEncoder(schema).encode(queries, bitmaps)
     norm, log_base = None, None
     if cfg.correction:
@@ -43,8 +42,7 @@ def train(model: MSCN, name: str, schema: Schema, queries: list[Query], bitmaps:
         norm = fit_normalizer(context[:TRAIN_SIZE])
         inputs += (normalize(context, norm),)
 
-    y = targets(cards, log_base)
-    training = tuple(x[:TRAIN_SIZE] for x in (*inputs, y))
+    training = tuple(x[:TRAIN_SIZE] for x in (*inputs, targets(cards, log_base)))
     validation = tuple(x[TRAIN_SIZE:] for x in inputs)
     val_base = None if log_base is None else log_base[TRAIN_SIZE:]
     val_cards = cards[TRAIN_SIZE:]
@@ -58,8 +56,8 @@ def train(model: MSCN, name: str, schema: Schema, queries: list[Query], bitmaps:
         model.train()
         lr = epoch_lr(epoch, cfg.stable)
         optimizer.param_groups[0]["lr"] = lr
-        if seed42:
-            # The research runner samples one permutation directly, main uses a DataLoader.
+        if fixed_sample:
+            # The two families of runs drew their shuffle order in different ways. Both are kept.
             order = torch.randperm(TRAIN_SIZE, generator=generator)
             batches = (tuple(t.index_select(0, idx) for t in training) for idx in order.split(BATCH))
         else:
@@ -77,72 +75,55 @@ def train(model: MSCN, name: str, schema: Schema, queries: list[Query], bitmaps:
 
         record = {"epoch": epoch, "lr": lr, "loss": total_loss / len(loader)}
         if cfg.stable:
-            pred = predict_tensors(model, validation, val_base, seed42, BATCH)
-            q = np.maximum(pred / val_cards, val_cards / pred)
-            score = float(np.exp(np.log(q).mean()))
-            record["validation_geo_q"] = score
+            # Keep the epoch with the lowest geometric mean Q-error on the validation queries.
+            errors = qerror(predict_tensors(model, validation, val_base, fixed_sample), val_cards)
+            score = float(np.exp(np.log(errors).mean()))
+            record["validation_qerror"] = score
             if score < best_score:
                 best_score, best_epoch = score, epoch
                 best = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
         history.append(record)
-        print(record, flush=True)
-    if cfg.stable:
-        if best is None:
-            raise ValueError("No finite validation score")
+        print("  ".join(f"{k} {v:.6g}" for k, v in record.items()), flush=True)
+    if best is not None:
         model.load_state_dict(best)
     return norm, best_epoch, history
 
 
-def save_artifacts(folder: Path, model: MSCN, name: str, schema: Schema, seed: int, seed42: bool,
-                   norm: Normalizer | None, best_epoch: int, history: History) -> None:
-    config = asdict(MODELS[name])
-    config["loss"] = MODELS[name].loss.value  # Keep checkpoints loadable with weights_only=True.
-    metadata = dict(experiment=name, config=config, seed=seed, best_epoch=best_epoch,
-                    sample_fingerprint=FINGERPRINT if seed42 else None)
-    folder.mkdir(parents=True, exist_ok=False)
-    torch.save(dict(**metadata, format_version=3, model_state=model.cpu().state_dict(),
-                    schema=asdict(schema), table_sizes=catalog()[0], stat_context_normalizer=norm),
-               folder / "model.pt")
-    (folder / "training_history.json").write_text(json.dumps(dict(**metadata, history=history), indent=2))
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", choices=MODELS)
-    parser.add_argument("--seed", type=int, choices=(1, 2, 3), default=1)
-    parser.add_argument("--seed42", action="store_true", help="Select research samples for attn-stable")
-    parser.add_argument("--list", action="store_true")
-    parser.add_argument("--describe", action="store_true", help="Print architecture without training")
+    parser.add_argument("--model", choices=MODELS, required=True)
+    parser.add_argument("--seed", type=int, default=1, help="Training seed")
+    parser.add_argument("--fixed-sample", action="store_true",
+                        help="Train on data/samples.npz (always on for correction models)")
+    parser.add_argument("--describe", action="store_true", help="Print the layers without training")
     args = parser.parse_args()
-    if args.list:
-        for key, cfg in MODELS.items():
-            print(f"{key:22}", cfg)
-        return
-    if not args.model:
-        parser.error("Select --model or --list")
-    if args.seed42 and args.model != "attn-stable":
-        parser.error("--seed42 only selects the research attn-stable comparator")
-    name, seed = args.model, args.seed
-    seed42 = args.seed42 or name == FINAL
-    folder = artifact_dir(name, seed, seed42)
+    cfg = MODELS[args.model]
+    fixed_sample = uses_fixed_sample(args.model, args.fixed_sample)
+    folder = artifact_dir(args.model, args.seed, fixed_sample)
     if folder.exists() and not args.describe:
-        parser.error(f"Artifacts already exist in {folder}")
+        parser.error(f"{folder} already exists. Delete it to train again")
     queries, cards = read_queries(TRAIN_FILE)
-    if len(cards) != 100_000 or cards[:TRAIN_SIZE].max() != TRAIN_MAX or not np.all(cards >= 1):
-        parser.error("Expected the original 100,000 positive training and validation rows")
+    if len(cards) != 100_000 or cards[:TRAIN_SIZE].max() != TRAIN_MAX:
+        parser.error("The training file changed")
     schema = Schema.fit(queries[:TRAIN_SIZE])
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-    model = build_model(MODELS[name], schema)
-    print(NAME if name == FINAL else name, f"{sum(p.numel() for p in model.parameters()):,} parameters")
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    model = build_model(cfg, schema)
+    print(f"{args.model}  {sum(p.numel() for p in model.parameters()):,} parameters  seed {args.seed}")
     if args.describe:
         print(model)
         return
-    bitmaps = bitmaps_for(TRAIN_FILE, queries, seed42)
     model.to("cuda" if torch.cuda.is_available() else "cpu")
-    run = train(model, name, schema, queries, bitmaps, cards, seed42, seed)
-    save_artifacts(folder, model, name, schema, seed, seed42, *run)
+    print("Training on", next(model.parameters()).device)
+    bitmaps = bitmaps_for(TRAIN_FILE, queries, fixed_sample)
+    norm, best_epoch, history = train(model, cfg, schema, queries, bitmaps, cards, fixed_sample, args.seed)
+
+    folder.mkdir(parents=True)
+    torch.save({"name": args.model, "seed": args.seed, "best_epoch": best_epoch, "fixed_sample": fixed_sample,
+                "model_state": model.cpu().state_dict(), "schema": asdict(schema),
+                "table_sizes": catalog()[0], "normalizer": norm}, folder / "model.pt")
+    (folder / "training_history.json").write_text(json.dumps(history, indent=2))
     print("Saved", folder)
 
 

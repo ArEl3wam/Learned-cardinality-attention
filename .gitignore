@@ -1,10 +1,5 @@
 .venv/
 __pycache__/
 *.pyc
-*.pt
-.ipynb_checkpoints/
+/artifacts/
 .DS_Store
-/artifacts/*
-!/artifacts/.gitkeep
-/results/runs/*
-!/results/runs/.gitkeep

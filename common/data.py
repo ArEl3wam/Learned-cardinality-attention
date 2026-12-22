@@ -53,7 +53,7 @@ def read_queries(path: Path) -> tuple[list[Query], Cards]:
 def load_samples() -> dict[str, Cards]:
     path = DATA / "samples.npz"
     if hashlib.sha256(path.read_bytes()).hexdigest() != SAMPLE_SHA:
-        raise ValueError("Expected the bundled seed-42 sample archive")
+        raise ValueError("data/samples.npz is not the file used for training")
     samples = {}
     with np.load(path, allow_pickle=False) as store:
         for column in catalog()[1]:
@@ -78,8 +78,9 @@ def sample_bitmaps(query: Query, samples: dict[str, Cards]) -> Bitmap:
     return masks.astype(np.uint8)
 
 
-def bitmaps_for(path: Path, queries: list[Query], seed42: bool) -> list[Bitmap]:
-    if seed42:
+def bitmaps_for(path: Path, queries: list[Query], fixed_sample: bool) -> list[Bitmap]:
+    """One row of 1,000 sample bits per table, from data/samples.npz or from the original bitmap files."""
+    if fixed_sample:
         samples = load_samples()
         return [sample_bitmaps(q, samples) for q in queries]
     result = []

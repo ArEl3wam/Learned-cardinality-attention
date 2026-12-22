@@ -1,4 +1,4 @@
-"""The three objectives retained in the defense."""
+"""Training targets and the three loss functions."""
 import numpy as np
 import torch
 from torch import Tensor
